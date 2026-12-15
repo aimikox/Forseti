@@ -1,0 +1,50 @@
+services:
+  bot:
+    build: .
+    image: forseti:latest
+    container_name: forseti
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      DASHBOARD_PORT: 3000
+    volumes:
+      # All data (database, encryption keys, uploads, scanner model) lives in ./data next to this file.
+      # The start script hands it over to the bot user (UID 1000) on startup.
+      - ./data:/data
+    ports:
+      # Default: the dashboard is only reachable locally, put a reverse proxy with HTTPS in front of it.
+      # For direct access from the network, set DASHBOARD_BIND=0.0.0.0 in .env.
+      - "${DASHBOARD_BIND:-127.0.0.1}:${DASHBOARD_PUBLIC_PORT:-3000}:3000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Only for the start script: fix the permissions of /data and switch to the bot user.
+    # The bot itself then runs as "node" without any capability.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+    # With the image scanner turned on, the bot needs about 1 GB of RAM (the model is only loaded while it is on).
+    # To limit memory:
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 2g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # If Synapse runs on the same Docker host, you can attach the bot to its network. .env then contains
+    # e.g. MATRIX_HOMESERVER_URL=http://synapse:8008 (name of the Synapse service). "docker network ls" shows the network name.
+    # networks:
+    #   - default
+    #   - synapse
+
+# networks:
+#   synapse:
+#     external: true
+#     name: synapse_default

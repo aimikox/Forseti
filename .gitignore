@@ -1,0 +1,14 @@
+node_modules/
+dist/
+data/
+*.log
+.env
+.env.*
+!.env.example
+*.zip
+*.sqlite
+*.sqlite-*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

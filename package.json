@@ -1,0 +1,23 @@
+{
+  "name": "forseti",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Selbst gehosteter Community-Bot für Matrix (Synapse) mit Web-Dashboard",
+  "type": "module",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @forseti/bot",
+    "dev:dashboard": "npm run dev -w @forseti/dashboard",
+    "build": "npm run build -w @forseti/dashboard && npm run build -w @forseti/bot",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "start": "node apps/bot/dist/index.js",
+    "reset-admin": "node apps/bot/scripts/reset-admin.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
