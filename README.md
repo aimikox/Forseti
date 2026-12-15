@@ -6,6 +6,9 @@ Moderation and community bot for Matrix, with a web dashboard. Self-hosted, buil
 
 Version 1.1.0 · [Deutsch](README.de.md)
 
+**Support space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
+**Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
+
 ## Screenshots
 
 <details>
