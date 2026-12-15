@@ -6,6 +6,88 @@ Moderation and community bot for Matrix, with a web dashboard. Self-hosted, buil
 
 Version 1.1.0 · [Deutsch](README.de.md)
 
+## Screenshots
+
+<details>
+<summary><b>Show the dashboard</b> (click to expand)</summary>
+
+### Space
+
+<table>
+  <tr>
+    <td width="50%"><b>Overview</b><br><img src="screenshots/01-overview.png" alt="Overview"></td>
+    <td width="50%"><b>General settings</b><br><img src="screenshots/02-general.png" alt="General settings"></td>
+  </tr>
+  <tr>
+    <td><b>Rooms &amp; permissions</b><br><img src="screenshots/03-rooms.png" alt="Rooms and permissions"></td>
+    <td><b>Room settings</b><br><img src="screenshots/04-room-settings.png" alt="Room settings"></td>
+  </tr>
+  <tr>
+    <td><b>Command list</b><br><img src="screenshots/05-command-list.png" alt="Command list"></td>
+    <td><b>Account &amp; security</b><br><img src="screenshots/06-account-security.png" alt="Account and security"></td>
+  </tr>
+</table>
+
+### Moderation
+
+<table>
+  <tr>
+    <td width="50%"><b>Moderation log and manual actions</b><br><img src="screenshots/10-moderation.png" alt="Moderation"></td>
+    <td width="50%"><b>Auto-moderation</b><br><img src="screenshots/11-auto-moderation.png" alt="Auto-moderation"></td>
+  </tr>
+  <tr>
+    <td><b>Policy lists</b><br><img src="screenshots/20-policy-lists.png" alt="Policy lists"></td>
+    <td><b>Subscribed lists and takedown</b><br><img src="screenshots/21-policy-takedown.png" alt="Subscribed lists and takedown"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Inactivity</b><br><img src="screenshots/12-inactivity.png" alt="Inactivity"></td>
+  </tr>
+</table>
+
+### Image scanner
+
+<table>
+  <tr>
+    <td width="50%"><b>Status and alert room</b><br><img src="screenshots/22-image-scanner.png" alt="Image scanner"></td>
+    <td width="50%"><b>Tags, actions and model</b><br><img src="screenshots/23-image-scanner-settings.png" alt="Image scanner settings"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Hash blocklist</b><br><img src="screenshots/24-image-scanner-blocklist.png" alt="Hash blocklist"></td>
+  </tr>
+</table>
+
+### Community
+
+<table>
+  <tr>
+    <td width="50%"><b>Welcome &amp; goodbye</b><br><img src="screenshots/30-welcome.png" alt="Welcome"></td>
+    <td width="50%"><b>Levels &amp; XP</b><br><img src="screenshots/31-levels.png" alt="Levels and XP"></td>
+  </tr>
+  <tr>
+    <td><b>Tickets</b><br><img src="screenshots/32-tickets.png" alt="Tickets"></td>
+    <td><b>Highlights</b><br><img src="screenshots/33-highlights.png" alt="Highlights"></td>
+  </tr>
+</table>
+
+### Extras
+
+<table>
+  <tr>
+    <td width="50%"><b>Polls</b><br><img src="screenshots/40-polls.png" alt="Polls"></td>
+    <td width="50%"><b>Giveaways</b><br><img src="screenshots/41-giveaways.png" alt="Giveaways"></td>
+  </tr>
+  <tr>
+    <td><b>Custom commands</b><br><img src="screenshots/43-custom-commands.png" alt="Custom commands"></td>
+    <td><b>Command editor</b><br><img src="screenshots/44-custom-command-editor.png" alt="Custom command editor"></td>
+  </tr>
+  <tr>
+    <td><b>Messages as the bot</b><br><img src="screenshots/45-messages.png" alt="Messages"></td>
+    <td><b>Reminders</b><br><img src="screenshots/42-reminders.png" alt="Reminders"></td>
+  </tr>
+</table>
+
+</details>
+
 ## Features
 
 **Moderation**
