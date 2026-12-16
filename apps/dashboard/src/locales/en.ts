@@ -1083,6 +1083,11 @@ export const en: Record<string, string> = {
   'Achtung: Dieser Raum gehört zu einem deiner Spaces!': 'Warning: this room belongs to one of your spaces!',
   '{id} wird in jedem Space mit aktiven Policy-Listen gebannt.': '{id} is banned in every space with policy lists turned on.',
   '{id} wird in jedem Space mit aktiven Policy-Listen per Server-ACL ausgesperrt.': '{id} is locked out via server ACL in every space with policy lists turned on.',
+  'Außerdem sperrt der Bot auf deinem Homeserver alle Räume dieses Servers (aus seinem öffentlichen Raumverzeichnis und alle dort erstellten Räume): Niemand von deinem Server kann ihnen beitreten, lokale Mitglieder werden entfernt und die Räume gelöscht. Neue Räume prüft der Bot alle 30 Sekunden.':
+    'On your homeserver, the bot also blocks all rooms of this server (from its public room directory and all rooms created there): nobody from your server can join them, local members are removed and the rooms are purged. New rooms are checked every 30 seconds.',
+  '{n} Räume auf deinem Homeserver gesperrt': '{n} rooms blocked on your homeserver',
+  'Takedown von {target} aufheben? Die gesperrten Räume dieses Servers werden entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.':
+    'Lift the takedown of {target}? The blocked rooms of this server are unblocked and the rule removed from your list. Purged content does not come back.',
   'Für Räume mit illegalen Inhalten: Der Raum wird auf deinem Homeserver komplett gesperrt (Synapse-Admin-API), und die Regel landet in deiner Policy-Liste. Takedowns werden standardmäßig nur als Hash veröffentlicht, damit die Liste nicht zum Wegweiser wird.':
     'For rooms with illegal content: the room is blocked completely on your homeserver (Synapse admin API) and the rule goes into your policy list. Takedowns are published as a hash only by default so the list does not become a signpost.',
   'Das Bot-Konto ist kein Synapse-Admin (SYNAPSE_ADMIN=true). Räume können dann nicht gesperrt werden, es wird nur die Regel veröffentlicht.':
@@ -1104,7 +1109,7 @@ export const en: Record<string, string> = {
   'Takedowns nur als Hash veröffentlichen': 'Publish takedowns as a hash only',
   'Andere Bots erkennen den Raum trotzdem, aber wer die Liste liest, erfährt nicht, um welchen Raum es geht.': 'Other bots still recognise the room, but anyone reading the list does not learn which room it is.',
   'Takedowns aus abonnierten Listen automatisch umsetzen': 'Apply takedowns from subscribed lists automatically',
-  'Räume mit einer Takedown-Regel werden dann ohne Rückfrage auf deinem Homeserver gesperrt. Räume deiner eigenen Spaces sind ausgenommen. Nur einschalten, wenn du den Listen voll vertraust.':
-    'Rooms with a takedown rule are then blocked on your homeserver without asking. Rooms of your own spaces are exempt. Only turn this on if you fully trust the lists.',
+  'Räume und Server mit einer Takedown-Regel werden dann ohne Rückfrage auf deinem Homeserver gesperrt. Räume deiner eigenen Spaces sind ausgenommen. Nur einschalten, wenn du den Listen voll vertraust.':
+    'Rooms and servers with a takedown rule are then blocked on your homeserver without asking. Rooms of your own spaces are exempt. Only turn this on if you fully trust the lists.',
   'Letzter Abgleich: {date} · {banned} gebannt · ACL in {rooms} Räumen': 'Last sync: {date} · {banned} banned · ACL in {rooms} rooms',
 };

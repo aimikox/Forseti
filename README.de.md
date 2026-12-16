@@ -4,7 +4,7 @@
 
 Moderations- und Community-Bot für Matrix mit Web-Dashboard. Selbst gehostet, gebaut für Synapse, läuft in Docker.
 
-Version 1.1.0 · [English](README.md)
+Version 1.1.1 · [English](README.md)
 
 **Support-Space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
@@ -112,6 +112,7 @@ Die Bilder zeigen das Dashboard auf Englisch. Unter *Konto & Sicherheit* lässt 
 - Gelistete Server werden per Server-ACL ausgesperrt, der eigene Homeserver nie
 - Platzhalter (`@*:spam.example`), Ausnahmen und gehashte Regeln werden unterstützt
 - `!takedown` legt einen Raum auf deinem Homeserver still: lokale Mitglieder werden entfernt, der Raum gelöscht, und niemand von deinem Server kann ihm wieder beitreten
+- Ein Takedown auf einen ganzen Server sperrt auch dessen Räume auf deinem Homeserver, deine Nutzer können ihnen nicht beitreten
 
 **Bild-Scanner**
 
@@ -318,7 +319,7 @@ Moderator ist, wer im Space mindestens Power-Level 50 hat. Den Wert änderst du 
 | `!policy unwatch <Raum>` | Bot-Admins | Beendet ein Abo |
 | `!policy create <Name> [#alias] [Kürzel]` | Bot-Admins | Legt deine eigene Liste an |
 | `!policy sync` | Bot-Admins | Wendet alle Regeln sofort an |
-| `!takedown <Raum \| @nutzer \| Server> [Grund]` | Bot-Admins | Legt einen Raum auf deinem Homeserver still oder bannt einen Nutzer / Server über deine Liste. Fragt nach einer Bestätigung. |
+| `!takedown <Raum \| @nutzer \| Server> [Grund]` | Bot-Admins | Legt einen Raum auf deinem Homeserver still, bannt einen Nutzer über deine Liste oder sperrt einen ganzen Server (Server-ACL und alle seine Räume auf deinem Homeserver). Fragt nach einer Bestätigung. |
 | `!takedown confirm` / `!takedown cancel` | Bot-Admins | Bestätigt oder bricht ab, innerhalb von 2 Minuten |
 | `!untakedown <Raum \| @nutzer \| Server>` | Bot-Admins | Hebt einen Takedown auf. Gelöschte Nachrichten kommen nicht zurück. |
 
@@ -396,6 +397,10 @@ Der Bot braucht in deinen Räumen das Recht, zu bannen und `m.room.server_acl` z
 Für Räume mit illegalen Inhalten, auch auf anderen Servern: `!takedown #raum:example.org Grund`, dann innerhalb von 2 Minuten `!takedown confirm`. Synapse entfernt alle Mitglieder deines Servers, löscht den Raum aus der Datenbank und blockiert jeden neuen Beitritt. Das braucht `SYNAPSE_ADMIN=true`. Die Regel wird in deiner Liste als SHA-256-Hash veröffentlicht: Andere Bots erkennen den Raum, Leser der Liste erfahren aber nicht, welcher es ist.
 
 `!untakedown` hebt nur die Sperre auf. Gelöschte Inhalte sind weg. Takedowns aus abonnierten Listen werden nur angewendet, wenn du das unter *Globale Einstellungen* einschaltest, und nie für Räume deiner eigenen Spaces.
+
+**Takedown auf einen Server**
+
+`!takedown example.org` sperrt den Server per Server-ACL aus deinen Räumen aus und sperrt seine Räume auf deinem Homeserver: alle Räume aus seinem öffentlichen Raumverzeichnis und alle Räume, die dein Homeserver kennt und die dort erstellt wurden oder dort ihren Alias haben. Lokale Mitglieder dieser Räume werden entfernt und die Räume gelöscht. Der Bot sucht alle 30 Sekunden nach neuen Räumen, wer also einem nicht gelisteten Raum dieses Servers beitritt, fliegt nach etwa einer halben Minute wieder raus. `!untakedown example.org` entsperrt alle wieder. Das braucht `SYNAPSE_ADMIN=true`, Räume deiner eigenen Spaces werden nie gesperrt.
 
 ## Inaktivität
 

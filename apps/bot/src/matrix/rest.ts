@@ -80,6 +80,13 @@ interface ServerRoomRow {
   room_type?: string | null;
 }
 
+export interface ServerRoom {
+  room_id: MatrixId;
+  creator: MatrixId | null;
+  canonical_alias: string | null;
+  joined_local_members: number;
+}
+
 export class RestClient {
   crypto: CryptoEngine | null = null;
   self: ApiUser | null = null;
@@ -830,17 +837,39 @@ export class RestClient {
 
   // Alle Räume, die der Homeserver kennt (nur IDs), für den Abgleich mit gehashten Takedown-Regeln.
   async allServerRoomIds(max = 200_000): Promise<MatrixId[]> {
-    const out: MatrixId[] = [];
+    return (await this.allServerRooms(max)).map((r) => r.room_id);
+  }
+
+  // Alle Räume, die der Homeserver kennt, mit Ersteller und Alias (Synapse-Admin-API)
+  async allServerRooms(max = 200_000): Promise<ServerRoom[]> {
+    const out: ServerRoom[] = [];
     let from: number | undefined = 0;
     while (from !== undefined && out.length < max) {
-      const res: { rooms?: { room_id: string }[]; next_batch?: number | string } = await this.http.get('/_synapse/admin/v1/rooms', {
+      const res: { rooms?: Partial<ServerRoom>[]; next_batch?: number | string } = await this.http.get('/_synapse/admin/v1/rooms', {
         query: { limit: 500, from },
         timeoutMs: 120_000,
       });
-      for (const r of res.rooms ?? []) out.push(r.room_id);
+      for (const r of res.rooms ?? []) if (r.room_id) out.push({ room_id: r.room_id, creator: r.creator ?? null, canonical_alias: r.canonical_alias ?? null, joined_local_members: r.joined_local_members ?? 0 });
       from = res.next_batch !== undefined && res.rooms?.length ? Number(res.next_batch) : undefined;
     }
     return out;
+  }
+
+  // Öffentliches Raumverzeichnis eines anderen Servers (über Föderation)
+  async remotePublicRooms(server: string, max = 2000): Promise<MatrixId[]> {
+    const out: MatrixId[] = [];
+    let since: string | undefined;
+    for (let page = 0; page < 50 && out.length < max; page++) {
+      const res: { chunk?: { room_id: string }[]; next_batch?: string } = await this.http.request('POST', '/_matrix/client/v3/publicRooms', {
+        query: { server },
+        body: { limit: 200, ...(since ? { since } : {}) },
+        timeoutMs: 60_000,
+      });
+      for (const r of res.chunk ?? []) out.push(r.room_id);
+      if (!res.next_batch || !res.chunk?.length) break;
+      since = res.next_batch;
+    }
+    return out.slice(0, max);
   }
 
   // Raumdetails vom Homeserver; null = kennt den Raum nicht.

@@ -134,7 +134,7 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
     {
       name: 'takedown',
       description:
-        'Blocks a room on your homeserver for everyone (removes all local members, purges it and prevents rejoining) and publishes a takedown rule in the own policy list. Also works for users and servers (ban/ACL via the policy list).',
+        'Blocks a room on your homeserver for everyone (removes all local members, purges it and prevents rejoining) and publishes a takedown rule in the own policy list. For a server, all of its rooms are blocked on your homeserver as well. Users are banned via the policy list.',
       usage: '<!room | #alias | link | @user | server.tld> [reason] · then confirm',
       category: 'Policy lists',
       permission: 'admin',
@@ -147,7 +147,12 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
           if (!p || p.until < Date.now()) return void (await ctx.reply(fail('There is nothing to confirm (or the 2 minutes are over).')));
           await guard(ctx, async () => {
             const e = await policy.takedown(p.target, p.reason, ctx.author.id);
-            const state = { done: 'done', pending: 'running (Synapse purges the room in the background)', failed: 'failed', policy: 'only published as a policy' }[e.state];
+            const state = {
+              done: 'done',
+              pending: e.kind === 'server' ? 'running (rooms of this server are being blocked in the background)' : 'running (Synapse purges the room in the background)',
+              failed: 'failed',
+              policy: 'only published as a policy',
+            }[e.state];
             await ctx.reply({
               boxes: [
                 {
@@ -174,7 +179,11 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
               ? `the room **${info.name ?? info.id}** (\`${info.id}\`)${info.local !== null ? ` with ${plural(info.local, 'local member')}` : ''}. Everyone on your homeserver is removed, the room is purged and can no longer be joined.`
               : info.kind === 'user'
                 ? `the user \`${info.id}\`. They are banned in every space with policy lists turned on.`
-                : `the server \`${info.id}\`. It is locked out of every room via server ACL in spaces with policy lists turned on.`;
+                : `the server \`${info.id}\`. It is locked out of every room via server ACL in spaces with policy lists turned on. ${
+                    bot.config.matrix.synapseAdmin
+                      ? "On your homeserver, all rooms from its public room directory and all rooms created there are blocked, so nobody from your server can join them. Local members of those rooms are removed and the rooms are purged. New rooms are checked every 30 seconds."
+                      : 'Rooms of this server are not blocked on your homeserver, because the bot is not a Synapse admin (SYNAPSE_ADMIN=true).'
+                  }`;
           await ctx.reply({
             boxes: [
               {
@@ -190,7 +199,7 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
     },
     {
       name: 'untakedown',
-      description: 'Lifts a takedown: unblocks the room on your homeserver and removes the rule from the own policy list. Purged messages do not come back.',
+      description: 'Lifts a takedown: unblocks the room (or all rooms of the server) on your homeserver and removes the rule from the own policy list. Purged messages do not come back.',
       usage: '<!room | @user | server.tld>',
       category: 'Policy lists',
       permission: 'admin',

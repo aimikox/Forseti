@@ -239,10 +239,10 @@ export const deServer: Record<string, string> = {
   Rule: 'Regel',
   'Manages the policy lists (compatible with Draupnir and Mjölnir): own rules, subscribed lists, sync.':
     'Verwaltet die Policy-Listen (kompatibel mit Draupnir und Mjölnir): eigene Regeln, abonnierte Listen, Abgleich.',
-  'Blocks a room on your homeserver for everyone (removes all local members, purges it and prevents rejoining) and publishes a takedown rule in the own policy list. Also works for users and servers (ban/ACL via the policy list).':
-    'Sperrt einen Raum auf deinem Homeserver für alle (entfernt alle lokalen Mitglieder, löscht ihn und verhindert neue Beitritte) und veröffentlicht eine Takedown-Regel in der eigenen Policy-Liste. Klappt auch für Nutzer und Server (Bann/ACL über die Policy-Liste).',
-  'Lifts a takedown: unblocks the room on your homeserver and removes the rule from the own policy list. Purged messages do not come back.':
-    'Hebt einen Takedown auf: entsperrt den Raum auf deinem Homeserver und entfernt die Regel aus der eigenen Policy-Liste. Gelöschte Nachrichten kommen nicht zurück.',
+  'Blocks a room on your homeserver for everyone (removes all local members, purges it and prevents rejoining) and publishes a takedown rule in the own policy list. For a server, all of its rooms are blocked on your homeserver as well. Users are banned via the policy list.':
+    'Sperrt einen Raum auf deinem Homeserver für alle (entfernt alle lokalen Mitglieder, löscht ihn und verhindert neue Beitritte) und veröffentlicht eine Takedown-Regel in der eigenen Policy-Liste. Bei einem Server werden auch alle seine Räume auf deinem Homeserver gesperrt. Nutzer werden über die Policy-Liste gebannt.',
+  'Lifts a takedown: unblocks the room (or all rooms of the server) on your homeserver and removes the rule from the own policy list. Purged messages do not come back.':
+    'Hebt einen Takedown auf: entsperrt den Raum (oder alle Räume des Servers) auf deinem Homeserver und entfernt die Regel aus der eigenen Policy-Liste. Gelöschte Nachrichten kommen nicht zurück.',
   "Deletes a member's messages in all rooms of this space (or in one room), or a single message via its link.":
     'Löscht die Nachrichten eines Mitglieds in allen Räumen dieses Space (oder in einem Raum) oder eine einzelne Nachricht über ihren Link.',
   'The bot cannot delete its own messages this way.': 'Eigene Nachrichten kann der Bot so nicht löschen.',
@@ -268,6 +268,8 @@ export const deServer: Record<string, string> = {
   'This is one of the policy lists.': 'Das ist eine der Policy-Listen.',
   'No own policy list, nothing was published.': 'Keine eigene Policy-Liste, es wurde nichts veröffentlicht.',
   'The bot is not a Synapse admin (SYNAPSE_ADMIN=true), the room was not blocked.': 'Der Bot ist kein Synapse-Admin (SYNAPSE_ADMIN=true), der Raum wurde nicht gesperrt.',
+  'The bot is not a Synapse admin (SYNAPSE_ADMIN=true), rooms of this server were not blocked on your homeserver.':
+    'Der Bot ist kein Synapse-Admin (SYNAPSE_ADMIN=true), Räume dieses Servers wurden auf deinem Homeserver nicht gesperrt.',
   'The room was already blocked.': 'Der Raum war bereits gesperrt.',
   'Synapse reported an error.': 'Synapse hat einen Fehler gemeldet.',
   'This takedown does not exist.': 'Diesen Takedown gibt es nicht.',

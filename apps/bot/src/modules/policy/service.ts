@@ -54,6 +54,11 @@ const SYNC_DELAY_MS = 3000;
 const ROOM_HASH_TTL_MS = 30 * 60_000;
 const MAX_TAKEDOWNS = 500;
 const MAX_REDACT_PER_ROOM = 5000;
+// Server-Takedowns: wie oft die Räume des Homeservers und das Raumverzeichnis des Servers geprüft werden
+const SERVER_SCAN_MS = 30_000;
+const DIRECTORY_SCAN_MS = 6 * 60 * 60_000;
+const MAX_DIRECTORY_ROOMS = 2000;
+const MAX_SERVER_ROOMS = 5000;
 
 interface Watched {
   roomId: MatrixId;
@@ -102,6 +107,11 @@ export class PolicyService {
   private ready = false;
   private roomHashes: { at: number; map: Map<string, MatrixId> } | null = null;
   private readonly warnedOwnRooms = new Set<string>();
+  private lastServerScan = 0;
+  private serverScanning: Promise<void> | null = null;
+  private readonly directoryScans = new Map<string, number>();
+  // Räume, die schon gesperrt waren, bevor ein Server-Takedown sie traf (werden beim Aufheben nicht entsperrt)
+  private readonly blockedBefore = new Set<MatrixId>();
 
   constructor(
     private readonly bot: Bot,
@@ -392,9 +402,16 @@ export class PolicyService {
 
   // Takedown-Regeln für Räume aus allen Listen auf dem eigenen Homeserver umsetzen.
   private async applyListTakedowns(): Promise<void> {
+    const done = new Set(this.takedowns().map((t) => t.target));
+    // Server mit Takedown-Regel: nur genaue Servernamen (keine Platzhalter), nie der eigene Homeserver, Ausnahmen gehen vor
+    for (const r of this.activeRules()) {
+      if (r.kind !== 'server' || r.recommendation !== 'takedown' || !r.entity || isGlob(r.entity) || done.has(r.entity)) continue;
+      if (globMatchesServer(r.entity, this.homeserver) || this.match('server', r.entity) === null) continue;
+      done.add(r.entity);
+      await this.takedown(r.entity, r.reason, this.bot.user?.id ?? '', r.listId).catch((err) => log.warn(`Takedown von ${r.entity} fehlgeschlagen:`, (err as Error).message));
+    }
     const rules = this.activeRules().filter((r) => r.kind === 'room' && r.recommendation === 'takedown');
     if (!rules.length) return;
-    const done = new Set(this.takedowns().map((t) => t.target));
     const targets = new Map<MatrixId, PolicyRule>();
     for (const r of rules) if (r.entity?.startsWith('!') && !isGlob(r.entity)) targets.set(r.entity, r);
     const hashed = rules.filter((r) => !r.entity && r.hash);
@@ -675,19 +692,117 @@ export class PolicyService {
           problems.push((err as Error).message);
         }
       }
+    } else if (info.kind === 'server') {
+      // 3. Räume dieses Servers auf dem eigenen Homeserver sperren (läuft im Hintergrund weiter)
+      if (!this.bot.config.matrix.synapseAdmin) {
+        problems.push('The bot is not a Synapse admin (SYNAPSE_ADMIN=true), rooms of this server were not blocked on your homeserver.');
+        entry.state = 'policy';
+      } else entry.state = 'pending';
     } else entry.state = 'done';
 
     entry.error = problems.length ? problems.join(' ') : null;
+    const previous = this.takedowns().find((t) => t.target === entry.target);
+    if (previous?.rooms?.length) entry.rooms = previous.rooms;
     this.saveTakedowns([entry, ...this.takedowns().filter((t) => t.target !== entry.target)]);
     log.info(`Takedown ${info.kind} ${info.id} (${source}) von ${by}: ${entry.state}${entry.error ? ` – ${entry.error}` : ''}`);
     this.schedule();
+    if (entry.state === 'pending' && entry.kind === 'server') {
+      this.directoryScans.delete(entry.target);
+      void this.enforceServerTakedowns(true).catch((err) => log.warn('Server-Takedown:', (err as Error).message));
+    }
     return entry;
   }
 
+  // Sperrt auf dem eigenen Homeserver alle Räume von Servern mit Takedown: die aus ihrem öffentlichen
+  // Raumverzeichnis (vorbeugend) und alle, die der Homeserver kennt und die dort erstellt wurden oder
+  // deren Alias bzw. Raum-ID dorthin zeigt. Lokale Mitglieder werden dabei entfernt.
+  async enforceServerTakedowns(force = false): Promise<void> {
+    if (!this.bot.config.matrix.synapseAdmin) return;
+    if (this.serverScanning && !force) return;
+    while (this.serverScanning) await this.serverScanning;
+    const entries = this.takedowns().filter((t) => t.kind === 'server' && (t.state === 'done' || t.state === 'pending'));
+    if (!entries.length) return;
+    if (!force && Date.now() - this.lastServerScan < SERVER_SCAN_MS) return;
+    this.lastServerScan = Date.now();
+    this.serverScanning = this.scanServerRooms(entries).finally(() => (this.serverScanning = null));
+    await this.serverScanning;
+  }
+
+  private async scanServerRooms(entries: TakedownEntry[]): Promise<void> {
+    const found = new Map<MatrixId, { entryId: string; local: number | null }>();
+    // Vorbeugend: öffentliches Raumverzeichnis des Servers
+    for (const e of entries) {
+      if (isGlob(e.target) || Date.now() - (this.directoryScans.get(e.target) ?? 0) < DIRECTORY_SCAN_MS) continue;
+      this.directoryScans.set(e.target, Date.now());
+      try {
+        for (const id of await this.bot.rest.remotePublicRooms(e.target, MAX_DIRECTORY_ROOMS)) if (!found.has(id)) found.set(id, { entryId: e.id, local: null });
+      } catch (err) {
+        log.info(`Raumverzeichnis von ${e.target} nicht abrufbar:`, (err as Error).message);
+      }
+    }
+    // Räume, die der eigene Homeserver kennt
+    for (const r of await this.bot.rest.allServerRooms()) {
+      const servers = [r.creator, r.canonical_alias, r.room_id.includes(':') ? r.room_id : null].filter((x): x is string => !!x).map(serverOf);
+      const e = entries.find((t) => servers.some((s) => globMatchesServer(t.target, s)));
+      if (e) found.set(r.room_id, { entryId: e.id, local: r.joined_local_members });
+      else if (found.has(r.room_id)) found.set(r.room_id, { ...found.get(r.room_id)!, local: r.joined_local_members });
+    }
+
+    const added = new Map<string, MatrixId[]>();
+    const already = new Set(entries.flatMap((t) => t.rooms ?? []));
+    for (const [roomId, { entryId, local }] of found) {
+      if (already.has(roomId) || this.blockedBefore.has(roomId) || this.listIds().includes(roomId)) continue;
+      if (this.bot.cache.channelGuild.has(roomId) || this.bot.cache.guilds.has(roomId) || this.bot.rooms.rooms.has(roomId)) {
+        if (!this.warnedOwnRooms.has(roomId)) {
+          this.warnedOwnRooms.add(roomId);
+          log.warn(`Server-Takedown trifft ${roomId}, einen Raum des Bots. Nicht automatisch gesperrt, bitte selbst prüfen.`);
+        }
+        continue;
+      }
+      try {
+        if (await this.bot.rest.roomBlocked(roomId)) {
+          this.blockedBefore.add(roomId);
+          continue;
+        }
+        // Kennt der Server den Raum, wird er geleert und gelöscht; sonst reicht die Sperre
+        if (local !== null) await this.bot.rest.shutdownRoom(roomId);
+        else await this.bot.rest.setRoomBlocked(roomId, true);
+        added.set(entryId, [...(added.get(entryId) ?? []), roomId]);
+        if (local) log.info(`Server-Takedown: ${roomId} gesperrt, ${local} lokale Mitglieder entfernt.`);
+      } catch (err) {
+        log.warn(`Server-Takedown: ${roomId} nicht gesperrt:`, (err as Error).message);
+      }
+    }
+
+    // Frisch lesen, damit gleichzeitige Änderungen (neuer Takedown, Aufheben) nicht verloren gehen
+    const list = this.takedowns();
+    let changed = false;
+    for (const t of list) {
+      const more = added.get(t.id);
+      if (more?.length) {
+        t.rooms = [...(t.rooms ?? []), ...more].slice(-MAX_SERVER_ROOMS);
+        changed = true;
+        log.info(`Server-Takedown ${t.target}: ${more.length} Räume gesperrt, insgesamt ${t.rooms.length}.`);
+      }
+      if (t.state === 'pending' && t.kind === 'server' && entries.some((e) => e.id === t.id)) {
+        t.state = 'done';
+        changed = true;
+      }
+    }
+    if (changed) this.saveTakedowns(list);
+  }
+
   async untakedown(id: string): Promise<TakedownEntry> {
+    // Ein laufender Server-Abgleich könnte sonst nach dem Aufheben noch Räume sperren
+    while (this.serverScanning) await this.serverScanning;
     const list = this.takedowns();
     const entry = list.find((t) => t.id === id || t.target === id);
     if (!entry) throw new PolicyError('This takedown does not exist.');
+    if (entry.kind === 'server' && entry.rooms?.length && this.bot.config.matrix.synapseAdmin) {
+      let failed = 0;
+      for (const roomId of entry.rooms) await this.bot.rest.setRoomBlocked(roomId, false).catch(() => failed++);
+      log.info(`Server-Takedown ${entry.target}: ${entry.rooms.length - failed} Räume entsperrt${failed ? `, ${failed} fehlgeschlagen` : ''}.`);
+    }
     if (entry.kind === 'room' && this.bot.config.matrix.synapseAdmin) {
       // Ein laufender Shutdown würde den Raum sonst danach wieder sperren
       for (let i = 0; entry.state === 'pending' && entry.deleteId && i < 30; i++) {
@@ -706,6 +821,8 @@ export class PolicyService {
   }
 
   async onTick(): Promise<void> {
+    // Nicht abwarten: bei vielen Räumen dauert das, und andere Module sollen nicht warten
+    void this.enforceServerTakedowns().catch((err) => log.warn('Server-Takedown:', (err as Error).message));
     const list = this.takedowns();
     const pending = list.filter((t) => t.state === 'pending' && t.deleteId);
     if (!pending.length) return;
@@ -781,7 +898,7 @@ export class PolicyService {
       config: this.config,
       own: own ? this.listInfo(own, true) : null,
       watched: this.watched().map((w) => this.listInfo(w.roomId, false)),
-      takedowns: this.takedowns(),
+      takedowns: this.takedowns().map(({ rooms, ...t }) => (t.kind === 'server' ? { ...t, roomCount: rooms?.length ?? 0 } : t)),
       synapseAdmin: this.bot.config.matrix.synapseAdmin,
       homeserver: this.homeserver,
       activeGuilds: this.activeGuilds().length,

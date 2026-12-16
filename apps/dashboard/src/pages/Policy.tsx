@@ -581,7 +581,9 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
       return p.ownRoom ? `${base} ${t('Achtung: Dieser Raum gehört zu einem deiner Spaces!')}` : base;
     }
     if (p.kind === 'user') return t('{id} wird in jedem Space mit aktiven Policy-Listen gebannt.', { id: p.id });
-    return t('{id} wird in jedem Space mit aktiven Policy-Listen per Server-ACL ausgesperrt.', { id: p.id });
+    const acl = t('{id} wird in jedem Space mit aktiven Policy-Listen per Server-ACL ausgesperrt.', { id: p.id });
+    if (!status.synapseAdmin) return acl;
+    return `${acl} ${t('Außerdem sperrt der Bot auf deinem Homeserver alle Räume dieses Servers (aus seinem öffentlichen Raumverzeichnis und alle dort erstellten Räume): Niemand von deinem Server kann ihnen beitreten, lokale Mitglieder werden entfernt und die Räume gelöscht. Neue Räume prüft der Bot alle 30 Sekunden.')}`;
   };
 
   return (
@@ -622,6 +624,9 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
                       {KIND_LABEL[d.kind]} {d.name && <strong>{d.name}</strong>}
                     </div>
                     <div className="mono small muted">{d.target}</div>
+                    {d.kind === 'server' && d.roomCount != null && d.state !== 'policy' && (
+                      <div className="small">{t('{n} Räume auf deinem Homeserver gesperrt', { n: d.roomCount })}</div>
+                    )}
                     {d.reason && <div className="small">{d.reason}</div>}
                     {d.error && <div className="small text-danger">{tServer(d.error)}</div>}
                   </td>
@@ -645,7 +650,11 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
       {preview && <Confirm text={previewText(preview)} confirmLabel={t('Takedown ausführen')} onCancel={() => setPreview(null)} onConfirm={() => void run()} />}
       {toUndo && (
         <Confirm
-          text={t('Takedown von {target} aufheben? Der Raum wird entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.', { target: toUndo.name ?? toUndo.target })}
+          text={
+            toUndo.kind === 'server'
+              ? t('Takedown von {target} aufheben? Die gesperrten Räume dieses Servers werden entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.', { target: toUndo.target })
+              : t('Takedown von {target} aufheben? Der Raum wird entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.', { target: toUndo.name ?? toUndo.target })
+          }
           confirmLabel={t('Aufheben')}
           onCancel={() => setToUndo(null)}
           onConfirm={() => {
@@ -708,7 +717,7 @@ function GlobalCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: Po
         checked={draft.applyRoomTakedowns}
         onChange={(applyRoomTakedowns) => setDraft((d) => ({ ...d, applyRoomTakedowns }))}
         label={t('Takedowns aus abonnierten Listen automatisch umsetzen')}
-        description={t('Räume mit einer Takedown-Regel werden dann ohne Rückfrage auf deinem Homeserver gesperrt. Räume deiner eigenen Spaces sind ausgenommen. Nur einschalten, wenn du den Listen voll vertraust.')}
+        description={t('Räume und Server mit einer Takedown-Regel werden dann ohne Rückfrage auf deinem Homeserver gesperrt. Räume deiner eigenen Spaces sind ausgenommen. Nur einschalten, wenn du den Listen voll vertraust.')}
       />
       {status.lastSync && (
         <p className="muted small mt">

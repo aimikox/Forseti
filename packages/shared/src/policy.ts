@@ -98,6 +98,10 @@ export interface TakedownEntry {
   deleteId: string | null;
   state: 'done' | 'pending' | 'failed' | 'policy';
   error: string | null;
+  // Server-Takedown: Räume dieses Servers, die der Bot auf dem eigenen Homeserver gesperrt hat
+  rooms?: string[];
+  // Nur in der Status-Antwort: Anzahl statt der ganzen Liste
+  roomCount?: number;
 }
 
 export interface PolicyStatus {

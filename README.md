@@ -4,7 +4,7 @@
 
 Moderation and community bot for Matrix, with a web dashboard. Self-hosted, built for Synapse, runs in Docker.
 
-Version 1.1.0 · [Deutsch](README.de.md)
+Version 1.1.1 · [Deutsch](README.de.md)
 
 **Support space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
@@ -110,6 +110,7 @@ Version 1.1.0 · [Deutsch](README.de.md)
 - Listed servers are locked out with the server ACL. Your own homeserver never is.
 - Wildcards (`@*:spam.example`), exceptions and hashed rules are supported
 - `!takedown` shuts a room down on your homeserver: local members are removed, the room is purged and nobody from your server can join it again
+- A takedown of a whole server also blocks its rooms on your homeserver, so your users can't join them
 
 **Image scanner**
 
@@ -316,7 +317,7 @@ A moderator is anyone with power level 50 or higher in the space. You can change
 | `!policy unwatch <room>` | bot admins | Ends a subscription |
 | `!policy create <name> [#alias] [shortcode]` | bot admins | Creates your own list |
 | `!policy sync` | bot admins | Applies all rules right away |
-| `!takedown <room \| @user \| server> [reason]` | bot admins | Shuts down a room on your homeserver, or bans a user / server through your list. Asks for confirmation. |
+| `!takedown <room \| @user \| server> [reason]` | bot admins | Shuts down a room on your homeserver, bans a user through your list, or blocks a whole server (server ACL plus all of its rooms on your homeserver). Asks for confirmation. |
 | `!takedown confirm` / `!takedown cancel` | bot admins | Confirms or cancels within 2 minutes |
 | `!untakedown <room \| @user \| server>` | bot admins | Lifts a takedown. Purged messages do not come back. |
 
@@ -394,6 +395,10 @@ The bot needs the right to ban and to send `m.room.server_acl` in your rooms (po
 For rooms with illegal content, including rooms on other servers: `!takedown #room:example.org reason`, then `!takedown confirm` within 2 minutes. Synapse removes all members from your server, deletes the room from its database and blocks any new join. This needs `SYNAPSE_ADMIN=true`. The rule is published in your list as a SHA-256 hash, so other bots can match the room but people reading the list can't tell which room it is.
 
 `!untakedown` only lifts the block. Purged content is gone. Takedowns from subscribed lists are only applied if you turn that on under *Global settings*, and never for rooms of your own spaces.
+
+**Takedown of a server**
+
+`!takedown example.org` locks the server out of your rooms via server ACL and blocks its rooms on your homeserver: every room in its public room directory, and every room your homeserver knows that was created there or has its alias there. Local members of those rooms are removed and the rooms are purged. The bot looks for new rooms every 30 seconds, so someone who joins an unlisted room of that server is removed within about half a minute. `!untakedown example.org` unblocks all of them again. This needs `SYNAPSE_ADMIN=true`; rooms of your own spaces are never blocked.
 
 ## Inactivity
 
