@@ -80,7 +80,7 @@ export function GuardPage() {
 
       {status && <AlertCard status={status} onStatus={setStatus} />}
 
-      <Card title={t('Für diesen Space')} description={t('Wann ein Bild als Treffer zählt und was dann passiert.')}>
+      <Card title={t('Treffer & Reaktion')} description={t('Gilt für alle Spaces. Wann ein Bild als Treffer zählt und was dann passiert.')}>
         <Grid>
           <Field label={t('Zusätzlicher Mod-Raum (optional)')} hint={t('Bekommt jede Meldung zusätzlich zum Alarm-Raum. Ist der Alarm-Raum nicht erreichbar, springt dieser Raum ein, sonst der Log-Raum.')}>
             <ChannelSelect value={draft.modChannelId} onChange={(modChannelId) => update({ modChannelId })} />
@@ -225,7 +225,7 @@ function StatusTiles({ status }: { status: GuardStatus }) {
               <div style={{ width: `${Math.min(100, (m.downloaded / m.total) * 100)}%` }} />
             </div>
           ) : m.state === 'off' ? (
-            t('Wird geladen, sobald der Scanner in einem Space aktiv ist.')
+            t('Wird geladen, sobald der Scanner aktiv ist.')
           ) : (
             m.repo
           )
@@ -444,21 +444,14 @@ function GlobalCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Gua
           <Field label={t('Frames pro Animation')} hint={t('So viele gleichmäßig verteilte Frames werden bei GIF/WebP geprüft.')}>
             <NumberInput value={draft.maxFrames} min={1} max={32} onChange={(maxFrames) => patch({ maxFrames })} />
           </Field>
-          <Field
-            label={t('Direktnachrichten an den Bot scannen')}
-            hint={t('Für Bilder in DMs gelten dann die Scanner-Einstellungen dieses Space. Die Meldung geht in den Alarm-Raum.')}
-            wide
-          >
-            <select className="input select" value={draft.dmGuildId ?? ''} onChange={(e) => patch({ dmGuildId: e.target.value || null })}>
-              <option value="">{t('— aus —')}</option>
-              {guilds.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </Field>
         </Grid>
+        <Toggle
+          checked={!!draft.dmGuildId}
+          disabled={!draft.dmGuildId && guilds.length === 0}
+          onChange={(on) => patch({ dmGuildId: on ? (guilds[0]?.id ?? null) : null })}
+          label={t('Direktnachrichten an den Bot scannen')}
+          description={t('Bilder in DMs werden mit denselben Einstellungen geprüft. Die Meldung geht in den Alarm-Raum.')}
+        />
       </div>
       {dirty && (
         <div className="row gap end mt">

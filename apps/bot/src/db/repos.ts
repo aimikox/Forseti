@@ -1,8 +1,10 @@
 import {
+  GLOBAL_SECTIONS,
   defaultCustomCommand,
   emptyRoomMessage,
   guildSettingsSchema,
   mergeWithDefaults,
+  type GlobalSection,
   type CustomCommand,
   type CustomCommandInput,
   type MessagePreset,
@@ -19,8 +21,10 @@ import {
   type Reminder,
   type Ticket,
 } from '@forseti/shared';
+import { createLogger } from '../logger.js';
 import type { Database } from './database.js';
 
+const log = createLogger('db');
 const now = () => Date.now();
 const parse = <T>(json: unknown, fallback: T): T => {
   try {
@@ -30,15 +34,19 @@ const parse = <T>(json: unknown, fallback: T): T => {
   }
 };
 
+const GLOBAL_KEY = 'settings.global';
+type GlobalSettings = Pick<GuildSettings, GlobalSection>;
+
 export class SettingsRepo {
   private readonly cache = new Map<string, GuildSettings>();
+  private global: GlobalSettings | null = null;
   constructor(private readonly db: Database) {}
 
+  // Pro-Space-Einstellungen mit den globalen Bereichen darüber
   get(guildId: string): GuildSettings {
     const cached = this.cache.get(guildId);
     if (cached) return cached;
-    const row = this.db.get<{ data: string }>('SELECT data FROM guild_settings WHERE guild_id = ?', guildId);
-    const settings = mergeWithDefaults(row ? parse(row.data, {}) : {});
+    const settings = { ...this.own(guildId), ...this.globals() };
     this.cache.set(guildId, settings);
     return settings;
   }
@@ -52,8 +60,60 @@ export class SettingsRepo {
       JSON.stringify(valid),
       now(),
     );
-    this.cache.set(guildId, valid);
-    return valid;
+    this.cache.delete(guildId);
+    return this.get(guildId);
+  }
+
+  globals(): GlobalSettings {
+    this.global ??= this.loadGlobals();
+    return this.global;
+  }
+
+  saveGlobal<K extends GlobalSection>(section: K, value: GuildSettings[K]): void {
+    const next = { ...this.globals(), [section]: guildSettingsSchema.shape[section].parse(value) } as GlobalSettings;
+    this.storeGlobals(next);
+  }
+
+  private own(guildId: string): GuildSettings {
+    const row = this.db.get<{ data: string }>('SELECT data FROM guild_settings WHERE guild_id = ?', guildId);
+    return mergeWithDefaults(row ? parse(row.data, {}) : {});
+  }
+
+  private storeGlobals(value: GlobalSettings): void {
+    this.db.run(
+      `INSERT INTO kv (key, value, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+      GLOBAL_KEY,
+      JSON.stringify(value),
+      now(),
+    );
+    this.global = value;
+    this.cache.clear();
+  }
+
+  private loadGlobals(): GlobalSettings {
+    const row = this.db.get<{ value: string }>('SELECT value FROM kv WHERE key = ?', GLOBAL_KEY);
+    if (row) {
+      const merged = mergeWithDefaults(parse(row.value, {}));
+      return Object.fromEntries(GLOBAL_SECTIONS.map((s) => [s, merged[s]])) as GlobalSettings;
+    }
+    // Erster Start mit globalen Bereichen: Werte aus dem Space übernehmen, in dem das Modul an ist
+    // (bei mehreren der zuletzt gespeicherte), sonst aus dem zuletzt geänderten, sonst Standard.
+    const rows = this.db
+      .all<{ guild_id: string; data: string }>('SELECT guild_id, data FROM guild_settings ORDER BY updated_at DESC')
+      .map((r) => ({ id: r.guild_id, s: mergeWithDefaults(parse(r.data, {})) }));
+    const defaults = mergeWithDefaults({});
+    const value = {} as Record<GlobalSection, unknown>;
+    for (const section of GLOBAL_SECTIONS) {
+      const changed = (s: GuildSettings) => JSON.stringify(s[section]) !== JSON.stringify(defaults[section]);
+      const enabled = (s: GuildSettings) => (s[section] as { enabled?: boolean }).enabled === true;
+      const from = rows.find((r) => enabled(r.s)) ?? rows.find((r) => changed(r.s));
+      value[section] = from ? from.s[section] : defaults[section];
+      if (from) log.info(`Globale Einstellungen „${section}“ aus Space ${from.id} übernommen`);
+    }
+    const globals = value as GlobalSettings;
+    this.storeGlobals(globals);
+    return globals;
   }
 }
 
@@ -242,6 +302,10 @@ export class InfractionsRepo {
       .map(toInfraction);
     const total = this.db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM infractions WHERE ${where}`, ...params)?.n ?? 0;
     return { items, total };
+  }
+
+  recent(limit: number): Infraction[] {
+    return this.db.all<InfractionRow>('SELECT * FROM infractions ORDER BY id DESC LIMIT ?', limit).map(toInfraction);
   }
 
   countSince(guildId: string, since: number): number {

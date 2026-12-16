@@ -4,7 +4,7 @@
 
 Moderations- und Community-Bot für Matrix mit Web-Dashboard. Selbst gehostet, gebaut für Synapse, läuft in Docker.
 
-Version 1.1.2 · [Changelog](CHANGELOG.md) · [English](README.md)
+Version 1.2.0 · [Changelog](CHANGELOG.md) · [English](README.md)
 
 **Support-Space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
@@ -102,13 +102,13 @@ Die Bilder zeigen das Dashboard auf Englisch. Unter *Konto & Sicherheit* lässt 
 - `!redact @nutzer` löscht alle Nachrichten eines Mitglieds im ganzen Space (auch aus dem Dashboard)
 - Auto-Moderation gegen Spam, Wiederholungen, Massen-Erwähnungen, Großschreibung, verbotene Wörter und Links
 - Automatische Strafen ab einer einstellbaren Zahl von Verwarnungen
-- Log-Raum für jede Aktion, DM an das betroffene Mitglied
+- Ein gemeinsamer Log-Raum für alle Spaces, DM an das betroffene Mitglied
 
 **Policy-Listen** (kompatibel mit Draupnir und Mjölnir)
 
 - Eigene Ban-Liste als Matrix-Raum (MSC2313, Raumtyp `m.policy`), die andere Bots abonnieren können
 - Listen anderer Communities abonnieren, neue Regeln gelten sofort
-- Gelistete Nutzer werden in allen Räumen des Space gebannt, auch wenn sie später beitreten
+- Gelistete Nutzer werden in allen Räumen deiner Spaces gebannt, auch wenn sie später beitreten
 - Gelistete Server werden per Server-ACL ausgesperrt, der eigene Homeserver nie
 - Platzhalter (`@*:spam.example`), Ausnahmen und gehashte Regeln werden unterstützt
 - `!takedown` legt einen Raum auf deinem Homeserver still: lokale Mitglieder werden entfernt, der Raum gelöscht, und niemand von deinem Server kann ihm wieder beitreten
@@ -130,6 +130,13 @@ Die Bilder zeigen das Dashboard auf Englisch. Unter *Konto & Sicherheit* lässt 
 
 - Jeden Raum des Bots im Dashboard verwalten: Power-Level, Mitglieder, Name, Thema, Zutritt, Verschlüsselung
 - Räume und Spaces anlegen, beitreten und verlassen
+
+**Dashboard**
+
+- *Global* (gilt für alle Spaces): Homeserver-Übersicht, Allgemein, Räume & Rechte, Befehlsliste, Bild-Scanner und Policy-Listen
+- *Space* (nur für den gewählten Space): Übersicht, Auto-Moderation, Moderation, Inaktivität, Community und Extras. Auswahlfelder zeigen dort nur die Räume dieses Space
+- Homeserver-Übersicht mit allen Spaces, Diagrammen und den letzten Mod-Einträgen
+- Profilbild und Anzeigename des Bots direkt im Dashboard ändern (Klick auf den Bot unten links)
 
 **Community**
 
@@ -263,7 +270,7 @@ docker compose restart bot
 
 Das Standard-Präfix ist `!` und lässt sich im Dashboard ändern. Eine Erwähnung des Bots funktioniert ebenfalls als Präfix. Dauern schreibst du als `30s`, `10m`, `2h`, `1d` oder `1w`.
 
-Moderator ist, wer im Space mindestens Power-Level 50 hat. Den Wert änderst du unter *Allgemein*, dort lassen sich auch einzelne Konten eintragen. Bot-Admins sind die Konten in `BOT_OWNER_IDS` und die, die du unter *Policy-Listen* einträgst.
+Moderator ist, wer im Space mindestens Power-Level 50 hat. Den Wert änderst du unter *Allgemein*, dort lassen sich auch einzelne Konten eintragen. Beides gilt für alle Spaces. Bot-Admins sind die Konten in `BOT_OWNER_IDS` und die, die du unter *Policy-Listen* einträgst.
 
 <details>
 <summary><b>Alle Chat-Befehle</b> (zum Ausklappen klicken)</summary>
@@ -388,17 +395,17 @@ Eine Policy-Liste ist ein Matrix-Raum, dessen Zustands-Events Regeln enthalten: 
 
 1. Unter *Policy-Listen* eine eigene Liste anlegen oder mit `!policy create Meine Liste #banlist`. Andere Bots abonnieren sie über Alias oder Raum-ID: bei Draupnir mit `!draupnir watch #banlist:example.com`, bei Mjölnir mit `!mjolnir watch #banlist:example.com`.
 2. Um eine fremde Liste zu abonnieren, ihren Alias, ihre Raum-ID oder ihren matrix.to-Link eintragen. Der Bot tritt dem Raum bei.
-3. Policy-Listen pro Space einschalten und festlegen, ob gelistete Nutzer gebannt und gelistete Server ausgesperrt werden.
+3. Policy-Listen einschalten und festlegen, ob gelistete Nutzer gebannt und gelistete Server ausgesperrt werden. Das gilt für alle Spaces.
 
 Der Bot braucht in deinen Räumen das Recht, zu bannen und `m.room.server_acl` zu senden (Power-Level 100 deckt beides ab). Bot-Admins und der Bot selbst werden nie gebannt, dein eigener Homeserver wird nie ausgesperrt. Entfernst du eine Regel aus deiner Liste, hebt der Bot die Banne auf, die er ihretwegen verhängt hat.
 
 **Takedown**
 
-Für Räume mit illegalen Inhalten, auch auf anderen Servern: `!takedown #raum:example.org Grund`, dann innerhalb von 2 Minuten `!takedown confirm`. Synapse entfernt alle Mitglieder deines Servers, löscht den Raum aus der Datenbank und blockiert jeden neuen Beitritt. Das braucht `SYNAPSE_ADMIN=true`. Die Regel für einen Raum wird in deiner Liste als SHA-256-Hash veröffentlicht: Andere Bots erkennen den Raum, Leser der Liste erfahren aber nicht, welcher es ist. Unter *Globale Einstellungen* lässt sich das abschalten.
+Für Räume mit illegalen Inhalten, auch auf anderen Servern: `!takedown #raum:example.org Grund`, dann innerhalb von 2 Minuten `!takedown confirm`. Synapse entfernt alle Mitglieder deines Servers, löscht den Raum aus der Datenbank und blockiert jeden neuen Beitritt. Das braucht `SYNAPSE_ADMIN=true`. Die Regel für einen Raum wird in deiner Liste als SHA-256-Hash veröffentlicht: Andere Bots erkennen den Raum, Leser der Liste erfahren aber nicht, welcher es ist. Unter *Weitere Einstellungen* lässt sich das abschalten.
 
 Takedowns von Nutzern und Servern werden immer lesbar veröffentlicht und zusätzlich als Bann (`m.ban`). So übernimmt sie jeder Bot, der deiner Liste folgt: Draupnir setzt den Takedown um, Mjölnir, das weder Takedowns noch Hashes kennt, den Bann. Regeln, die ältere Versionen als Hash veröffentlicht haben, werden automatisch umgestellt.
 
-`!untakedown` hebt nur die Sperre auf. Gelöschte Inhalte sind weg. Takedowns aus abonnierten Listen werden nur angewendet, wenn du das unter *Globale Einstellungen* einschaltest, und nie für Räume deiner eigenen Spaces.
+`!untakedown` hebt nur die Sperre auf. Gelöschte Inhalte sind weg. Takedowns aus abonnierten Listen werden nur angewendet, wenn du das unter *Weitere Einstellungen* einschaltest, und nie für Räume deiner eigenen Spaces.
 
 **Takedown auf einen Server**
 

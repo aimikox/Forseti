@@ -62,6 +62,11 @@ export const roomUpdateSchema = z.object({
 });
 export type RoomUpdate = z.infer<typeof roomUpdateSchema>;
 
+// Profil des Bot-Kontos (Anzeigename gilt in allen Räumen)
+export const botProfileSchema = z.object({
+  displayName: z.string().trim().min(1, 'Please enter a name.').max(100),
+});
+
 export const roomPowerSchema = z.partialRecord(z.enum(POWER_ACTIONS), powerLevel);
 export const userPowerSchema = z.object({ power: powerLevel.nullable() });
 
@@ -498,7 +503,8 @@ export interface GuildMeta {
 
 export interface BotStatus {
   connected: boolean;
-  user: { id: string; username: string; avatarUrl: string | null } | null;
+  // displayName = Anzeigename aus dem Matrix-Profil (null = keiner gesetzt)
+  user: { id: string; username: string; displayName: string | null; avatarUrl: string | null } | null;
   guildCount: number;
   uptimeSeconds: number;
   instance: string;
@@ -519,6 +525,29 @@ export interface GuildOverview {
   infractions7d: number;
   customCommands: number;
   topMembers: LevelEntry[];
+}
+
+// Übersicht über den ganzen Homeserver (alle Spaces des Bots)
+export interface HomeSpaceStats {
+  id: string;
+  name: string;
+  iconUrl: string | null;
+  isSpace: boolean;
+  memberCount: number;
+  rooms: number;
+  messages7d: number;
+  joins7d: number;
+  infractions7d: number;
+  openTickets: number;
+  warnings: number;
+}
+
+export interface HomeOverview {
+  spaces: HomeSpaceStats[];
+  // Räume des Bots ohne Direktnachrichten
+  rooms: number;
+  directRooms: number;
+  recentInfractions: (Infraction & { username: string; moderatorName: string; spaceName: string })[];
 }
 
 export interface ApiError {

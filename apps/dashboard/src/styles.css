@@ -3062,3 +3062,145 @@ body {
 .card-actions {
   flex-wrap: wrap;
 }
+
+/* Seitenleiste: globale Seiten und Space-Seiten getrennt */
+.nav-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.nav-block-global {
+  background: linear-gradient(180deg, rgba(116, 98, 216, 0.12), rgba(116, 98, 216, 0.04));
+  border-color: rgba(167, 155, 239, 0.35);
+}
+.nav-block-space {
+  gap: 6px;
+}
+.nav-block-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding: 2px 6px 6px;
+}
+.nav-block-global .nav-block-head {
+  color: var(--accent-2);
+}
+.nav-block-note {
+  margin-left: auto;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.8;
+}
+.nav-block .nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-block .guild-select {
+  margin-bottom: 4px;
+}
+.scope-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Bot-Profil */
+button.bot-user {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 4px;
+  margin: -4px;
+  border-radius: var(--radius-sm);
+  flex: 1;
+}
+button.bot-user:hover {
+  background: var(--accent-soft);
+}
+.bot-user-edit {
+  margin-left: auto;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.profile-edit {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.profile-avatar {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--panel);
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.profile-avatar:hover .profile-avatar-overlay,
+.profile-avatar:focus-visible .profile-avatar-overlay {
+  opacity: 1;
+}
+.profile-fields {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .profile-edit {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* Homeserver-Übersicht */
+.home-space-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.home-space-name img,
+.home-space-name .guild-initial {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+}
+.home-spaces th {
+  white-space: nowrap;
+}

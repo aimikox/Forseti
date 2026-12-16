@@ -1,5 +1,5 @@
 import { USER_ID_RE, type ChannelInfo } from '@forseti/shared';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useGuild } from '../context';
 import { t } from '../i18n';
 import { useToast } from './Toast';
@@ -19,13 +19,19 @@ export interface RoomGroup {
   rooms: ChannelInfo[];
 }
 
-// Alle Räume des Bots: erst der gewählte Space (nach Unter-Spaces), dann die anderen Spaces, dann Räume ohne Space.
+// Welche Räume die Auswahlfelder zeigen: auf Space-Seiten nur die des gewählten Space,
+// auf globalen Seiten alle Räume des Bots, nach Space gruppiert.
+export type RoomScope = 'space' | 'global';
+const RoomScopeContext = createContext<RoomScope>('space');
+export const RoomScopeProvider = RoomScopeContext.Provider;
+export const useRoomScope = () => useContext(RoomScopeContext);
+
 export function useRoomGroups(): RoomGroup[] {
   const { meta } = useGuild();
+  const scope = useRoomScope();
   return useMemo(() => {
     const all = meta?.channels ?? [];
     const subSpaces = new Map(all.filter((c) => c.type === SPACE_TYPE).map((c) => [c.id, c]));
-    const own = (c: ChannelInfo) => c.spaceId !== null && c.spaceId === meta?.guild.id;
     const groups = new Map<string, RoomGroup>();
     const add = (key: string, name: string, room: ChannelInfo) => {
       const g = groups.get(key) ?? { key, name, rooms: [] };
@@ -33,18 +39,40 @@ export function useRoomGroups(): RoomGroup[] {
       groups.set(key, g);
     };
     const rooms = all.filter((c) => c.type !== SPACE_TYPE);
-    for (const c of rooms.filter((r) => own(r) && !subSpaces.has(r.parentId ?? ''))) add('', meta?.guild.name ?? '', c);
-    for (const c of rooms.filter((r) => own(r) && subSpaces.has(r.parentId ?? ''))) {
-      const sub = subSpaces.get(c.parentId!)!;
-      add(sub.id, `${meta?.guild.name ?? ''} › ${sub.name}`, c);
+    // Gruppen eines Space: erst seine direkten Räume, dann die der Unter-Spaces
+    const addSpace = (spaceId: string | null, spaceName: string) => {
+      const inSpace = rooms.filter((r) => r.spaceId === spaceId);
+      for (const c of inSpace.filter((r) => !subSpaces.has(r.parentId ?? ''))) add(`space:${spaceId}`, spaceName, c);
+      for (const c of inSpace.filter((r) => subSpaces.has(r.parentId ?? ''))) {
+        const sub = subSpaces.get(c.parentId!)!;
+        add(`sub:${sub.id}`, `${spaceName} › ${sub.name}`, c);
+      }
+    };
+    if (scope === 'space') {
+      if (meta?.guild.isSpace) addSpace(meta.guild.id, meta.guild.name);
+      // Ein einzelner Raum ohne Space ist selbst der „Space“
+      else for (const c of rooms.filter((r) => r.id === meta?.guild.id)) add('self', meta?.guild.name ?? '', c);
+      return [...groups.values()];
     }
-    for (const c of rooms.filter((r) => !own(r) && r.spaceId)) add(`space:${c.spaceId}`, c.spaceName ?? c.spaceId!, c);
-    for (const c of rooms.filter((r) => !own(r) && !r.spaceId)) add('none', t('Ohne Space'), c);
+    const spaces = new Map<string, string>();
+    for (const c of rooms) if (c.spaceId) spaces.set(c.spaceId, c.spaceName ?? c.spaceId);
+    for (const [id, name] of [...spaces].sort((a, b) => a[1].localeCompare(b[1]))) addSpace(id, name);
+    for (const c of rooms.filter((r) => !r.spaceId)) add('none', t('Ohne Space'), c);
     return [...groups.values()];
-  }, [meta]);
+  }, [meta, scope]);
 }
 
 export const roomLabel = (name: string) => `#${name.replace(/^#/, '')}`;
+
+// Name für einen gespeicherten Raum, der nicht (mehr) zur Auswahl gehört, z. B. aus einem anderen Space
+function useOutsideLabel(): (id: string) => string {
+  const { meta } = useGuild();
+  return (id) => {
+    const room = meta?.channels.find((c) => c.id === id);
+    if (!room) return t('Unbekannter Raum ({id})', { id });
+    return room.spaceName ? t('{room} (aus {space})', { room: roomLabel(room.name), space: room.spaceName }) : roomLabel(room.name);
+  };
+}
 
 export function useRoomName(): (id: string | null | undefined) => string {
   const { meta } = useGuild();
@@ -69,6 +97,7 @@ export function ChannelSelect({
 }) {
   const { meta } = useGuild();
   const groups = useRoomGroups();
+  const outside = useOutsideLabel();
   const subSpaces = kind === 'category' ? (meta?.channels ?? []).filter((c) => c.type === SPACE_TYPE && c.spaceId === meta?.guild.id) : [];
   const known = !value || (kind === 'category' ? subSpaces : groups.flatMap((g) => g.rooms)).some((c) => c.id === value);
   return (
@@ -76,7 +105,7 @@ export function ChannelSelect({
       <option value="" disabled={!allowNone}>
         {allowNone ? (kind === 'category' ? t('— kein Unter-Space —') : t('— kein Raum —')) : placeholder}
       </option>
-      {!known && <option value={value!}>{t('Unbekannter Raum ({id})', { id: value })}</option>}
+      {!known && <option value={value!}>{outside(value!)}</option>}
       {kind === 'category'
         ? subSpaces.map((c) => (
             <option key={c.id} value={c.id}>
@@ -104,6 +133,7 @@ function MultiPicker<T extends { id: string; name: string }>({
   render,
   renderOption = render,
   max = 50,
+  missing = (id) => ({ id, name: t('Unbekannt ({id})', { id }) }) as T,
 }: {
   items: T[];
   values: string[];
@@ -112,6 +142,8 @@ function MultiPicker<T extends { id: string; name: string }>({
   render(item: T): ReactNode;
   renderOption?(item: T): ReactNode;
   max?: number;
+  // Eintrag für einen gewählten Wert, der nicht in `items` steht
+  missing?(id: string): T;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -124,7 +156,7 @@ function MultiPicker<T extends { id: string; name: string }>({
     return () => document.removeEventListener('mousedown', close);
   }, [open]);
 
-  const selected = values.map((id) => items.find((i) => i.id === id) ?? ({ id, name: t('Unbekannt ({id})', { id }) } as T));
+  const selected = values.map((id) => items.find((i) => i.id === id) ?? missing(id));
   const filtered = items.filter((i) => !values.includes(i.id) && i.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
@@ -182,7 +214,8 @@ function MultiPicker<T extends { id: string; name: string }>({
 
 export function ChannelMultiSelect({ values, onChange, placeholder = t('Räume wählen …'), max }: { values: string[]; onChange(v: string[]): void; placeholder?: string; max?: number }) {
   const groups = useRoomGroups();
-  const rooms = useMemo(() => groups.flatMap((g) => g.rooms.map((r) => ({ id: r.id, name: r.name, group: g.name }))), [groups]);
+  const outside = useOutsideLabel();
+  const rooms = useMemo(() => groups.flatMap((g) => g.rooms.map((r) => ({ id: r.id, name: r.name, group: g.name, label: roomLabel(r.name) }))), [groups]);
   return (
     <MultiPicker
       items={rooms}
@@ -190,7 +223,8 @@ export function ChannelMultiSelect({ values, onChange, placeholder = t('Räume w
       onChange={onChange}
       placeholder={placeholder}
       max={max}
-      render={(c) => <>{roomLabel(c.name)}</>}
+      missing={(id) => ({ id, name: id, group: '', label: outside(id) })}
+      render={(c) => <>{c.label}</>}
       renderOption={(c) => (
         <>
           {roomLabel(c.name)} <span className="muted small">{c.group}</span>

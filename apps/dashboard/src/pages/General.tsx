@@ -10,7 +10,7 @@ export function GeneralPage() {
   if (!draft) return null;
   return (
     <>
-      <PageHeader title={t('Allgemein')} description={t('Grundeinstellungen des Bots für diesen Space.')} icon={Settings} />
+      <PageHeader title={t('Allgemein')} description={t('Grundeinstellungen des Bots. Sie gelten für alle Spaces.')} icon={Settings} />
       <Card title={t('Befehle')}>
         <Grid>
           <Field label={t('Befehls-Präfix')} hint={t('Befehle starten mit diesem Zeichen, z. B. {example}. Erwähnen des Bots funktioniert immer.', { example: `${draft.prefix}help` })}>
@@ -21,7 +21,7 @@ export function GeneralPage() {
 
       <Card
         title={t('Moderatoren')}
-        description={t('Dürfen Moderations-Befehle nutzen (z. B. !warn, !mute) und werden von der Auto-Moderation ignoriert. Maßgeblich ist das Power-Level im Space; Bot-Besitzer sind immer dabei.')}
+        description={t('Dürfen in allen Spaces Moderations-Befehle nutzen (z. B. !warn, !mute) und werden von der Auto-Moderation ignoriert. Maßgeblich ist das Power-Level im jeweiligen Space; Bot-Besitzer sind immer dabei.')}
       >
         <Grid>
           <Field label={t('Moderator ab Power-Level')} hint={t('In Element ist „Moderator“ 50 und „Administrator“ 100.')}>
@@ -31,7 +31,10 @@ export function GeneralPage() {
             <UserListInput values={draft.modUserIds} onChange={(modUserIds) => update({ modUserIds })} />
           </Field>
         </Grid>
-        <Field label={t('Zurzeit Moderatoren')} hint={t('Nach den gespeicherten Einstellungen. Das Power-Level änderst du unter „Räume & Rechte“.')}>
+        <Field
+          label={t('Zurzeit Moderatoren in „{space}“', { space: meta?.guild.name ?? '' })}
+          hint={t('Für den in der Seitenleiste gewählten Space, nach den gespeicherten Einstellungen. Das Power-Level änderst du unter „Räume & Rechte“.')}
+        >
           {meta?.moderators.length ? (
             <div className="chips">
               {meta.moderators.map((m) => (
@@ -48,7 +51,7 @@ export function GeneralPage() {
 
       <Card title={t('Protokoll')}>
         <Grid>
-          <Field label={t('Log-Raum')} hint={t('Hier landen Moderations-Aktionen, Auto-Mod-Treffer und Ticket-Infos.')}>
+          <Field label={t('Log-Raum')} hint={t('Ein Raum für alle Spaces: Hier landen Moderations-Aktionen, Auto-Mod-Treffer und Ticket-Infos aus jedem Space.')}>
             <ChannelSelect value={draft.logChannelId} onChange={(logChannelId) => update({ logChannelId })} />
           </Field>
         </Grid>

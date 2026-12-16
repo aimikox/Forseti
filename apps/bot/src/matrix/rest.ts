@@ -550,6 +550,15 @@ export class RestClient {
     return { id: userId, username: localpart(userId), global_name: p?.displayname ?? null, avatar: p?.avatar_url ?? null };
   }
 
+  // Eigenes Profil. Synapse überträgt Name und Bild selbst in alle Räume.
+  async setDisplayName(userId: MatrixId, displayname: string): Promise<void> {
+    await this.http.put(path`/_matrix/client/v3/profile/${userId}/displayname`, { displayname });
+  }
+
+  async setAvatarUrl(userId: MatrixId, avatarUrl: string): Promise<void> {
+    await this.http.put(path`/_matrix/client/v3/profile/${userId}/avatar_url`, { avatar_url: avatarUrl });
+  }
+
   // `membership` eines Nutzers in einem Raum; null = war nie dort.
   async membership(roomId: MatrixId, userId: MatrixId): Promise<{ membership: string; displayname?: string; avatar_url?: string } | null> {
     try {

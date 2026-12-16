@@ -1,5 +1,6 @@
 import {
   USER_ID_RE,
+  type GuildSummary,
   type PolicyGlobalConfig,
   type PolicyGuildStatus,
   type PolicyKind,
@@ -64,18 +65,25 @@ export function PolicyPage() {
 
 function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
   const { draft, update, dirty, saving, save, reset } = useSection('policy');
-  const { guildId, settings } = useGuild();
+  const { settings } = useGuild();
   const toast = useToast();
   const [info, setInfo] = useState<PolicyGuildStatus | null>(null);
   const [syncing, setSyncing] = useState(false);
   const saved = JSON.stringify(settings?.policy);
 
+  // Zustand aller Spaces zusammengefasst (die Regeln gelten überall gleich)
   const loadInfo = useCallback(() => {
     api
-      .get<PolicyGuildStatus>(`/guilds/${enc(guildId)}/policy`)
-      .then(setInfo)
+      .get<GuildSummary[]>('/guilds')
+      .then((guilds) => Promise.all(guilds.map((g) => api.get<PolicyGuildStatus>(`/guilds/${enc(g.id)}/policy`).catch(() => null))))
+      .then((list) => {
+        const all = list.filter((x): x is PolicyGuildStatus => !!x);
+        if (!all.length) return setInfo(null);
+        const matches = new Map(all.flatMap((x) => x.matches).map((m) => [m.userId, m]));
+        setInfo({ ...all[0]!, deny: [...new Set(all.flatMap((x) => x.deny))], rooms: all.flatMap((x) => x.rooms), matches: [...matches.values()] });
+      })
       .catch(() => setInfo(null));
-  }, [guildId]);
+  }, []);
 
   useEffect(() => {
     loadInfo();
@@ -105,13 +113,13 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
     <>
       <PageHeader
         title={t('Policy-Listen')}
-        description={t('Bann-Listen nach Matrix-Standard (MSC2313), kompatibel mit Draupnir und Mjölnir. Regeln aus der eigenen und aus abonnierten Listen gelten in jedem Space, in dem sie hier eingeschaltet sind.')}
+        description={t('Bann-Listen nach Matrix-Standard (MSC2313), kompatibel mit Draupnir und Mjölnir. Regeln aus der eigenen und aus abonnierten Listen gelten in allen Spaces.')}
         icon={ScrollText}
         actions={<Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
       />
       <Card
-        title={t('Für diesen Space')}
-        description={t('Was passiert, wenn eine Regel auf ein Mitglied oder einen Server zutrifft.')}
+        title={t('Wirkung der Regeln')}
+        description={t('Gilt für alle Spaces. Was passiert, wenn eine Regel auf ein Mitglied oder einen Server zutrifft.')}
         actions={
           <Button variant="secondary" small loading={syncing} disabled={dirty} onClick={() => void sync()}>
             <RefreshCw size={14} /> {t('Jetzt abgleichen')}
@@ -122,7 +130,7 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
           checked={draft.banUsers}
           onChange={(banUsers) => update({ banUsers })}
           label={t('Gesperrte Nutzer bannen')}
-          description={t('Mitglieder mit einer Bann- oder Takedown-Regel werden in allen Räumen des Space gebannt, auch wenn sie später beitreten. Bot-Admins sind ausgenommen.')}
+          description={t('Mitglieder mit einer Bann- oder Takedown-Regel werden in allen Räumen deiner Spaces gebannt, auch wenn sie später beitreten. Bot-Admins sind ausgenommen.')}
         />
         <Toggle
           checked={draft.redactOnBan}
@@ -134,7 +142,7 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
           checked={draft.serverAcl}
           onChange={(serverAcl) => update({ serverAcl })}
           label={t('Gesperrte Server per Server-ACL aussperren')}
-          description={t('Schreibt m.room.server_acl in alle Räume des Space. Gesperrte Server können dann nichts mehr senden oder beitreten. Dein eigener Homeserver wird nie gesperrt. Beim Abschalten setzt der Bot die ACL wieder zurück.')}
+          description={t('Schreibt m.room.server_acl in alle Räume deiner Spaces. Gesperrte Server können dann nichts mehr senden oder beitreten. Dein eigener Homeserver wird nie gesperrt. Beim Abschalten setzt der Bot die ACL wieder zurück.')}
         />
         {info && (
           <div className="kv mt">
@@ -700,7 +708,7 @@ function GlobalCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: Po
   };
 
   return (
-    <Card title={t('Globale Einstellungen')} description={t('Gelten für alle Spaces.')}>
+    <Card title={t('Weitere Einstellungen')}>
       <Field
         label={t('Bot-Admins')}
         hint={t('Dürfen !policy, !takedown und !untakedown benutzen. Die Konten aus BOT_OWNER_IDS dürfen das immer. Bot-Admins werden von Policy-Bännen nie getroffen.')}

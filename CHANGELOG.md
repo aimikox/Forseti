@@ -2,6 +2,26 @@
 
 All notable changes to Forseti. Versions follow [semantic versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-16
+
+### Added
+
+- **The dashboard separates global and per-space settings.** The sidebar has a *Global* block (applies to all spaces) and a *Space* block (only the selected space), each clearly marked. The space picker now sits directly on the *Space* block.
+  - Global: homeserver overview, *General*, *Rooms & permissions*, *Command list*, *Image scanner* and *Policy lists*.
+  - Per space: overview, *Auto moderation*, *Moderation*, *Inactivity*, *Welcome*, *Levels & XP*, *Tickets*, *Highlights*, *Polls*, *Giveaways*, *Reminders*, *Custom commands* and *Messages*.
+- **Room pickers only show the rooms of the selected space** on per-space pages, including its sub-spaces. Global pages show all rooms of the bot, grouped by space. A room saved earlier from another space stays visible as "#room (from space)".
+- **Homeserver overview:** all spaces of the bot in one table (members, rooms, messages, joins, mod entries, open tickets), combined charts, the latest mod entries from every space, plus bot status and security. Click a space to open its own overview.
+- **Bot profile:** click the bot in the bottom left of the sidebar to change its profile picture (PNG, JPEG or WebP, up to 8 MB) and display name. Both apply in every room.
+- *Rooms & permissions* lists all rooms of the bot, sorted by space.
+- *Command list* shows in how many spaces a module is turned on.
+
+### Changed
+
+- *General* (prefix, moderators, log room, DMs on punishment), *Image scanner* and *Policy lists* now apply to all spaces. There is one log room for all spaces.
+- On the first start after the update, Forseti takes these settings from the space where the module was turned on (the most recently saved one if there are several), otherwise from the most recently changed space. The log shows which space was used. Per-space settings stay as they are.
+- The image scanner's *Scan direct messages to the bot* is now a simple switch.
+- The space overview no longer shows the security status; it moved to the homeserver overview.
+
 ## [1.1.2] - 2026-12-16
 
 ### Changed
@@ -42,6 +62,7 @@ First public release.
 - **Inactivity:** warns and removes members who have been inactive for a set time
 - **Dashboard:** English and German, two-factor sign-in, all settings per space
 
+[1.2.0]: https://github.com/aimikox/Forseti/releases/tag/v1.2.0
 [1.1.2]: https://github.com/aimikox/Forseti/releases/tag/v1.1.2
 [1.1.1]: https://github.com/aimikox/Forseti/releases/tag/v1.1.1
 [1.1.0]: https://github.com/aimikox/Forseti/releases/tag/v1.1.0

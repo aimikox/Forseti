@@ -4,7 +4,7 @@
 
 Moderation and community bot for Matrix, with a web dashboard. Self-hosted, built for Synapse, runs in Docker.
 
-Version 1.1.2 · [Changelog](CHANGELOG.md) · [Deutsch](README.de.md)
+Version 1.2.0 · [Changelog](CHANGELOG.md) · [Deutsch](README.de.md)
 
 **Support space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
@@ -100,7 +100,7 @@ Version 1.1.2 · [Changelog](CHANGELOG.md) · [Deutsch](README.de.md)
 - `!redact @user` deletes all messages of a member across the space (also from the dashboard)
 - Auto-moderation for spam, repeated messages, mass mentions, caps, banned words and links
 - Automatic punishments after a configurable number of warnings
-- Log room for every action, DM to the member concerned
+- One shared log room for all spaces, DM to the member concerned
 
 **Policy lists** (compatible with Draupnir and Mjölnir)
 
@@ -128,6 +128,13 @@ Version 1.1.2 · [Changelog](CHANGELOG.md) · [Deutsch](README.de.md)
 
 - Manage every room the bot is in from the dashboard: power levels, members, name, topic, join rules, encryption
 - Create, join and leave rooms and spaces
+
+**Dashboard**
+
+- *Global* (applies to all spaces): homeserver overview, General, Rooms & permissions, Command list, Image scanner and Policy lists
+- *Space* (only the selected space): overview, auto moderation, moderation, inactivity, community and extras. Room pickers there only show the rooms of that space
+- Homeserver overview with all spaces, charts and the latest mod entries
+- Change the bot's profile picture and display name right in the dashboard (click the bot in the bottom left)
 
 **Community**
 
@@ -261,7 +268,7 @@ docker compose restart bot
 
 The default prefix is `!` and can be changed in the dashboard. Mentioning the bot works as a prefix too. Durations are written as `30s`, `10m`, `2h`, `1d` or `1w`.
 
-A moderator is anyone with power level 50 or higher in the space. You can change the level and add individual accounts under *General*. Bot admins are the accounts in `BOT_OWNER_IDS` plus the ones you add under *Policy lists*.
+A moderator is anyone with power level 50 or higher in the space. You can change the level and add individual accounts under *General*. Both apply to all spaces. Bot admins are the accounts in `BOT_OWNER_IDS` plus the ones you add under *Policy lists*.
 
 <details>
 <summary><b>All chat commands</b> (click to expand)</summary>
@@ -386,17 +393,17 @@ A policy list is a Matrix room whose state events hold rules: ban, takedown or e
 
 1. Create your own list under *Policy lists*, or with `!policy create My list #banlist`. Other bots subscribe to it by alias or room ID: `!draupnir watch #banlist:example.com` in Draupnir, `!mjolnir watch #banlist:example.com` in Mjölnir.
 2. To subscribe to someone else's list, enter its alias, room ID or matrix.to link. The bot joins the room.
-3. Turn policy lists on per space and choose whether listed users get banned and listed servers locked out.
+3. Turn policy lists on and choose whether listed users get banned and listed servers locked out. This applies to all spaces.
 
 The bot needs the right to ban and to send `m.room.server_acl` in your rooms (power level 100 covers both). Bot admins and the bot itself are never banned, your own homeserver is never locked out. When you remove a rule from your own list, the bot lifts the bans it placed because of it.
 
 **Takedown**
 
-For rooms with illegal content, including rooms on other servers: `!takedown #room:example.org reason`, then `!takedown confirm` within 2 minutes. Synapse removes all members from your server, deletes the room from its database and blocks any new join. This needs `SYNAPSE_ADMIN=true`. The rule for a room is published in your list as a SHA-256 hash, so other bots can match the room but people reading the list can't tell which room it is. You can turn that off under *Global settings*.
+For rooms with illegal content, including rooms on other servers: `!takedown #room:example.org reason`, then `!takedown confirm` within 2 minutes. Synapse removes all members from your server, deletes the room from its database and blocks any new join. This needs `SYNAPSE_ADMIN=true`. The rule for a room is published in your list as a SHA-256 hash, so other bots can match the room but people reading the list can't tell which room it is. You can turn that off under *More settings*.
 
 Takedowns of users and servers are always published readable, and additionally as a ban (`m.ban`). This way every bot following your list adopts them: Draupnir applies the takedown, Mjölnir, which knows neither takedowns nor hashes, applies the ban. Rules published as a hash by older versions are converted automatically.
 
-`!untakedown` only lifts the block. Purged content is gone. Takedowns from subscribed lists are only applied if you turn that on under *Global settings*, and never for rooms of your own spaces.
+`!untakedown` only lifts the block. Purged content is gone. Takedowns from subscribed lists are only applied if you turn that on under *More settings*, and never for rooms of your own spaces.
 
 **Takedown of a server**
 

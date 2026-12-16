@@ -1,7 +1,10 @@
 import {
   ROOM_ID_RE,
   USER_ID_RE,
+  botProfileSchema,
   customCommandInputSchema,
+  isGlobalSection,
+  type HomeOverview,
   giveawayInputSchema,
   guardGlobalSchema,
   guardHashImportSchema,
@@ -68,7 +71,7 @@ import { buildWelcomeMessage, userVars } from '../modules/welcome.js';
 import { renderWelcomeCard, type UploadStore } from '../modules/welcomecard.js';
 import { renderTemplate } from '../core/format.js';
 import type { ApiChannel } from '../matrix/types.js';
-import { probeImage } from '../core/canvas.js';
+import { MAX_IMAGE_PIXELS, probeImage } from '../core/canvas.js';
 
 import { MatrixApiError } from '../matrix/rest.js';
 import { HttpError } from './errors.js';
@@ -130,7 +133,9 @@ export async function registerApiRoutes(app: FastifyInstance, bot: Bot, s: Servi
 
   app.get('/api/status', async (): Promise<BotStatus> => ({
     connected: bot.connected,
-    user: bot.user ? { id: bot.user.id, username: bot.user.global_name ?? bot.user.username, avatarUrl: bot.cdn.web(bot.user.avatar) } : null,
+    user: bot.user
+      ? { id: bot.user.id, username: bot.user.global_name ?? bot.user.username, displayName: bot.user.global_name ?? null, avatarUrl: bot.cdn.web(bot.user.avatar) }
+      : null,
     guildCount: bot.cache.guilds.size,
     uptimeSeconds: Math.floor((Date.now() - bot.startedAt) / 1000),
     instance: bot.http.baseUrl || bot.config.matrix.homeserverUrl,
@@ -209,11 +214,115 @@ export async function registerApiRoutes(app: FastifyInstance, bot: Bot, s: Servi
       const guard = value as GuildSettings['guard'];
       guard.flagTags = [...new Set(guard.flagTags.map(normalizeTag))];
     }
-    const next = { ...bot.settings(guildId), [section]: value } as GuildSettings;
-    const saved = bot.repos.settings.save(guildId, next);
+    let saved: GuildSettings;
+    if (isGlobalSection(section)) {
+      bot.repos.settings.saveGlobal(section, value as GuildSettings[typeof section]);
+      saved = bot.settings(guildId);
+    } else {
+      saved = bot.repos.settings.save(guildId, { ...bot.settings(guildId), [section]: value } as GuildSettings);
+    }
     if (section === 'guard') s.guard.sync();
     if (section === 'policy') s.policy.schedule(500);
     return saved;
+  });
+
+  // Ganzer Homeserver: alle Spaces des Bots zusammen
+
+  const sevenDays = (guildId: string) => {
+    const rows = bot.repos.stats.range(guildId, 7);
+    return { messages: rows.reduce((n, r) => n + r.messages, 0), joins: rows.reduce((n, r) => n + r.joins, 0) };
+  };
+
+  app.get('/api/home/overview', async (): Promise<HomeOverview> => {
+    const weekAgo = Date.now() - 7 * 86_400_000;
+    const spaces = [...bot.cache.guilds.values()]
+      .map((g) => {
+        const week = sevenDays(g.id);
+        return {
+          id: g.id,
+          name: g.name,
+          iconUrl: bot.cdn.web(g.icon),
+          isSpace: g.isSpace,
+          memberCount: g.memberCount,
+          rooms: [...g.channels.values()].filter((c) => c.type !== 4).length,
+          messages7d: week.messages,
+          joins7d: week.joins,
+          infractions7d: bot.repos.infractions.countSince(g.id, weekAgo),
+          openTickets: bot.repos.tickets.countOpen(g.id),
+          warnings: bot.permissionWarnings(g.id).length,
+        };
+      })
+      .sort((a, b) => b.memberCount - a.memberCount || a.name.localeCompare(b.name));
+    const direct = bot.rest.directRoomIds();
+    const all = [...bot.rooms.rooms.values()].filter((r) => !r.isSpace);
+    const isDirect = (r: (typeof all)[number]) => r.direct || direct.has(r.id);
+    return {
+      spaces,
+      rooms: all.filter((r) => !isDirect(r)).length,
+      directRooms: all.filter(isDirect).length,
+      recentInfractions: bot.repos.infractions.recent(8).map((i) => ({
+        ...i,
+        username: bot.displayName(i.userId),
+        moderatorName: i.moderatorId === bot.user?.id ? 'Auto-Mod' : bot.displayName(i.moderatorId),
+        spaceName: bot.cache.guilds.get(i.guildId)?.name ?? i.guildId,
+      })),
+    };
+  });
+
+  // Tageswerte aller Spaces zusammengezählt
+  app.get('/api/home/stats', async (req): Promise<DailyStat[]> => {
+    const days = Math.min(90, Math.max(7, Number((req.query as { days?: string }).days) || 30));
+    const out = new Map<string, DailyStat>();
+    for (let i = days - 1; i >= 0; i--) {
+      const day = new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10);
+      out.set(day, { day, messages: 0, joins: 0, leaves: 0, memberCount: null });
+    }
+    for (const guildId of bot.cache.guilds.keys()) {
+      let last: number | null = null;
+      const rows = new Map(bot.repos.stats.range(guildId, days).map((r) => [r.day, r]));
+      for (const d of out.values()) {
+        const r = rows.get(d.day);
+        if (r?.member_count != null) last = r.member_count;
+        d.messages += r?.messages ?? 0;
+        d.joins += r?.joins ?? 0;
+        d.leaves += r?.leaves ?? 0;
+        if (last !== null) d.memberCount = (d.memberCount ?? 0) + last;
+      }
+    }
+    return [...out.values()];
+  });
+
+  // Profil des Bots: Anzeigename und Profilbild (gelten in allen Räumen)
+
+  const profileChanged = async () => {
+    if (!bot.user) return;
+    const p = await bot.rest.getUser(bot.user.id).catch(() => null);
+    if (p) bot.onProfile(bot.user.id, p.global_name ?? null, p.avatar ?? null);
+  };
+
+  const self = (): string => {
+    if (!bot.user || !bot.connected) throw new HttpError(503, 'The bot is not connected.');
+    return bot.user.id;
+  };
+
+  app.put('/api/bot/displayname', async (req) => {
+    const { displayName } = botProfileSchema.parse(req.body);
+    await bot.rest.setDisplayName(self(), displayName);
+    await profileChanged();
+    return { ok: true };
+  });
+
+  // Rohe Bytes, Content-Type image/png|jpeg|webp
+  app.post('/api/bot/avatar', async (req) => {
+    const userId = self();
+    if (!Buffer.isBuffer(req.body)) throw new HttpError(415, 'Please send a PNG, JPEG or WebP image.');
+    const info = probeImage(req.body);
+    if (!info || info.type === 'gif') throw new HttpError(415, 'Please send a PNG, JPEG or WebP image.');
+    if (info.width * info.height > MAX_IMAGE_PIXELS) throw new HttpError(400, 'The image is too large (max. 4096 × 4096 pixels).');
+    const mxc = await bot.rest.uploadMedia(req.body, `image/${info.type}`, `avatar.${info.type === 'jpeg' ? 'jpg' : info.type}`);
+    await bot.rest.setAvatarUrl(userId, mxc);
+    await profileChanged();
+    return { ok: true };
   });
 
   app.post('/api/guilds/:guildId/welcome/test', async (req) => {
@@ -398,7 +507,10 @@ export async function registerApiRoutes(app: FastifyInstance, bot: Bot, s: Servi
     }
   };
 
-  app.get('/api/guilds/:guildId/rooms', async (req): Promise<RoomInfo[]> => room(() => bot.roomAdmin.list(guildOf(req))));
+  app.get('/api/guilds/:guildId/rooms', async (req): Promise<RoomInfo[]> => room(() => bot.roomAdmin.list([guildOf(req)])));
+
+  // Alle Räume des Bots über alle Spaces
+  app.get('/api/rooms', async (): Promise<RoomInfo[]> => room(() => bot.roomAdmin.list([...bot.cache.guilds.keys()])));
 
   app.get('/api/rooms/:roomId', async (req): Promise<RoomDetail> => room(() => bot.roomAdmin.detail(roomOf(req))));
 

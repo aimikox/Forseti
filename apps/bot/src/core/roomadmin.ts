@@ -108,15 +108,21 @@ export class RoomAdmin {
     };
   }
 
-  async list(guildId: MatrixId): Promise<RoomInfo[]> {
+  // Alle Räume des Bots, dazu Räume der angegebenen Spaces, in denen er (noch) nicht ist
+  async list(guildIds: MatrixId[]): Promise<RoomInfo[]> {
     const rooms = [...this.bot.rooms.rooms.keys()].map((id) => this.info(id));
     const known = new Map(rooms.map((r) => [r.id, r]));
-    const spaces = [guildId, ...this.bot.cache.roomsOf(guildId)].map((id) => this.bot.rooms.rooms.get(id)).filter((r): r is RoomState => !!r?.isSpace);
-    const unknown = new Map<MatrixId, MatrixId[]>();
-    for (const s of spaces) for (const id of s.children.keys()) if (!known.has(id) && id !== s.id) unknown.set(id, [...new Set([...(unknown.get(id) ?? []), s.id])]);
-    if (unknown.size) {
+    const done = new Set<MatrixId>();
+    for (const guildId of guildIds) {
+      const spaces = [guildId, ...this.bot.cache.roomsOf(guildId)].map((id) => this.bot.rooms.rooms.get(id)).filter((r): r is RoomState => !!r?.isSpace);
+      const unknown = new Map<MatrixId, MatrixId[]>();
+      for (const s of spaces) {
+        for (const id of s.children.keys()) if (!known.has(id) && !done.has(id) && id !== s.id) unknown.set(id, [...new Set([...(unknown.get(id) ?? []), s.id])]);
+      }
+      if (!unknown.size) continue;
       const names = new Map((await this.bot.rest.hierarchy(guildId).catch(() => [])).map((h) => [h.room_id, h]));
       for (const [id, spaceIds] of unknown) {
+        done.add(id);
         const h = names.get(id);
         rooms.push({
           id,

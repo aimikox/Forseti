@@ -1,4 +1,4 @@
-import { POWER_ACTIONS, USER_ID_RE, type PowerAction, type RoomCreate, type RoomDetail, type RoomInfo, type RoomMember, type RoomUpdate, type ServerRoom } from '@forseti/shared';
+import { POWER_ACTIONS, USER_ID_RE, type GuildSummary, type PowerAction, type RoomCreate, type RoomDetail, type RoomInfo, type RoomMember, type RoomUpdate, type ServerRoom } from '@forseti/shared';
 import { AlertTriangle, ArrowLeft, DoorOpen, Hash, KeyRound, Layers, Lock, LogIn, Plus, Search, Settings2, UserPlus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { api, enc } from '../api';
@@ -31,29 +31,31 @@ const ACTION_LABEL: Record<PowerAction, { label: string; hint?: string; short: s
 const byName = (a: RoomInfo, b: RoomInfo) => Number(b.isSpace) - Number(a.isSpace) || a.name.localeCompare(b.name);
 
 export function RoomsPage() {
-  const { guildId } = useGuild();
   const [openId, setOpenId] = useState<string | null>(null);
-  return openId ? <RoomView key={openId} roomId={openId} onBack={() => setOpenId(null)} /> : <RoomList key={guildId} onOpen={setOpenId} />;
+  return openId ? <RoomView key={openId} roomId={openId} onBack={() => setOpenId(null)} /> : <RoomList onOpen={setOpenId} />;
 }
 
-// Übersicht
+// Übersicht über alle Räume des Bots, nach Space gruppiert
 
 function RoomList({ onOpen }: { onOpen(id: string): void }) {
-  const { guildId, meta, reloadMeta } = useGuild();
+  const { meta, reloadMeta } = useGuild();
   const toast = useToast();
   const [rooms, setRooms] = useState<RoomInfo[] | null>(null);
+  const [guilds, setGuilds] = useState<GuildSummary[]>([]);
   const [failed, setFailed] = useState<string | null>(null);
   const [dialog, setDialog] = useState<'create' | 'join' | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      setRooms(await api.get<RoomInfo[]>(`/guilds/${enc(guildId)}/rooms`));
+      const [r, g] = await Promise.all([api.get<RoomInfo[]>('/rooms'), api.get<GuildSummary[]>('/guilds')]);
+      setRooms(r);
+      setGuilds(g);
       setFailed(null);
     } catch (e) {
       setFailed((e as Error).message);
     }
-  }, [guildId]);
+  }, []);
   useEffect(() => {
     void load();
     const timer = setInterval(() => void load(), 30_000);
@@ -77,18 +79,20 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
 
   const admin = !!meta?.synapseAdmin;
   const groups = useMemo(() => {
-    const inSpace = (r: RoomInfo) => r.id === guildId || r.settingsFrom === guildId || r.settingsOptions.includes(guildId) || r.spaceIds.includes(guildId);
     const joined = (rooms ?? []).filter((r) => r.joined).sort(byName);
+    const inSpace = (r: RoomInfo, id: string) => r.id === id || r.settingsFrom === id || r.settingsOptions.includes(id);
+    const inAny = (r: RoomInfo) => guilds.some((g) => inSpace(r, g.id));
     return {
-      own: joined.filter(inSpace).sort((a, b) => Number(b.id === guildId) - Number(a.id === guildId)),
+      spaces: guilds.map((g) => ({ guild: g, rooms: joined.filter((r) => inSpace(r, g.id)).sort((a, b) => Number(b.id === g.id) - Number(a.id === g.id)) })),
       missing: (rooms ?? []).filter((r) => !r.joined).sort(byName),
-      others: joined.filter((r) => !inSpace(r) && !r.isDirect),
-      direct: joined.filter((r) => !inSpace(r) && r.isDirect),
+      others: joined.filter((r) => !inAny(r) && !r.isDirect),
+      direct: joined.filter((r) => !inAny(r) && r.isDirect),
     };
-  }, [rooms, guildId]);
+  }, [rooms, guilds]);
+  const guildName = (id: string | null) => guilds.find((g) => g.id === id)?.name ?? id ?? '';
 
-  const row = (r: RoomInfo) => (
-    <RoomRow key={r.id} room={r}>
+  const row = (r: RoomInfo, home: string | null = null) => (
+    <RoomRow key={r.id} room={r} home={home} settingsFromName={r.settingsOptions.length > 1 ? guildName(r.settingsFrom) : null}>
       {r.missing.length > 0 && admin && (
         <Button small variant="secondary" loading={busy === r.id} onClick={() => void takeAdmin(r.id)} title={t('Über die Synapse-Admin-API')}>
           <KeyRound size={14} /> {t('Admin-Rechte holen')}
@@ -104,7 +108,7 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
     <>
       <PageHeader
         title={t('Räume & Rechte')}
-        description={t('Alle Räume und Spaces, in denen der Bot ist. Rechte vergibst du hier als Power-Level, genau wie in Element.')}
+        description={t('Alle Räume und Spaces, in denen der Bot ist, nach Space sortiert. Rechte vergibst du hier als Power-Level, genau wie in Element.')}
         icon={Layers}
         actions={
           <>
@@ -125,12 +129,14 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
         <Loading />
       ) : (
         <>
-          <Card title={meta?.guild.name} description={t('Der gewählte Space und seine Räume.')}>
-            <div className="list">{groups.own.map(row)}</div>
-          </Card>
+          {groups.spaces.map(({ guild, rooms: list }) => (
+            <Card key={guild.id} title={guild.name} description={guild.isSpace ? t('{n} Räume', { n: list.filter((r) => !r.isSpace).length }) : t('Einzelner Raum ohne Space')}>
+              <div className="list">{list.map((r) => row(r, guild.id))}</div>
+            </Card>
+          ))}
 
           {groups.missing.length > 0 && (
-            <Card title={t('Hier fehlt der Bot')} description={t('Diese Räume stehen im Space, aber der Bot ist nicht Mitglied. Dort antwortet er nicht und moderiert nicht.')}>
+            <Card title={t('Hier fehlt der Bot')} description={t('Diese Räume stehen in einem deiner Spaces, aber der Bot ist nicht Mitglied. Dort antwortet er nicht und moderiert nicht.')}>
               <div className="list">
                 {groups.missing.map((r) => (
                   <RoomRow key={r.id} room={r}>
@@ -149,8 +155,8 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
           )}
 
           {groups.others.length > 0 && (
-            <Card title={t('Weitere Räume des Bots')} description={t('Aus anderen Spaces oder ohne Space. Auch sie stehen in allen Auswahlfeldern.')}>
-              <div className="list">{groups.others.map(row)}</div>
+            <Card title={t('Weitere Räume des Bots')} description={t('Ohne Space. Sie stehen in den Auswahlfeldern der globalen Seiten.')}>
+              <div className="list">{groups.others.map((r) => row(r))}</div>
             </Card>
           )}
 
@@ -158,7 +164,7 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
             <Card>
               <details>
                 <summary>{t('Direktnachrichten ({n})', { n: groups.direct.length })}</summary>
-                <div className="list mt">{groups.direct.map(row)}</div>
+                <div className="list mt">{groups.direct.map((r) => row(r))}</div>
               </details>
             </Card>
           )}
@@ -190,9 +196,9 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
   );
 }
 
-function RoomRow({ room: r, children }: { room: RoomInfo; children?: ReactNode }) {
-  const { guildId, meta } = useGuild();
-  const primaryElsewhere = r.settingsOptions.length > 1 && r.settingsFrom !== guildId && r.settingsOptions.includes(guildId);
+function RoomRow({ room: r, home = null, settingsFromName = null, children }: { room: RoomInfo; home?: string | null; settingsFromName?: string | null; children?: ReactNode }) {
+  const { meta } = useGuild();
+  const primaryElsewhere = home !== null && r.settingsOptions.length > 1 && r.settingsFrom !== home;
   return (
     <div className="list-item room-row">
       <span className="room-icon">{r.avatarUrl ? <img src={r.avatarUrl} alt="" /> : r.isSpace ? <Layers size={18} /> : <Hash size={18} />}</span>
@@ -200,7 +206,7 @@ function RoomRow({ room: r, children }: { room: RoomInfo; children?: ReactNode }
         <strong>{r.name}</strong>
         {r.alias && <span className="muted small"> {r.alias}</span>}
         <div className="row gap wrap room-badges">
-          {r.isSpace && <Badge tone="accent">{r.id === guildId ? t('Space') : t('Unter-Space')}</Badge>}
+          {r.isSpace && <Badge tone="accent">{r.id === home ? t('Space') : t('Unter-Space')}</Badge>}
           {r.encrypted && (
             <Badge>
               <Lock size={11} /> {t('Verschlüsselt')}
@@ -211,7 +217,9 @@ function RoomRow({ room: r, children }: { room: RoomInfo; children?: ReactNode }
           {r.joined && <span className="muted small">{t('Bot: {power}', { power: powerLabel(r.botPower) })}</span>}
         </div>
         {r.joined && !r.isDirect && r.missing.length > 0 && <div className="small text-warning">{t('Der Bot darf hier nicht: {list}', { list: r.missing.map((a) => ACTION_LABEL[a].short).join(', ') })}</div>}
-        {primaryElsewhere && <div className="muted small">{t('Liegt in mehreren Spaces. Es gelten die Einstellungen eines anderen; unter „Verwalten“ kannst du das ändern.')}</div>}
+        {primaryElsewhere && (
+          <div className="muted small">{t('Liegt in mehreren Spaces. Es gelten die Space-Einstellungen von „{space}“; unter „Verwalten“ kannst du das ändern.', { space: settingsFromName ?? '?' })}</div>
+        )}
         {!r.joined && !meta?.synapseAdmin && r.joinRule !== 'public' && <div className="muted small">{t('Klappt „Beitreten“ nicht, lade den Bot im Raum ein.')}</div>}
       </div>
       <div className="row-actions">{children}</div>
@@ -412,7 +420,7 @@ function CreateDialog({ spaces, onClose, onDone }: { spaces: RoomInfo[]; onClose
 type Tab = 'members' | 'power' | 'settings';
 
 function RoomView({ roomId, onBack }: { roomId: string; onBack(): void }) {
-  const { guildId, reloadMeta, reloadGuilds } = useGuild();
+  const { reloadMeta, reloadGuilds } = useGuild();
   const toast = useToast();
   const [room, setRoom] = useState<RoomDetail | null>(null);
   const [all, setAll] = useState<RoomInfo[]>([]);
@@ -422,10 +430,10 @@ function RoomView({ roomId, onBack }: { roomId: string; onBack(): void }) {
   const path = `/rooms/${enc(roomId)}`;
 
   const load = useCallback(async () => {
-    const [detail, list] = await Promise.all([api.get<RoomDetail>(path), api.get<RoomInfo[]>(`/guilds/${enc(guildId)}/rooms`)]);
+    const [detail, list] = await Promise.all([api.get<RoomDetail>(path), api.get<RoomInfo[]>('/rooms')]);
     setRoom(detail);
     setAll(list);
-  }, [path, guildId]);
+  }, [path]);
   useEffect(() => {
     load().catch((e: Error) => setFailed(e.message));
   }, [load]);
@@ -450,8 +458,8 @@ function RoomView({ roomId, onBack }: { roomId: string; onBack(): void }) {
     try {
       await api.post(`${path}/leave`);
       toast.success(t('Der Bot hat den Raum verlassen'));
-      if (roomId === guildId) reloadGuilds();
-      else await reloadMeta();
+      reloadGuilds();
+      await reloadMeta();
       onBack();
     } catch (e) {
       toast.error((e as Error).message);

@@ -1,3 +1,4 @@
+import type { GuildSettings, GuildSummary } from '@forseti/shared';
 import { BookOpen } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { api, enc } from '../api';
@@ -24,11 +25,20 @@ const PERM: Record<BuiltinCommand['permission'], { label: string; tone: 'default
 export function CommandListPage() {
   const { guildId, settings } = useGuild();
   const [cmds, setCmds] = useState<BuiltinCommand[] | null>(null);
+  // Einstellungen aller Spaces: Module sind pro Space an oder aus
+  const [spaces, setSpaces] = useState<GuildSettings[]>([]);
   const p = settings?.general.prefix ?? '!';
 
   useEffect(() => {
     api.get<BuiltinCommand[]>(`/guilds/${enc(guildId)}/builtin-commands`).then(setCmds).catch(() => setCmds([]));
+    api
+      .get<GuildSummary[]>('/guilds')
+      .then((guilds) => Promise.all(guilds.map((g) => api.get<GuildSettings>(`/guilds/${enc(g.id)}/settings`))))
+      .then(setSpaces)
+      .catch(() => setSpaces([]));
   }, [guildId]);
+
+  const enabledIn = (module: string) => spaces.filter((s) => (s[module as keyof GuildSettings] as { enabled?: boolean } | undefined)?.enabled).length;
 
   const grouped = useMemo(() => {
     const map = new Map<string, BuiltinCommand[]>();
@@ -40,12 +50,14 @@ export function CommandListPage() {
 
   return (
     <>
-      <PageHeader title={t('Befehlsliste')} description={t('Alle eingebauten Befehle. Präfix: {p} oder den Bot erwähnen.', { p })} icon={BookOpen} />
+      <PageHeader title={t('Befehlsliste')} description={t('Alle eingebauten Befehle, in allen Spaces gleich. Präfix: {p} oder den Bot erwähnen.', { p })} icon={BookOpen} />
       {grouped.map(([cat, list]) => (
         <Card key={cat} title={tServer(cat)}>
           <div className="cmd-list">
             {list.map((c) => {
-              const disabled = c.module && !(settings?.[c.module as keyof typeof settings] as { enabled?: boolean } | undefined)?.enabled;
+              const on = c.module ? enabledIn(c.module) : spaces.length;
+              const disabled = !!c.module && spaces.length > 0 && on === 0;
+              const partly = !!c.module && on > 0 && on < spaces.length;
               return (
                 <div key={c.name} className={`cmd ${disabled ? 'is-off' : ''}`}>
                   <div>
@@ -59,6 +71,7 @@ export function CommandListPage() {
                   </div>
                   <div className="row-actions">
                     {disabled && <Badge>{t('Modul aus')}</Badge>}
+                    {partly && <Badge>{t('in {n} von {total} Spaces', { n: on, total: spaces.length })}</Badge>}
                     <Badge tone={PERM[c.permission].tone}>{PERM[c.permission].label}</Badge>
                   </div>
                 </div>

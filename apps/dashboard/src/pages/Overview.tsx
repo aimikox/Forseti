@@ -1,5 +1,5 @@
-import type { BotStatus, DailyStat, GuildOverview, Infraction, SecurityStatus } from '@forseti/shared';
-import { AlarmClock, Check, Hand, Hourglass, KeyRound, LayoutDashboard, Lock, type LucideIcon, MessageSquare, PartyPopper, Puzzle, ScanEye, Shield, ShieldAlert, ShieldCheck, Smile, Star, Table2, Ticket, TrendingUp, Trophy, UserPlus, Users, Vote } from 'lucide-react';
+import type { DailyStat, GuildOverview, Infraction } from '@forseti/shared';
+import { AlarmClock, Check, Gift, Hand, Hourglass, LayoutDashboard, type LucideIcon, MessageSquare, PartyPopper, Puzzle, Shield, ShieldAlert, Smile, Star, Table2, Ticket, TrendingUp, Trophy, UserPlus, Users, Vote } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { BarChart, ChartTable, LineChart } from '../components/Charts';
@@ -17,7 +17,6 @@ const MODULES: { key: string; label: string; icon: LucideIcon; page: string }[] 
   { key: 'leveling', label: t('Level & XP'), icon: Trophy, page: 'leveling' },
   { key: 'tickets', label: t('Tickets'), icon: Ticket, page: 'tickets' },
   { key: 'starboard', label: t('Highlights'), icon: Star, page: 'starboard' },
-  { key: 'guard', label: t('Bild-Scanner'), icon: ScanEye, page: 'guard' },
   { key: 'inactivity', label: t('Inaktivität'), icon: Hourglass, page: 'inactivity' },
   { key: 'polls', label: t('Umfragen'), icon: Vote, page: 'polls' },
   { key: 'giveaways', label: t('Gewinnspiele'), icon: PartyPopper, page: 'giveaways' },
@@ -29,7 +28,7 @@ const RANGES = [7, 30, 90] as const;
 
 type AuditItem = Infraction & { username: string; moderatorName: string };
 
-const ACTION_LABEL: Record<string, string> = {
+export const ACTION_LABEL: Record<string, string> = {
   warn: t('Verwarnung'),
   automod: t('Auto-Mod'),
   mute: t('Stummgeschaltet'),
@@ -48,8 +47,6 @@ export function OverviewPage() {
   const [data, setData] = useState<GuildOverview | null>(null);
   const [stats, setStats] = useState<DailyStat[] | null>(null);
   const [trend, setTrend] = useState<DailyStat[] | null>(null);
-  const [security, setSecurity] = useState<SecurityStatus | null>(null);
-  const [status, setStatus] = useState<BotStatus | null>(null);
   const [audit, setAudit] = useState<AuditItem[] | null>(null);
   const [memberView, setMemberView] = useState<'chart' | 'table'>('chart');
   const [msgView, setMsgView] = useState<'chart' | 'table'>('chart');
@@ -58,8 +55,6 @@ export function OverviewPage() {
   useEffect(() => {
     api.get<GuildOverview>(`/guilds/${enc(guildId)}/overview`).then(setData).catch(() => undefined);
     api.get<DailyStat[]>(`/guilds/${enc(guildId)}/stats?days=14`).then(setTrend).catch(() => undefined);
-    api.get<SecurityStatus>('/security').then(setSecurity).catch(() => undefined);
-    api.get<BotStatus>('/status').then(setStatus).catch(() => undefined);
     api
       .get<{ items: AuditItem[] }>(`/guilds/${enc(guildId)}/infractions?page=1`)
       .then((r) => setAudit(r.items.slice(0, 6)))
@@ -173,46 +168,28 @@ export function OverviewPage() {
           )}
         </Card>
 
-        <Card title={t('Sicherheitsstatus')}>
-          {!security ? (
-            <Loading />
-          ) : (
-            <div className="security">
-              <div className={`security-badge ${security.cookieSecure ? 'ok' : 'warn'}`}>
-                <ShieldCheck size={32} />
-                <div>
-                  <strong>{security.cookieSecure ? t('Geschützt') : t('Fast geschützt')}</strong>
-                  <span className="muted small">{security.cookieSecure ? t('Alle Empfehlungen erfüllt') : t('HTTPS-Cookies noch aus')}</span>
-                </div>
-              </div>
-              <ul className="security-list">
-                <li>
-                  <ShieldCheck size={16} /> {t('2FA aktiv')} <Badge tone="success">{t('An')}</Badge>
-                </li>
-                <li>
-                  <KeyRound size={16} /> {t('Backup-Codes')}{' '}
-                  <Badge tone={security.backupCodesLeft > 3 ? 'default' : 'warning'}>{t('{n} übrig', { n: security.backupCodesLeft })}</Badge>
-                </li>
-                {status && (
-                  <li title={status.encryption.error ?? status.encryption.fingerprint ?? undefined}>
-                    <Lock size={16} /> {t('Verschlüsselte Räume')}{' '}
-                    <Badge tone={status.encryption.error ? 'danger' : status.encryption.enabled ? 'success' : 'default'}>
-                      {status.encryption.error ? t('Fehler') : status.encryption.enabled ? t('An') : t('Aus')}
-                    </Badge>
-                  </li>
-                )}
-                <li>
-                  <Users size={16} /> {t('Aktive Sitzungen')} <Badge>{security.activeSessions}</Badge>
-                </li>
-                <li>
-                  <Ticket size={16} /> {t('Offene Tickets')} <Badge tone={data.openTickets ? 'warning' : 'default'}>{data.openTickets}</Badge>
-                </li>
-              </ul>
-              <a href="#/account" className="btn btn-secondary btn-sm">
-                {t('Konto & Sicherheit')}
-              </a>
-            </div>
-          )}
+        <Card title={t('In diesem Space')}>
+          <ul className="security-list">
+            <li>
+              <Ticket size={16} /> {t('Offene Tickets')} <Badge tone={data.openTickets ? 'warning' : 'default'}>{data.openTickets}</Badge>
+            </li>
+            <li>
+              <Vote size={16} /> {t('Laufende Umfragen')} <Badge>{data.activePolls}</Badge>
+            </li>
+            <li>
+              <Gift size={16} /> {t('Laufende Gewinnspiele')} <Badge>{data.activeGiveaways}</Badge>
+            </li>
+            <li>
+              <AlarmClock size={16} /> {t('Offene Erinnerungen')} <Badge>{data.pendingReminders}</Badge>
+            </li>
+            <li>
+              <Puzzle size={16} /> {t('Eigene Befehle')} <Badge>{data.customCommands}</Badge>
+            </li>
+            <li>
+              <Users size={16} /> {t('Mitglieder mit XP')} <Badge>{formatNumber(data.trackedMembers)}</Badge>
+            </li>
+          </ul>
+          <p className="muted small mt">{t('Bot-Status und Sicherheit stehen unter „Homeserver“.')}</p>
         </Card>
       </div>
 
@@ -257,7 +234,7 @@ export function OverviewPage() {
   );
 }
 
-function ViewToggle({ view, onChange }: { view: 'chart' | 'table'; onChange(v: 'chart' | 'table'): void }) {
+export function ViewToggle({ view, onChange }: { view: 'chart' | 'table'; onChange(v: 'chart' | 'table'): void }) {
   return (
     <button className="icon-btn" onClick={() => onChange(view === 'chart' ? 'table' : 'chart')} title={view === 'chart' ? t('Als Tabelle anzeigen') : t('Als Diagramm anzeigen')} aria-label={view === 'chart' ? t('Als Tabelle anzeigen') : t('Als Diagramm anzeigen')}>
       {view === 'chart' ? <Table2 size={16} /> : <TrendingUp size={16} />}

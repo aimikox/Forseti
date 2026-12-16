@@ -256,6 +256,11 @@ export type GuildSettings = z.infer<typeof guildSettingsSchema>;
 export type SettingsSection = keyof GuildSettings;
 export const settingsSections = Object.keys(guildSettingsSchema.shape) as SettingsSection[];
 
+// Diese Bereiche gelten für alle Spaces gleich; alle anderen pro Space
+export const GLOBAL_SECTIONS = ['general', 'guard', 'policy'] as const satisfies readonly SettingsSection[];
+export type GlobalSection = (typeof GLOBAL_SECTIONS)[number];
+export const isGlobalSection = (s: string): s is GlobalSection => (GLOBAL_SECTIONS as readonly string[]).includes(s);
+
 // Standardwerte
 
 export const ACCENT = 0x6c5ce7;
