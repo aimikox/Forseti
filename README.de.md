@@ -400,7 +400,7 @@ Für Räume mit illegalen Inhalten, auch auf anderen Servern: `!takedown #raum:e
 
 **Takedown auf einen Server**
 
-`!takedown example.org` sperrt den Server per Server-ACL aus deinen Räumen aus und sperrt seine Räume auf deinem Homeserver: alle Räume aus seinem öffentlichen Raumverzeichnis und alle Räume, die dein Homeserver kennt und die dort erstellt wurden oder dort ihren Alias haben. Lokale Mitglieder dieser Räume werden entfernt und die Räume gelöscht. Der Bot sucht alle 30 Sekunden nach neuen Räumen, wer also einem nicht gelisteten Raum dieses Servers beitritt, fliegt nach etwa einer halben Minute wieder raus. `!untakedown example.org` entsperrt alle wieder. Das braucht `SYNAPSE_ADMIN=true`, Räume deiner eigenen Spaces werden nie gesperrt.
+`!takedown example.org` sperrt den Server per Server-ACL aus deinen Räumen aus und sperrt seine Räume auf deinem Homeserver: alle Räume aus seinem öffentlichen Raumverzeichnis und alle Räume, die dein Homeserver kennt und die dort erstellt wurden oder dort ihren Alias haben. Lokale Mitglieder dieser Räume werden entfernt und die Räume gelöscht. Solange der Takedown besteht, behält der Bot den Server im Blick: Er liest dessen öffentliches Raumverzeichnis alle 6 Stunden neu ein und sperrt Räume, die seitdem dazugekommen sind, und er prüft alle 30 Sekunden die Räume, die dein Homeserver kennt. Wer also einem nicht gelisteten Raum dieses Servers beitritt, fliegt nach etwa einer halben Minute wieder raus. Takedowns einzelner Räume werden nicht erneut geprüft, dort gibt es nichts Neues zu finden. `!untakedown example.org` entsperrt alle wieder. Das braucht `SYNAPSE_ADMIN=true`, Räume deiner eigenen Spaces werden nie gesperrt.
 
 ## Inaktivität
 

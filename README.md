@@ -398,7 +398,7 @@ For rooms with illegal content, including rooms on other servers: `!takedown #ro
 
 **Takedown of a server**
 
-`!takedown example.org` locks the server out of your rooms via server ACL and blocks its rooms on your homeserver: every room in its public room directory, and every room your homeserver knows that was created there or has its alias there. Local members of those rooms are removed and the rooms are purged. The bot looks for new rooms every 30 seconds, so someone who joins an unlisted room of that server is removed within about half a minute. `!untakedown example.org` unblocks all of them again. This needs `SYNAPSE_ADMIN=true`; rooms of your own spaces are never blocked.
+`!takedown example.org` locks the server out of your rooms via server ACL and blocks its rooms on your homeserver: every room in its public room directory, and every room your homeserver knows that was created there or has its alias there. Local members of those rooms are removed and the rooms are purged. As long as the takedown is in place, the bot keeps watching that server: it reads its public room directory again every 6 hours and blocks rooms that were added since, and it checks the rooms your homeserver knows every 30 seconds, so someone who joins an unlisted room of that server is removed within about half a minute. Takedowns of single rooms are not checked again, as there is nothing new to find there. `!untakedown example.org` unblocks all of them again. This needs `SYNAPSE_ADMIN=true`; rooms of your own spaces are never blocked.
 
 ## Inactivity
 
