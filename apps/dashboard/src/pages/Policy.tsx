@@ -8,8 +8,10 @@ import {
   type PolicyRuleInfo,
   type PolicyStatus,
   type TakedownEntry,
+  type WhitelistEntry,
+  type WhitelistRelease,
 } from '@forseti/shared';
-import { Copy, Eye, Hammer, Plus, RefreshCw, ScrollText, Trash2, Undo2 } from 'lucide-react';
+import { Copy, Eye, Hammer, Plus, RefreshCw, ScrollText, ShieldCheck, Trash2, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, enc } from '../api';
 import { UserListInput } from '../components/pickers';
@@ -53,6 +55,7 @@ export function PolicyPage() {
         <>
           <OwnListCard status={status} onStatus={setStatus} />
           <WatchedCard status={status} onStatus={setStatus} />
+          <WhitelistCard status={status} onStatus={setStatus} />
           <TakedownCard status={status} onStatus={setStatus} />
           <GlobalCard status={status} onStatus={setStatus} />
         </>
@@ -513,6 +516,116 @@ function WatchedCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
   );
 }
 
+// Whitelist
+
+function WhitelistCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: PolicyStatus): void }) {
+  const toast = useToast();
+  const [entity, setEntity] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [toRemove, setToRemove] = useState<WhitelistEntry | null>(null);
+
+  const add = async () => {
+    setBusy(true);
+    try {
+      const res = await api.post<{ status: PolicyStatus; released: WhitelistRelease }>('/policy/whitelist', { entity: entity.trim(), note: note.trim() });
+      onStatus(res.status);
+      const r = res.released;
+      const parts = [
+        r.takedowns ? t('{n} Takedowns aufgehoben', { n: r.takedowns }) : '',
+        r.rooms ? t('{n} Räume entsperrt', { n: r.rooms }) : '',
+        r.bans ? t('{n} Bänne aufgehoben', { n: r.bans }) : '',
+      ].filter(Boolean);
+      toast.success(parts.length ? `${t('Zur Whitelist hinzugefügt')}: ${parts.join(', ')}` : t('Zur Whitelist hinzugefügt'));
+      setEntity('');
+      setNote('');
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (w: WhitelistEntry) => {
+    try {
+      onStatus(await api.post<PolicyStatus>('/policy/whitelist/remove', { entity: w.entity }));
+      toast.success(t('Von der Whitelist entfernt'));
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  return (
+    <Card
+      title={t('Whitelist')}
+      description={t('Was hier steht, wird nie gesperrt, gebannt oder per Server-ACL ausgesperrt, egal was eine Policy-Liste oder ein Takedown sagt. Die Whitelist gilt nur für deinen Homeserver und wird nicht veröffentlicht. Beim Eintragen hebt der Bot auf, was er deswegen schon gesperrt hat.')}
+    >
+      <Grid>
+        <Field label={t('Raum, Nutzer oder Server')} hint={t('Bei Nutzern und Servern sind Platzhalter erlaubt, z. B. *.example.org')}>
+          <TextInput value={entity} onChange={setEntity} maxLength={500} placeholder={t('!raum:server.tld, #alias:server.tld, @nutzer:server.tld oder server.tld')} />
+        </Field>
+        <Field label={t('Notiz')}>
+          <TextInput value={note} onChange={setNote} maxLength={500} placeholder={t('Optional, nur für dich sichtbar')} />
+        </Field>
+      </Grid>
+      <Button onClick={() => void add()} loading={busy} disabled={!entity.trim()}>
+        <ShieldCheck size={16} /> {t('Zur Whitelist hinzufügen')}
+      </Button>
+
+      {status.whitelist.length === 0 ? (
+        <p className="muted small mt">{t('Die Whitelist ist leer.')}</p>
+      ) : (
+        <div className="table-wrap mt">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>{t('Eintrag')}</th>
+                <th>{t('Notiz')}</th>
+                <th>{t('Datum')}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {status.whitelist.map((w) => (
+                <tr key={`${w.kind}|${w.entity}`}>
+                  <td className="wrap">
+                    <div>
+                      {KIND_LABEL[w.kind]} {w.name && <strong>{w.name}</strong>}
+                    </div>
+                    <div className="mono small muted">{w.entity}</div>
+                  </td>
+                  <td className="small wrap">{w.note}</td>
+                  <td className="nowrap small">{formatDate(w.at)}</td>
+                  <td>
+                    <button className="icon-btn" onClick={() => setToRemove(w)} aria-label={t('Von der Whitelist entfernen')} title={t('Von der Whitelist entfernen')}>
+                      <Trash2 size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {toRemove && (
+        <Confirm
+          text={t('{entity} von der Whitelist entfernen? Danach greifen Bänne, Server-ACL und Takedowns aus Listen wieder. Ein laufender Server-Takedown sperrt den Raum dann erneut.', {
+            entity: toRemove.name ?? toRemove.entity,
+          })}
+          confirmLabel={t('Entfernen')}
+          onCancel={() => setToRemove(null)}
+          onConfirm={() => {
+            const w = toRemove;
+            setToRemove(null);
+            void remove(w);
+          }}
+        />
+      )}
+    </Card>
+  );
+}
+
 // Takedown
 
 interface TakedownPreview {
@@ -711,7 +824,7 @@ function GlobalCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: Po
     <Card title={t('Weitere Einstellungen')}>
       <Field
         label={t('Bot-Admins')}
-        hint={t('Dürfen !policy, !takedown und !untakedown benutzen. Die Konten aus BOT_OWNER_IDS dürfen das immer. Bot-Admins werden von Policy-Bännen nie getroffen.')}
+        hint={t('Dürfen !policy, !whitelist, !takedown und !untakedown benutzen. Die Konten aus BOT_OWNER_IDS dürfen das immer. Bot-Admins werden von Policy-Bännen nie getroffen.')}
       >
         <UserListInput values={draft.adminUserIds} onChange={(adminUserIds) => setDraft((d) => ({ ...d, adminUserIds }))} max={20} />
       </Field>

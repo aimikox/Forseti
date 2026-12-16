@@ -20,6 +20,9 @@ import {
   policyRuleRemoveSchema,
   policyWatchSchema,
   takedownInputSchema,
+  whitelistInputSchema,
+  whitelistRemoveSchema,
+  type WhitelistRelease,
   type PolicyGuildStatus,
   type PolicyRuleInfo,
   type PolicyStatus,
@@ -1029,6 +1032,19 @@ export async function registerApiRoutes(app: FastifyInstance, bot: Bot, s: Servi
     needConnected();
     const { id } = req.params as { id: string };
     await friendly(() => s.policy.untakedown(id));
+    return s.policy.status();
+  });
+
+  app.post('/api/policy/whitelist', async (req): Promise<{ status: PolicyStatus; released: WhitelistRelease }> => {
+    needConnected();
+    const { entity, note } = whitelistInputSchema.parse(req.body);
+    const { released } = await friendly(() => s.policy.addWhitelist(entity, note, 'dashboard'));
+    return { status: s.policy.status(), released };
+  });
+
+  app.post('/api/policy/whitelist/remove', async (req): Promise<PolicyStatus> => {
+    const { entity } = whitelistRemoveSchema.parse(req.body);
+    await friendly(() => s.policy.removeWhitelist(entity));
     return s.policy.status();
   });
 

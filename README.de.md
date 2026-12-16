@@ -4,7 +4,7 @@
 
 Moderations- und Community-Bot für Matrix mit Web-Dashboard. Selbst gehostet, gebaut für Synapse, läuft in Docker.
 
-Version 1.2.0 · [Changelog](CHANGELOG.md) · [English](README.md)
+Version 1.3.0 · [Changelog](CHANGELOG.md) · [English](README.md)
 
 **Support-Space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
@@ -113,6 +113,7 @@ Die Bilder zeigen das Dashboard auf Englisch. Unter *Konto & Sicherheit* lässt 
 - Platzhalter (`@*:spam.example`), Ausnahmen und gehashte Regeln werden unterstützt
 - `!takedown` legt einen Raum auf deinem Homeserver still: lokale Mitglieder werden entfernt, der Raum gelöscht, und niemand von deinem Server kann ihm wieder beitreten
 - Ein Takedown auf einen ganzen Server sperrt auch dessen Räume auf deinem Homeserver, deine Nutzer können ihnen nicht beitreten
+- Eine lokale Whitelist kommt vor jeder Liste und jedem Takedown: Räume, Nutzer und Server darauf werden nie gesperrt, gebannt oder ausgesperrt
 
 **Bild-Scanner**
 
@@ -329,6 +330,9 @@ Moderator ist, wer im Space mindestens Power-Level 50 hat. Den Wert änderst du 
 | `!takedown <Raum \| @nutzer \| Server> [Grund]` | Bot-Admins | Legt einen Raum auf deinem Homeserver still, bannt einen Nutzer über deine Liste oder sperrt einen ganzen Server (Server-ACL und alle seine Räume auf deinem Homeserver). Fragt nach einer Bestätigung. |
 | `!takedown confirm` / `!takedown cancel` | Bot-Admins | Bestätigt oder bricht ab, innerhalb von 2 Minuten |
 | `!untakedown <Raum \| @nutzer \| Server>` | Bot-Admins | Hebt einen Takedown auf. Gelöschte Nachrichten kommen nicht zurück. |
+| `!whitelist [list]` | Bot-Admins | Zeigt die Whitelist |
+| `!whitelist add <Raum \| @nutzer \| Server> [Notiz]` | Bot-Admins | Trägt etwas in die Whitelist ein und hebt auf, was der Bot deswegen schon gesperrt hat |
+| `!whitelist remove <Eintrag>` | Bot-Admins | Nimmt einen Eintrag von der Whitelist, danach greifen die Regeln wieder |
 
 #### Level
 
@@ -367,7 +371,7 @@ Moderator ist, wer im Space mindestens Power-Level 50 hat. Den Wert änderst du 
 | `!reminders` | alle | Zeigt deine offenen Erinnerungen |
 | `!delreminder <Nr.>` | alle | Löscht eine deiner Erinnerungen |
 
-Aliase: `!commands` (help), `!av` (avatar), `!space` und `!serverinfo` (spaceinfo), `!team` (mods), `!timeout` / `!untimeout` (mute / unmute), `!infractions` (warnings), `!unwarn` (delwarn), `!purge` und `!clear` (del), `!purgeuser` (redact), `!rename` (name), `!powerlevel` (power), `!policies` und `!banlist` (policy), `!level` und `!xp` (rank), `!leaderboard`, `!levels`, `!top` und `!lb` (leader), `!addxp` (givexp), `!new` (ticket), `!gstart` (giveaway), `!reminder` (remind), `!unremind` (delreminder).
+Aliase: `!commands` (help), `!av` (avatar), `!space` und `!serverinfo` (spaceinfo), `!team` (mods), `!timeout` / `!untimeout` (mute / unmute), `!infractions` (warnings), `!unwarn` (delwarn), `!purge` und `!clear` (del), `!purgeuser` (redact), `!rename` (name), `!powerlevel` (power), `!policies` und `!banlist` (policy), `!allowlist` (whitelist), `!level` und `!xp` (rank), `!leaderboard`, `!levels`, `!top` und `!lb` (leader), `!addxp` (givexp), `!new` (ticket), `!gstart` (giveaway), `!reminder` (remind), `!unremind` (delreminder).
 
 Eigene Befehle, die du im Dashboard anlegst, stehen ebenfalls in `!help`.
 
@@ -410,6 +414,14 @@ Takedowns von Nutzern und Servern werden immer lesbar veröffentlicht und zusät
 **Takedown auf einen Server**
 
 `!takedown example.org` sperrt den Server per Server-ACL aus deinen Räumen aus und sperrt seine Räume auf deinem Homeserver: alle Räume aus seinem öffentlichen Raumverzeichnis und alle Räume, die dein Homeserver kennt und die dort erstellt wurden oder dort ihren Alias haben. Lokale Mitglieder dieser Räume werden entfernt und die Räume gelöscht. Solange der Takedown besteht, behält der Bot den Server im Blick: Er liest dessen öffentliches Raumverzeichnis alle 6 Stunden neu ein und sperrt Räume, die seitdem dazugekommen sind, und er prüft alle 30 Sekunden die Räume, die dein Homeserver kennt. Wer also einem nicht gelisteten Raum dieses Servers beitritt, fliegt nach etwa einer halben Minute wieder raus. Takedowns einzelner Räume werden nicht erneut geprüft, dort gibt es nichts Neues zu finden. `!untakedown example.org` entsperrt alle wieder. Das braucht `SYNAPSE_ADMIN=true`, Räume deiner eigenen Spaces werden nie gesperrt.
+
+**Whitelist**
+
+Die Whitelist wird vor allem anderen geprüft: Räume, Nutzer und Server darauf werden nie gesperrt, gebannt oder ausgesperrt, egal was eine Policy-Liste oder ein Takedown sagt. So kannst du einen ganzen Server sperren und trotzdem einen seiner Räume offen lassen: `!whitelist add !raum:example.org`, oder im Dashboard unter *Policy-Listen*. Bei Nutzern und Servern sind Platzhalter erlaubt (`*.example.org`), Räume werden mit ihrer Raum-ID gespeichert (ein Alias wird beim Eintragen aufgelöst).
+
+Beim Eintragen hebt der Bot auf, was er deswegen schon gesperrt hat: Er entsperrt den Raum, nimmt ihn aus dem Server-Takedown, hebt Takedowns dieses Nutzers oder Servers auf und die Bänne, die er über Policy-Listen verhängt hat. Bereits gelöschte Inhalte kommen nicht zurück. Einen Takedown auf etwas, das auf der Whitelist steht, lehnt der Bot ab. Server-Regeln mit Platzhalter, die einen freigegebenen Server treffen würden, lässt er im Server-ACL weg, weil ein ACL keine Ausnahmen kennt.
+
+Die Whitelist ist lokal und wird nicht in deiner Policy-Liste veröffentlicht. Ausnahmen (`!policy allow`) in einer Liste funktionieren weiterhin. Nimmst du einen Eintrag wieder heraus, greifen die Regeln sofort wieder.
 
 ## Inaktivität
 

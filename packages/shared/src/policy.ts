@@ -58,6 +58,30 @@ export const takedownInputSchema = z.object({
   reason: z.string().trim().max(500),
 });
 
+// Whitelist: lokal (nicht veröffentlicht), wird vor allen Bann-, ACL- und Takedown-Regeln geprüft
+export const whitelistInputSchema = z.object({
+  entity: z.string().trim().min(1, 'Please enter an entity.').max(500),
+  note: z.string().trim().max(500),
+});
+export const whitelistRemoveSchema = z.object({ entity: z.string().trim().min(1, 'Please enter an entity.').max(500) });
+
+export interface WhitelistEntry {
+  kind: PolicyKind;
+  // Raum-ID (Aliase werden beim Eintragen aufgelöst), Matrix-ID oder Servername; * und ? bei Nutzern und Servern
+  entity: string;
+  name: string | null;
+  note: string;
+  by: string;
+  at: number;
+}
+
+// Was beim Eintragen rückwirkend freigegeben wurde
+export interface WhitelistRelease {
+  takedowns: number;
+  rooms: number;
+  bans: number;
+}
+
 export interface PolicyRuleInfo {
   listId: string;
   type: string;
@@ -112,6 +136,7 @@ export interface PolicyStatus {
   own: PolicyListInfo | null;
   watched: PolicyListInfo[];
   takedowns: TakedownEntry[];
+  whitelist: WhitelistEntry[];
   synapseAdmin: boolean;
   homeserver: string;
   activeGuilds: number;

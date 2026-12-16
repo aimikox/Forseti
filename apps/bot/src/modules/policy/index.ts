@@ -15,6 +15,7 @@ const fail = (text: string) => ({ boxes: [{ description: `❌ ${text}`, color: C
 
 const CONFIRM_MS = 2 * 60_000;
 const KIND_LABEL: Record<PolicyKind, string> = { user: 'user', room: 'room', server: 'server' };
+const KIND_TITLE: Record<PolicyKind, string> = { user: 'User', room: 'Room', server: 'Server' };
 
 function errorText(err: unknown): string {
   if (err instanceof PolicyError) return err.message;
@@ -211,6 +212,59 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
           if (target.startsWith('#')) target = (await bot.rest.resolveAlias(target)).room_id;
           const e = await policy.untakedown(target);
           await ctx.reply(ok(`Takedown of \`${e.target}\` lifted.`));
+        });
+      },
+    },
+    {
+      name: 'whitelist',
+      aliases: ['allowlist'],
+      description:
+        'Manages the whitelist: rooms, users and servers on it are never blocked, banned or locked out, no matter what a policy list or takedown says. It stays local and is not published. Adding an entry lifts what Forseti already blocked because of it.',
+      usage: '[list | add <!room | #alias | @user | server.tld> [note] | remove <entry>]',
+      category: 'Policy lists',
+      permission: 'admin',
+      async run(ctx) {
+        const sub = (ctx.args[0] ?? 'list').toLowerCase();
+        const arg = ctx.args[1];
+        await guard(ctx, async () => {
+          switch (sub) {
+            case 'list': {
+              const list = policy.whitelist();
+              const line = (w: (typeof list)[number]) => `${KIND_TITLE[w.kind]} \`${w.entity}\`${w.name ? ` (${w.name})` : ''}${w.note ? ` · ${w.note}` : ''}`;
+              await ctx.reply({
+                boxes: [
+                  {
+                    title: '🛡️ Whitelist',
+                    description: list.length ? truncate(list.map(line).join('\n'), 3500) : 'Empty.',
+                    footer: { text: `${ctx.prefix}whitelist add|remove` },
+                    color: COLORS.accent,
+                  },
+                ],
+                allowed_mentions: { parse: [] },
+              });
+              return;
+            }
+            case 'add': {
+              if (!arg) return void (await ctx.reply(fail(`Usage: \`${ctx.prefix}whitelist add <!room | #alias | @user | server.tld> [note]\``)));
+              const { entry, released } = await policy.addWhitelist(parseUserId(arg) ?? arg, ctx.args.slice(2).join(' '), ctx.author.id);
+              const parts = [
+                released.takedowns ? plural(released.takedowns, 'takedown') + ' lifted' : '',
+                released.rooms ? plural(released.rooms, 'room') + ' unblocked' : '',
+                released.bans ? plural(released.bans, 'ban') + ' lifted' : '',
+              ].filter(Boolean);
+              await ctx.reply(ok(`${KIND_TITLE[entry.kind]} \`${entry.entity}\` is now on the whitelist.${parts.length ? ` ${parts.join(', ')}.` : ''}`));
+              return;
+            }
+            case 'remove':
+            case 'del': {
+              if (!arg) return void (await ctx.reply(fail(`Usage: \`${ctx.prefix}whitelist remove <entry>\``)));
+              const entry = await policy.removeWhitelist(parseUserId(arg) ?? arg);
+              await ctx.reply(ok(`${KIND_TITLE[entry.kind]} \`${entry.entity}\` removed from the whitelist. The rules apply to it again.`));
+              return;
+            }
+            default:
+              await ctx.reply(fail(`Unknown subcommand. See \`${ctx.prefix}help whitelist\`.`));
+          }
         });
       },
     },

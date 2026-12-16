@@ -1054,6 +1054,22 @@ export const en: Record<string, string> = {
   'Nur Policy': 'Policy only',
   'Takedown ausgeführt': 'Takedown done',
   'Takedown aufgehoben': 'Takedown lifted',
+  Whitelist: 'Whitelist',
+  'Was hier steht, wird nie gesperrt, gebannt oder per Server-ACL ausgesperrt, egal was eine Policy-Liste oder ein Takedown sagt. Die Whitelist gilt nur für deinen Homeserver und wird nicht veröffentlicht. Beim Eintragen hebt der Bot auf, was er deswegen schon gesperrt hat.':
+    'Whatever is listed here is never blocked, banned or locked out via server ACL, no matter what a policy list or takedown says. The whitelist only applies to your homeserver and is not published. When you add an entry, the bot lifts what it already blocked because of it.',
+  'Bei Nutzern und Servern sind Platzhalter erlaubt, z. B. *.example.org': 'Wildcards are allowed for users and servers, e.g. *.example.org',
+  Notiz: 'Note',
+  'Zur Whitelist hinzufügen': 'Add to whitelist',
+  'Zur Whitelist hinzugefügt': 'Added to the whitelist',
+  '{n} Takedowns aufgehoben': '{n} takedown(s) lifted',
+  '{n} Räume entsperrt': '{n} room(s) unblocked',
+  '{n} Bänne aufgehoben': '{n} ban(s) lifted',
+  'Die Whitelist ist leer.': 'The whitelist is empty.',
+  Eintrag: 'Entry',
+  'Von der Whitelist entfernen': 'Remove from whitelist',
+  'Von der Whitelist entfernt': 'Removed from the whitelist',
+  '{entity} von der Whitelist entfernen? Danach greifen Bänne, Server-ACL und Takedowns aus Listen wieder. Ein laufender Server-Takedown sperrt den Raum dann erneut.':
+    'Remove {entity} from the whitelist? Bans, server ACL and takedowns from lists apply to it again afterwards. An active server takedown blocks the room again.',
   'Der Raum „{name}“ wird auf deinem Homeserver gesperrt: Alle lokalen Mitglieder ({n}) werden entfernt, der Inhalt gelöscht und niemand von deinem Server kann wieder beitreten.':
     'The room “{name}” is blocked on your homeserver: all local members ({n}) are removed, the content is purged and nobody from your server can join again.',
   'Achtung: Dieser Raum gehört zu einem deiner Spaces!': 'Warning: this room belongs to one of your spaces!',
@@ -1078,8 +1094,8 @@ export const en: Record<string, string> = {
   'Takedown ausführen': 'Run takedown',
   'Takedown von {target} aufheben? Der Raum wird entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.':
     'Lift the takedown of {target}? The room is unblocked and the rule removed from your list. Purged content does not come back.',
-  'Dürfen !policy, !takedown und !untakedown benutzen. Die Konten aus BOT_OWNER_IDS dürfen das immer. Bot-Admins werden von Policy-Bännen nie getroffen.':
-    'May use !policy, !takedown and !untakedown. The accounts in BOT_OWNER_IDS always may. Bot admins are never hit by policy bans.',
+  'Dürfen !policy, !whitelist, !takedown und !untakedown benutzen. Die Konten aus BOT_OWNER_IDS dürfen das immer. Bot-Admins werden von Policy-Bännen nie getroffen.':
+    'May use !policy, !whitelist, !takedown and !untakedown. The accounts in BOT_OWNER_IDS always may. Bot admins are never hit by policy bans.',
   'Raum-Takedowns nur als Hash veröffentlichen': 'Publish room takedowns as a hash only',
   'Andere Bots erkennen den Raum trotzdem, aber wer die Liste liest, erfährt nicht, um welchen Raum es geht. Takedowns von Servern und Nutzern stehen immer lesbar in der Liste, zusätzlich als Bann, weil Mjölnir keine Takedowns und keine Hashes kennt. Eine Änderung hier stellt auch die bestehenden Regeln um.':
     'Other bots still recognise the room, but anyone reading the list does not learn which room it is. Takedowns of servers and users are always listed readable, additionally as a ban, because Mjölnir knows neither takedowns nor hashes. Changing this also converts the existing rules.',

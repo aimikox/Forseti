@@ -12,6 +12,8 @@ import {
   type PolicyStatus,
   type RedactResult,
   type TakedownEntry,
+  type WhitelistEntry,
+  type WhitelistRelease,
 } from '@forseti/shared';
 import { randomUUID } from 'node:crypto';
 import type { Bot } from '../../core/bot.js';
@@ -27,7 +29,9 @@ import {
   aclEquals,
   buildAcl,
   globMatchesServer,
+  globToRegex,
   isGlob,
+  kindOfEntity,
   kindOfType,
   parseRule,
   RECOMMENDATION_VALUE,
@@ -49,6 +53,8 @@ const KV_TAKEDOWNS = 'policy.takedowns';
 const KV_APPLIED = 'policy.applied';
 const KV_ACL = 'policy.aclRooms';
 const KV_LAST = 'policy.lastSync';
+const KV_WHITELIST = 'policy.whitelist';
+const MAX_WHITELIST = 500;
 
 const SYNC_DELAY_MS = 3000;
 const ROOM_HASH_TTL_MS = 30 * 60_000;
@@ -112,6 +118,8 @@ export class PolicyService {
   private readonly directoryScans = new Map<string, number>();
   // Räume, die schon gesperrt waren, bevor ein Server-Takedown sie traf (werden beim Aufheben nicht entsperrt)
   private readonly blockedBefore = new Set<MatrixId>();
+  // Whitelist samt vorbereiteten Mustern (wird bei jedem Bann-Abgleich pro Mitglied gefragt)
+  private wl: { entry: WhitelistEntry; re: RegExp | null }[] | null = null;
 
   constructor(
     private readonly bot: Bot,
@@ -216,8 +224,9 @@ export class PolicyService {
     return (this.index = idx);
   }
 
-  // Bann- oder Takedown-Regel, die auf diesen Wert passt; Ausnahmen (allow) gehen vor.
+  // Bann- oder Takedown-Regel, die auf diesen Wert passt; Whitelist und Ausnahmen (allow) gehen vor.
   match(kind: PolicyKind, value: string): PolicyRule | null {
+    if (this.whitelisted(kind, value)) return null;
     const idx = this.getIndex()[kind];
     let hash: string | undefined;
     const hashOf = () => (hash ??= sha256(value));
@@ -226,10 +235,21 @@ export class PolicyService {
     return hits.find((r) => r.recommendation === 'takedown') ?? hits[0] ?? null;
   }
 
+  // Warum etwas nicht gesperrt werden darf: lokale Whitelist oder Ausnahme-Regel (allow) in einer Liste
+  private allowedBy(kind: PolicyKind, value: string): 'whitelist' | 'rule' | null {
+    if (this.whitelisted(kind, value)) return 'whitelist';
+    let hash: string | undefined;
+    const hashOf = () => (hash ??= sha256(value));
+    return this.getIndex()[kind].allow.some((r) => ruleMatches(r, value, hashOf)) ? 'rule' : null;
+  }
+
   private denyList(): string[] {
     const idx = this.getIndex().server;
     const allowed = new Set(idx.allow.map((r) => r.entity).filter((e): e is string => !!e));
-    const deny = [...[...idx.exact.values()].flat(), ...idx.globs].map((r) => r.entity!).filter((e) => !allowed.has(e));
+    // Ein ACL kennt keine Ausnahmen: ein Platzhalter, der einen freigegebenen Server träfe, fällt deshalb ganz weg
+    const servers = this.whitelistEntries().filter((w) => w.entry.kind === 'server');
+    const freed = (deny: string) => servers.some((w) => w.re!.test(deny) || (!isGlob(w.entry.entity) && globMatchesServer(deny, w.entry.entity)));
+    const deny = [...[...idx.exact.values()].flat(), ...idx.globs].map((r) => r.entity!).filter((e) => !allowed.has(e) && !freed(e));
     return buildAcl(this.homeserver, deny).deny;
   }
 
@@ -424,7 +444,7 @@ export class PolicyService {
       }
     }
     for (const [roomId, rule] of targets) {
-      if (done.has(roomId)) continue;
+      if (done.has(roomId) || this.allowedBy('room', roomId)) continue;
       if (this.bot.cache.channelGuild.has(roomId) || this.bot.cache.guilds.has(roomId) || this.listIds().includes(roomId)) {
         if (!this.warnedOwnRooms.has(roomId)) {
           this.warnedOwnRooms.add(roomId);
@@ -493,7 +513,7 @@ export class PolicyService {
   }
 
   // Wandelt Aliase in Raum-IDs, prüft das Format
-  private async normalizeEntity(kind: PolicyKind, entity: string): Promise<string> {
+  private async normalizeEntity(kind: PolicyKind, entity: string, whitelist = false): Promise<string> {
     const e = entity.trim();
     if (kind === 'user' && !/^@[^\s]+:[^\s]+$/.test(e) && !/^@[^\s]*[*?][^\s]*$/.test(e)) throw new PolicyError('Users look like @name:server.tld (wildcards * and ? are allowed).');
     if (kind === 'room') {
@@ -507,7 +527,7 @@ export class PolicyService {
       return ref.idOrAlias;
     }
     if (kind === 'server' && !/^[a-z0-9*?.:[\]-]+$/i.test(e)) throw new PolicyError('Servers look like example.org (wildcards * and ? are allowed).');
-    if (kind === 'server' && globMatchesServer(e, this.homeserver)) throw new PolicyError('This rule would lock out your own homeserver.');
+    if (kind === 'server' && !whitelist && globMatchesServer(e, this.homeserver)) throw new PolicyError('This rule would lock out your own homeserver.');
     return e;
   }
 
@@ -672,6 +692,131 @@ export class PolicyService {
     log.info(`Policy-Liste abbestellt: ${roomId}`);
   }
 
+  // Whitelist: lokal, wird nicht veröffentlicht und vor allen Bann-, ACL- und Takedown-Regeln geprüft
+
+  whitelist(): WhitelistEntry[] {
+    return this.whitelistEntries().map((w) => w.entry);
+  }
+
+  private whitelistEntries(): { entry: WhitelistEntry; re: RegExp | null }[] {
+    return (this.wl ??= (this.bot.repos.kv.get<WhitelistEntry[]>(KV_WHITELIST) ?? []).map((entry) => ({
+      entry,
+      re: entry.kind === 'room' ? null : globToRegex(entry.entity),
+    })));
+  }
+
+  private saveWhitelist(list: WhitelistEntry[]): void {
+    this.bot.repos.kv.set(KV_WHITELIST, list.slice(0, MAX_WHITELIST));
+    this.wl = null;
+  }
+
+  private static covers(w: { entry: WhitelistEntry; re: RegExp | null }, kind: PolicyKind, value: string): boolean {
+    if (w.entry.kind !== kind) return false;
+    if (kind === 'room') return w.entry.entity === value;
+    return w.re!.test(kind === 'server' ? value.replace(/:\d+$/, '') : value);
+  }
+
+  whitelisted(kind: PolicyKind, value: string): boolean {
+    return this.whitelistEntries().some((w) => PolicyService.covers(w, kind, value));
+  }
+
+  // Trägt Raum, Nutzer oder Server ein und gibt rückwirkend frei, was Forseti deswegen gesperrt hat
+  async addWhitelist(input: string, note: string, by: MatrixId): Promise<{ entry: WhitelistEntry; released: WhitelistRelease }> {
+    const raw = parseMatrixTo(input.trim())?.id ?? input.trim();
+    const kind = kindOfEntity(raw);
+    const entity = await this.normalizeEntity(kind, raw, true);
+    const list = this.whitelist();
+    if (list.some((w) => w.kind === kind && w.entity.toLowerCase() === entity.toLowerCase())) throw new PolicyError('This is already on the whitelist.');
+    if (list.length >= MAX_WHITELIST) throw new PolicyError('The whitelist is full.');
+    let name: string | null = null;
+    if (kind === 'room') {
+      if (this.bot.rooms.rooms.has(entity)) name = this.bot.rooms.name(entity);
+      else if (this.bot.config.matrix.synapseAdmin) {
+        const details = await this.bot.rest.adminRoomDetails(entity).catch(() => null);
+        name = details?.name ?? details?.canonical_alias ?? null;
+      }
+      if (!name && raw.startsWith('#')) name = raw;
+    }
+    const entry: WhitelistEntry = { kind, entity, name, note, by, at: Date.now() };
+    this.saveWhitelist([entry, ...list]);
+    log.info(`Whitelist: ${kind} ${entity} eingetragen von ${by}.`);
+    const released = await this.releaseWhitelisted(entry);
+    this.schedule();
+    return { entry, released };
+  }
+
+  async removeWhitelist(input: string): Promise<WhitelistEntry> {
+    const raw = parseMatrixTo(input.trim())?.id ?? input.trim();
+    const kind = kindOfEntity(raw);
+    const list = this.whitelist();
+    // Erst wörtlich suchen, damit sich ein Eintrag auch entfernen lässt, wenn sein Alias nicht mehr auflösbar ist
+    const same = (w: WhitelistEntry, e: string) => w.kind === kind && w.entity.toLowerCase() === e.toLowerCase();
+    let entry = list.find((w) => same(w, raw) || (kind === 'room' && w.name === raw));
+    if (!entry) {
+      const entity = await this.normalizeEntity(kind, raw, true);
+      entry = list.find((w) => same(w, entity));
+    }
+    if (!entry) throw new PolicyError('This is not on the whitelist.');
+    this.saveWhitelist(list.filter((w) => w !== entry));
+    log.info(`Whitelist: ${entry.kind} ${entry.entity} entfernt.`);
+    // Ab jetzt greifen die Regeln wieder (Bänne, ACL, Takedowns aus Listen). Server-Takedowns sofort neu prüfen,
+    // auch die Raumverzeichnisse, sonst bliebe ein Raum von dort bis zur nächsten Prüfung (6 h) offen.
+    this.schedule();
+    if (entry.kind !== 'user') {
+      this.directoryScans.clear();
+      void this.enforceServerTakedowns(true).catch((err) => log.warn('Server-Takedown:', (err as Error).message));
+    }
+    return entry;
+  }
+
+  private async releaseWhitelisted(entry: WhitelistEntry): Promise<WhitelistRelease> {
+    const released: WhitelistRelease = { takedowns: 0, rooms: 0, bans: 0 };
+    const w = { entry, re: entry.kind === 'room' ? null : globToRegex(entry.entity) };
+    // Ein laufender Server-Abgleich könnte den Raum sonst gleich wieder sperren
+    while (this.serverScanning) await this.serverScanning;
+
+    // 1. Bänne, die Forseti wegen einer Policy-Regel verhängt hat
+    if (entry.kind === 'user') {
+      const applied = this.bot.repos.kv.get<Record<string, { listId: string; at: number }>>(KV_APPLIED) ?? {};
+      const users = new Set(Object.keys(applied).map((k) => k.split('|')[1]!));
+      for (const user of users) if (PolicyService.covers(w, 'user', user)) released.bans += await this.liftAppliedBans(user);
+    }
+
+    // 2. Takedowns dieses Eintrags aufheben (entsperrt und entfernt die eigene Takedown-Regel)
+    for (const t of this.takedowns()) {
+      if (!PolicyService.covers(w, t.kind, t.target)) continue;
+      try {
+        await this.untakedown(t.id);
+        released.takedowns++;
+        if (t.kind === 'server') released.rooms += t.rooms?.length ?? 0;
+      } catch (err) {
+        log.warn(`Whitelist: Takedown von ${t.target} nicht aufgehoben:`, (err as Error).message);
+      }
+    }
+
+    // 3. Raum, der über einen Server-Takedown gesperrt wurde, einzeln freigeben
+    if (entry.kind === 'room') {
+      const list = this.takedowns();
+      const hits = list.filter((t) => t.kind === 'server' && t.rooms?.includes(entry.entity));
+      if (hits.length) {
+        if (this.bot.config.matrix.synapseAdmin) {
+          try {
+            await this.bot.rest.setRoomBlocked(entry.entity, false);
+            released.rooms++;
+          } catch (err) {
+            log.warn(`Whitelist: ${entry.entity} nicht entsperrt:`, (err as Error).message);
+          }
+        }
+        for (const t of hits) t.rooms = t.rooms!.filter((r) => r !== entry.entity);
+        this.saveTakedowns(list);
+      }
+    }
+    if (released.takedowns || released.rooms || released.bans) {
+      log.info(`Whitelist ${entry.entity}: ${released.takedowns} Takedowns aufgehoben, ${released.rooms} Räume entsperrt, ${released.bans} Bänne aufgehoben.`);
+    }
+    return released;
+  }
+
   // Takedown
 
   takedowns(): TakedownEntry[] {
@@ -682,8 +827,16 @@ export class PolicyService {
     this.bot.repos.kv.set(KV_TAKEDOWNS, list.slice(0, MAX_TAKEDOWNS));
   }
 
-  // Was würde ein Takedown treffen? Für die Rückfrage vor dem Ausführen.
+  // Was würde ein Takedown treffen? Für die Rückfrage vor dem Ausführen. Freigegebenes lässt sich nicht sperren.
   async describeTarget(target: string): Promise<{ kind: PolicyKind; id: string; name: string | null; local: number | null; ownRoom: boolean }> {
+    const info = await this.describe(target);
+    const allowed = this.allowedBy(info.kind, info.id);
+    if (allowed === 'whitelist') throw new PolicyError('This is on the whitelist. Remove it from the whitelist first.');
+    if (allowed === 'rule') throw new PolicyError('An exception rule (allow) in a policy list covers this. Remove the exception first.');
+    return info;
+  }
+
+  private async describe(target: string): Promise<{ kind: PolicyKind; id: string; name: string | null; local: number | null; ownRoom: boolean }> {
     const ref = parseRoomRef(target);
     if (ref) {
       const id = await this.normalizeEntity('room', target);
@@ -782,7 +935,7 @@ export class PolicyService {
     if (!this.bot.config.matrix.synapseAdmin) return;
     if (this.serverScanning && !force) return;
     while (this.serverScanning) await this.serverScanning;
-    const entries = this.takedowns().filter((t) => t.kind === 'server' && (t.state === 'done' || t.state === 'pending'));
+    const entries = this.takedowns().filter((t) => t.kind === 'server' && (t.state === 'done' || t.state === 'pending') && !this.whitelisted('server', t.target));
     if (!entries.length) return;
     if (!force && Date.now() - this.lastServerScan < SERVER_SCAN_MS) return;
     this.lastServerScan = Date.now();
@@ -805,6 +958,11 @@ export class PolicyService {
     // Räume, die der eigene Homeserver kennt
     for (const r of await this.bot.rest.allServerRooms()) {
       const servers = [r.creator, r.canonical_alias, r.room_id.includes(':') ? r.room_id : null].filter((x): x is string => !!x).map(serverOf);
+      // Räume, die ein freigegebener Server erstellt hat oder die dorthin zeigen, bleiben offen
+      if (servers.some((s) => this.whitelisted('server', s))) {
+        found.delete(r.room_id);
+        continue;
+      }
       const e = entries.find((t) => servers.some((s) => globMatchesServer(t.target, s)));
       if (e) found.set(r.room_id, { entryId: e.id, local: r.joined_local_members });
       else if (found.has(r.room_id)) found.set(r.room_id, { ...found.get(r.room_id)!, local: r.joined_local_members });
@@ -813,7 +971,7 @@ export class PolicyService {
     const added = new Map<string, MatrixId[]>();
     const already = new Set(entries.flatMap((t) => t.rooms ?? []));
     for (const [roomId, { entryId, local }] of found) {
-      if (already.has(roomId) || this.blockedBefore.has(roomId) || this.listIds().includes(roomId)) continue;
+      if (already.has(roomId) || this.blockedBefore.has(roomId) || this.listIds().includes(roomId) || this.allowedBy('room', roomId)) continue;
       if (this.bot.cache.channelGuild.has(roomId) || this.bot.cache.guilds.has(roomId) || this.bot.rooms.rooms.has(roomId)) {
         if (!this.warnedOwnRooms.has(roomId)) {
           this.warnedOwnRooms.add(roomId);
@@ -965,6 +1123,7 @@ export class PolicyService {
       own: own ? this.listInfo(own, true) : null,
       watched: this.watched().map((w) => this.listInfo(w.roomId, false)),
       takedowns: this.takedowns().map(({ rooms, ...t }) => (t.kind === 'server' ? { ...t, roomCount: rooms?.length ?? 0 } : t)),
+      whitelist: this.whitelist(),
       synapseAdmin: this.bot.config.matrix.synapseAdmin,
       homeserver: this.homeserver,
       activeGuilds: this.activeGuilds().length,

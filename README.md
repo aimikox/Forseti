@@ -4,7 +4,7 @@
 
 Moderation and community bot for Matrix, with a web dashboard. Self-hosted, built for Synapse, runs in Docker.
 
-Version 1.2.0 · [Changelog](CHANGELOG.md) · [Deutsch](README.de.md)
+Version 1.3.0 · [Changelog](CHANGELOG.md) · [Deutsch](README.de.md)
 
 **Support space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
@@ -111,6 +111,7 @@ Version 1.2.0 · [Changelog](CHANGELOG.md) · [Deutsch](README.de.md)
 - Wildcards (`@*:spam.example`), exceptions and hashed rules are supported
 - `!takedown` shuts a room down on your homeserver: local members are removed, the room is purged and nobody from your server can join it again
 - A takedown of a whole server also blocks its rooms on your homeserver, so your users can't join them
+- A local whitelist comes before every list and takedown: rooms, users and servers on it are never blocked, banned or locked out
 
 **Image scanner**
 
@@ -327,6 +328,9 @@ A moderator is anyone with power level 50 or higher in the space. You can change
 | `!takedown <room \| @user \| server> [reason]` | bot admins | Shuts down a room on your homeserver, bans a user through your list, or blocks a whole server (server ACL plus all of its rooms on your homeserver). Asks for confirmation. |
 | `!takedown confirm` / `!takedown cancel` | bot admins | Confirms or cancels within 2 minutes |
 | `!untakedown <room \| @user \| server>` | bot admins | Lifts a takedown. Purged messages do not come back. |
+| `!whitelist [list]` | bot admins | Shows the whitelist |
+| `!whitelist add <room \| @user \| server> [note]` | bot admins | Puts an entry on the whitelist and lifts what the bot already blocked because of it |
+| `!whitelist remove <entry>` | bot admins | Takes an entry off the whitelist, the rules apply to it again |
 
 #### Levels
 
@@ -365,7 +369,7 @@ A moderator is anyone with power level 50 or higher in the space. You can change
 | `!reminders` | everyone | Lists your open reminders |
 | `!delreminder <no.>` | everyone | Deletes one of your reminders |
 
-Aliases: `!commands` (help), `!av` (avatar), `!space` and `!serverinfo` (spaceinfo), `!team` (mods), `!timeout` / `!untimeout` (mute / unmute), `!infractions` (warnings), `!unwarn` (delwarn), `!purge` and `!clear` (del), `!purgeuser` (redact), `!rename` (name), `!powerlevel` (power), `!policies` and `!banlist` (policy), `!level` and `!xp` (rank), `!leaderboard`, `!levels`, `!top` and `!lb` (leader), `!addxp` (givexp), `!new` (ticket), `!gstart` (giveaway), `!reminder` (remind), `!unremind` (delreminder).
+Aliases: `!commands` (help), `!av` (avatar), `!space` and `!serverinfo` (spaceinfo), `!team` (mods), `!timeout` / `!untimeout` (mute / unmute), `!infractions` (warnings), `!unwarn` (delwarn), `!purge` and `!clear` (del), `!purgeuser` (redact), `!rename` (name), `!powerlevel` (power), `!policies` and `!banlist` (policy), `!allowlist` (whitelist), `!level` and `!xp` (rank), `!leaderboard`, `!levels`, `!top` and `!lb` (leader), `!addxp` (givexp), `!new` (ticket), `!gstart` (giveaway), `!reminder` (remind), `!unremind` (delreminder).
 
 Custom commands you create in the dashboard are listed in `!help` too.
 
@@ -408,6 +412,14 @@ Takedowns of users and servers are always published readable, and additionally a
 **Takedown of a server**
 
 `!takedown example.org` locks the server out of your rooms via server ACL and blocks its rooms on your homeserver: every room in its public room directory, and every room your homeserver knows that was created there or has its alias there. Local members of those rooms are removed and the rooms are purged. As long as the takedown is in place, the bot keeps watching that server: it reads its public room directory again every 6 hours and blocks rooms that were added since, and it checks the rooms your homeserver knows every 30 seconds, so someone who joins an unlisted room of that server is removed within about half a minute. Takedowns of single rooms are not checked again, as there is nothing new to find there. `!untakedown example.org` unblocks all of them again. This needs `SYNAPSE_ADMIN=true`; rooms of your own spaces are never blocked.
+
+**Whitelist**
+
+The whitelist is checked before everything else: rooms, users and servers on it are never blocked, banned or locked out, whatever a policy list or a takedown says. That way you can take down a whole server and still keep one of its rooms open: `!whitelist add !room:example.org`, or under *Policy lists* in the dashboard. Users and servers can have wildcards (`*.example.org`), rooms are stored by room ID (an alias is resolved when you add it).
+
+When you add an entry, the bot lifts what it already blocked because of it: it unblocks the room, takes it out of the server takedown, lifts takedowns of that user or server and the bans it placed through policy lists. Content that was already purged doesn't come back. A takedown of something on the whitelist is refused. Wildcard server rules that would hit a whitelisted server are left out of the server ACL, because an ACL can't express exceptions.
+
+The whitelist is local and is not published in your policy list. Exceptions (`!policy allow`) in a list still work too. When you remove an entry, the rules apply to it again right away.
 
 ## Inactivity
 

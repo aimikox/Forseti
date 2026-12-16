@@ -2,6 +2,19 @@
 
 All notable changes to Forseti. Versions follow [semantic versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-16
+
+### Added
+
+- **Whitelist that comes before every list and takedown.** Rooms, users and servers on it are never blocked, banned or locked out, whatever a policy list or a takedown says. You can take down a whole server and still keep one of its rooms open. Manage it with `!whitelist add|remove|list` (alias `!allowlist`) or under *Policy lists* in the dashboard. Users and servers can have wildcards, rooms are stored by room ID.
+- Adding an entry lifts what Forseti already blocked because of it: the room is unblocked and taken out of the server takedown, takedowns of that user or server are lifted, and so are the bans placed through policy lists. Purged content does not come back.
+- A takedown of something on the whitelist is refused. Removing an entry makes the rules apply again right away, server takedowns check their rooms again immediately.
+- The whitelist is local and is not published in your policy list.
+
+### Fixed
+
+- Exceptions (`allow` rules) in a policy list now also protect rooms from server takedowns and from room takedowns of subscribed lists. Before, they only applied to bans and the server ACL.
+
 ## [1.2.0] - 2026-12-16
 
 ### Added
@@ -62,6 +75,7 @@ First public release.
 - **Inactivity:** warns and removes members who have been inactive for a set time
 - **Dashboard:** English and German, two-factor sign-in, all settings per space
 
+[1.3.0]: https://github.com/aimikox/Forseti/releases/tag/v1.3.0
 [1.2.0]: https://github.com/aimikox/Forseti/releases/tag/v1.2.0
 [1.1.2]: https://github.com/aimikox/Forseti/releases/tag/v1.1.2
 [1.1.1]: https://github.com/aimikox/Forseti/releases/tag/v1.1.1

@@ -273,6 +273,13 @@ export const deServer: Record<string, string> = {
   'The room was already blocked.': 'Der Raum war bereits gesperrt.',
   'Synapse reported an error.': 'Synapse hat einen Fehler gemeldet.',
   'This takedown does not exist.': 'Diesen Takedown gibt es nicht.',
+  'Manages the whitelist: rooms, users and servers on it are never blocked, banned or locked out, no matter what a policy list or takedown says. It stays local and is not published. Adding an entry lifts what Forseti already blocked because of it.':
+    'Verwaltet die Whitelist: Räume, Nutzer und Server darauf werden nie gesperrt, gebannt oder ausgesperrt, egal was eine Policy-Liste oder ein Takedown sagt. Sie bleibt lokal und wird nicht veröffentlicht. Beim Eintragen hebt Forseti auf, was es deswegen schon gesperrt hat.',
+  'This is on the whitelist. Remove it from the whitelist first.': 'Das steht auf der Whitelist. Entferne es zuerst von der Whitelist.',
+  'An exception rule (allow) in a policy list covers this. Remove the exception first.': 'Eine Ausnahme-Regel (allow) in einer Policy-Liste deckt das ab. Entferne zuerst die Ausnahme.',
+  'This is already on the whitelist.': 'Das steht schon auf der Whitelist.',
+  'The whitelist is full.': 'Die Whitelist ist voll.',
+  'This is not on the whitelist.': 'Das steht nicht auf der Whitelist.',
   'Please enter an entity.': 'Bitte eine Entität eingeben.',
   'Please enter a room.': 'Bitte einen Raum eingeben.',
   'Only letters, numbers and . _ = - /': 'Nur Buchstaben, Zahlen und . _ = - /',
