@@ -1,4 +1,4 @@
-<p align="center"><img src="apps/dashboard/public/logo-192.png" alt="" width="128" height="128"></p>
+<p align="center"><img src="apps/dashboard/public/logo-192.png" alt="Forseti-Logo" width="128" height="128"></p>
 
 # Forseti
 
@@ -6,107 +6,205 @@ Moderations- und Community-Bot für Matrix mit Web-Dashboard. Selbst gehostet, g
 
 Version 1.1.0 · [English](README.md)
 
+**Support-Space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
+**Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
+
+## Screenshots
+
+<details>
+<summary><b>Dashboard ansehen</b> (zum Ausklappen klicken)</summary>
+
+Die Bilder zeigen das Dashboard auf Englisch. Unter *Konto & Sicherheit* lässt es sich auf Deutsch umstellen.
+
+### Space
+
+<table>
+  <tr>
+    <td width="50%"><b>Übersicht</b><br><img src="screenshots/01-overview.png" alt="Übersicht"></td>
+    <td width="50%"><b>Allgemeine Einstellungen</b><br><img src="screenshots/02-general.png" alt="Allgemeine Einstellungen"></td>
+  </tr>
+  <tr>
+    <td><b>Räume &amp; Rechte</b><br><img src="screenshots/03-rooms.png" alt="Räume und Rechte"></td>
+    <td><b>Raum-Einstellungen</b><br><img src="screenshots/04-room-settings.png" alt="Raum-Einstellungen"></td>
+  </tr>
+  <tr>
+    <td><b>Befehlsliste</b><br><img src="screenshots/05-command-list.png" alt="Befehlsliste"></td>
+    <td><b>Konto &amp; Sicherheit</b><br><img src="screenshots/06-account-security.png" alt="Konto und Sicherheit"></td>
+  </tr>
+</table>
+
+### Moderation
+
+<table>
+  <tr>
+    <td width="50%"><b>Moderations-Log und manuelle Aktionen</b><br><img src="screenshots/10-moderation.png" alt="Moderation"></td>
+    <td width="50%"><b>Auto-Moderation</b><br><img src="screenshots/11-auto-moderation.png" alt="Auto-Moderation"></td>
+  </tr>
+  <tr>
+    <td><b>Policy-Listen</b><br><img src="screenshots/20-policy-lists.png" alt="Policy-Listen"></td>
+    <td><b>Abonnierte Listen und Takedown</b><br><img src="screenshots/21-policy-takedown.png" alt="Abonnierte Listen und Takedown"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Inaktivität</b><br><img src="screenshots/12-inactivity.png" alt="Inaktivität"></td>
+  </tr>
+</table>
+
+### Bild-Scanner
+
+<table>
+  <tr>
+    <td width="50%"><b>Status und Alarm-Raum</b><br><img src="screenshots/22-image-scanner.png" alt="Bild-Scanner"></td>
+    <td width="50%"><b>Tags, Aktionen und Modell</b><br><img src="screenshots/23-image-scanner-settings.png" alt="Bild-Scanner-Einstellungen"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Hash-Blockliste</b><br><img src="screenshots/24-image-scanner-blocklist.png" alt="Hash-Blockliste"></td>
+  </tr>
+</table>
+
+### Community
+
+<table>
+  <tr>
+    <td width="50%"><b>Willkommen &amp; Abschied</b><br><img src="screenshots/30-welcome.png" alt="Willkommen"></td>
+    <td width="50%"><b>Level &amp; XP</b><br><img src="screenshots/31-levels.png" alt="Level und XP"></td>
+  </tr>
+  <tr>
+    <td><b>Tickets</b><br><img src="screenshots/32-tickets.png" alt="Tickets"></td>
+    <td><b>Highlights</b><br><img src="screenshots/33-highlights.png" alt="Highlights"></td>
+  </tr>
+</table>
+
+### Extras
+
+<table>
+  <tr>
+    <td width="50%"><b>Umfragen</b><br><img src="screenshots/40-polls.png" alt="Umfragen"></td>
+    <td width="50%"><b>Gewinnspiele</b><br><img src="screenshots/41-giveaways.png" alt="Gewinnspiele"></td>
+  </tr>
+  <tr>
+    <td><b>Eigene Befehle</b><br><img src="screenshots/43-custom-commands.png" alt="Eigene Befehle"></td>
+    <td><b>Befehls-Editor</b><br><img src="screenshots/44-custom-command-editor.png" alt="Befehls-Editor"></td>
+  </tr>
+  <tr>
+    <td><b>Nachrichten als Bot</b><br><img src="screenshots/45-messages.png" alt="Nachrichten"></td>
+    <td><b>Erinnerungen</b><br><img src="screenshots/42-reminders.png" alt="Erinnerungen"></td>
+  </tr>
+</table>
+
+</details>
+
 ## Features
 
 **Moderation**
 
-- Befehle zum Verwarnen, Stummschalten, Kicken und Bannen, auf Wunsch zeitlich begrenzt
-- Strafen gelten im Space und in allen seinen Räumen, Banne auch in später angelegten
-- `!redact @nutzer` löscht alle Nachrichten eines Mitglieds in allen Räumen des Space, auch aus dem Dashboard
+- Verwarnen, Stummschalten, Kicken und Bannen, auf Wunsch zeitlich begrenzt
+- Strafen gelten im ganzen Space und in allen seinen Räumen, Banne auch in später angelegten
+- `!redact @nutzer` löscht alle Nachrichten eines Mitglieds im ganzen Space (auch aus dem Dashboard)
 - Auto-Moderation gegen Spam, Wiederholungen, Massen-Erwähnungen, Großschreibung, verbotene Wörter und Links
 - Automatische Strafen ab einer einstellbaren Zahl von Verwarnungen
-- Log-Raum für alle Aktionen, DM an das betroffene Mitglied
+- Log-Raum für jede Aktion, DM an das betroffene Mitglied
 
 **Policy-Listen** (kompatibel mit Draupnir und Mjölnir)
 
-- Eigene Policy-Liste als öffentlicher Raum (MSC2313, Raumtyp `m.policy`), der andere Bots folgen können
-- Policy-Listen anderer Communities abonnieren, neue Regeln gelten sofort
-- Gesperrte Nutzer werden in allen Räumen des Space gebannt, auch wenn sie später beitreten
-- Gesperrte Server werden per Server-ACL ausgesperrt, der eigene Homeserver nie
-- Platzhalter (`@*:spam.example`), Ausnahmen und gehashte Regeln werden verstanden
-- `!takedown` sperrt einen Raum auf dem eigenen Homeserver komplett (alle lokalen Mitglieder raus, Inhalt gelöscht, kein neuer Beitritt) und veröffentlicht die Regel nur als Hash
+- Eigene Ban-Liste als Matrix-Raum (MSC2313, Raumtyp `m.policy`), die andere Bots abonnieren können
+- Listen anderer Communities abonnieren, neue Regeln gelten sofort
+- Gelistete Nutzer werden in allen Räumen des Space gebannt, auch wenn sie später beitreten
+- Gelistete Server werden per Server-ACL ausgesperrt, der eigene Homeserver nie
+- Platzhalter (`@*:spam.example`), Ausnahmen und gehashte Regeln werden unterstützt
+- `!takedown` legt einen Raum auf deinem Homeserver still: lokale Mitglieder werden entfernt, der Raum gelöscht, und niemand von deinem Server kann ihm wieder beitreten
 
 **Bild-Scanner**
 
-- Prüft Bilder mit dem WD-Tagger, auch in verschlüsselten Räumen
+- Prüft Bilder mit dem WD-Tagger-Modell, auch in verschlüsselten Räumen
 - Löscht Treffer und pingt die Server-Admins in einem festen Alarm-Raum
-- Blockliste per SHA-256, bekannte Dateien werden sofort erkannt
-- Sperrt Dateien auf Wunsch auf dem ganzen Homeserver
+- SHA-256-Blockliste, bekannte Dateien werden ohne das Modell erkannt
+- Kann Dateien auf dem ganzen Homeserver sperren (Quarantäne)
 
 **Inaktivität**
 
-- Kickt Mitglieder, die länger als eingestellt weder schreiben noch Medien senden noch reagieren
+- Kickt Mitglieder, die eine einstellbare Zahl von Tagen weder geschrieben noch Medien gesendet noch reagiert haben
 - Vorwarnung per DM, Ausnahmeliste, Probelauf ohne Folgen
 
 **Räume und Rechte**
 
-- Alle Räume des Bots im Dashboard verwalten: Power-Level, Mitglieder, Name, Thema, Zutritt, Verschlüsselung
-- Räume und Spaces anlegen, beitreten, verlassen
+- Jeden Raum des Bots im Dashboard verwalten: Power-Level, Mitglieder, Name, Thema, Zutritt, Verschlüsselung
+- Räume und Spaces anlegen, beitreten und verlassen
 
 **Community**
 
-- Eigene Befehle wie `!rules`, mit Bild, Platzhaltern, Raum-Einladungen und Abklingzeit
-- Willkommensnachricht mit Bild, DM und Einladungen in weitere Räume, Abschiedsnachricht
-- Level und XP mit Rangkarten, Rangliste und Belohnungen
+- Eigene Befehle wie `!rules`, mit Bildern, Platzhaltern, Raum-Einladungen und Abklingzeit
+- Willkommensnachricht mit Bild, DM und Einladungen in weitere Räume, dazu eine Abschiedsnachricht
+- Level und XP mit Rangkarten, Rangliste und Belohnungen (Raum-Einladungen, Power-Level)
 - Tickets als private, verschlüsselte Räume, mit Transkript beim Schließen
 - Umfragen, Gewinnspiele, Erinnerungen
 - Highlights: beliebte Nachrichten landen in einem eigenen Raum
 - Nachrichten im Namen des Bots schreiben, als Vorlage speichern und später bearbeiten
 
-**Technik**
+**Sonstiges**
 
 - Ende-zu-Ende-Verschlüsselung
-- Dashboard auf Deutsch und Englisch, mit Pflicht-2FA
-- SQLite, keine externe Datenbank nötig
+- Dashboard auf Deutsch und Englisch, Zwei-Faktor-Anmeldung ist Pflicht
+- SQLite, keine externe Datenbank
 
-Der Bot schreibt im Chat auf Englisch. Willkommens-, Level-, Ticket- und andere Vorlagen lassen sich im Dashboard frei ändern.
+Der Bot schreibt im Chat auf Englisch. Willkommens-, Level-, Ticket- und andere Texte lassen sich im Dashboard ändern.
 
-## Installation
+## Installation mit Docker
 
-Voraussetzungen: Docker mit Compose und ein eigener Synapse-Server.
+Du brauchst einen Linux-Server mit Docker und dem Compose-Plugin sowie einen Synapse-Homeserver, den du verwaltest. Mit eingeschaltetem Bild-Scanner braucht der Bot bis zu 1 GB RAM.
 
-**1. Konto für den Bot anlegen** (der Synapse-Container heißt hier `synapse`)
+**1. Dateien auf den Server kopieren**
+
+Leg diesen Ordner auf den Server, zum Beispiel nach `/opt/forseti`, und öffne dort eine Shell. Alle folgenden Befehle laufen in diesem Ordner.
+
+**2. Konto für den Bot anlegen**
+
+In diesem Beispiel heißt der Synapse-Container `synapse`:
 
 ```bash
 docker exec -it synapse register_new_matrix_user -c /data/homeserver.yaml http://localhost:8008 -u forseti --no-admin
 ```
 
-Mit `-a` statt `--no-admin` wird der Bot Synapse-Admin. Das braucht er nur für Takedowns, um Dateien serverweit zu sperren, sein Nachrichten-Limit selbst aufzuheben oder sich in Räumen Admin-Rechte zu holen. So ein Konto hat Zugriff auf den ganzen Homeserver.
+Mit `-a` statt `--no-admin` wird der Bot Synapse-Admin. Das braucht er nur für Takedowns, um Dateien serverweit zu sperren, um sein eigenes Nachrichten-Limit aufzuheben und um sich in Räumen Admin-Rechte zu geben. Denk daran, dass ein Admin-Konto Zugriff auf den ganzen Homeserver hat.
 
-**2. Konfigurieren**
+**3. Konfigurieren**
 
 ```bash
 cp .env.example .env
+nano .env
 ```
 
-| Variable | Bedeutung |
+| Variable | Was eintragen |
 |---|---|
-| `MATRIX_HOMESERVER_URL` | Adresse von Synapse, z. B. `https://matrix.example.com` |
-| `MATRIX_USER`, `MATRIX_PASSWORD` | Zugangsdaten des Bots |
-| `BOT_OWNER_IDS` | deine Matrix-ID, z. B. `@admin:example.com` |
-| `GUARD_ALERT_ROOM` | Alarm-Raum für den Bild-Scanner |
-| `SYNAPSE_ADMIN` | `true`, wenn der Bot Synapse-Admin ist |
+| `MATRIX_HOMESERVER_URL` | Adresse deines Synapse, z. B. `https://matrix.example.com` |
+| `MATRIX_USER`, `MATRIX_PASSWORD` | Zugangsdaten des Bot-Kontos |
+| `BOT_OWNER_IDS` | Deine Matrix-ID, z. B. `@admin:example.com` |
+| `SYNAPSE_ADMIN` | `true`, wenn du den Bot zum Synapse-Admin gemacht hast |
+| `GUARD_ALERT_ROOM` | Alarm-Raum für den Bild-Scanner (geht auch später im Dashboard) |
 
-Der Rest steht in der `.env.example`. Läuft Synapse auf demselben Docker-Host, kann der Bot in dessen Netzwerk. Ein Beispiel dafür ist am Ende der `docker-compose.yml`.
+Alles Weitere ist in der `.env.example` erklärt. Läuft Synapse auf demselben Docker-Host, kann der Bot dessen Netzwerk nutzen, statt über die öffentliche Adresse zu gehen. Ein Beispiel steht am Ende der `docker-compose.yml`.
 
-**3. Starten**
+**4. Starten**
 
 ```bash
 docker compose up -d --build
 docker compose logs -f bot
 ```
 
-**4. Dashboard einrichten**
+Der erste Build dauert ein paar Minuten. Wenn der Bot bereit ist, zeigt das Log eine Zeile, die mit `Bereit:` beginnt, mit der Zahl der Spaces und Räume.
 
-Im Log steht ein Einrichtungscode. Öffne `http://127.0.0.1:3000`, gib ihn ein und lege Benutzername, Passwort und 2FA fest. Bewahre die Backup-Codes auf.
+**5. Dashboard einrichten**
 
-**5. Bot einladen**
+Im Log steht ein Einrichtungscode. Öffne `http://127.0.0.1:3000`, gib den Code ein und lege Benutzername, Passwort und Zwei-Faktor-Anmeldung fest. Bewahre die Backup-Codes sicher auf.
 
-Lade den Bot in deinen Space ein und gib ihm im Space und in jedem Raum Power-Level 100. Öffentlichen Räumen des Space tritt er selbst bei, in private musst du ihn einladen. Einladungen nimmt er standardmäßig nur von Konten deines eigenen Servers an (`MATRIX_INVITES`).
+Das Dashboard lauscht nur auf localhost. Von deinem eigenen Rechner aus erreichst du es über einen SSH-Tunnel (`ssh -L 3000:127.0.0.1:3000 du@server`) oder du richtest HTTPS ein wie unten beschrieben.
 
-## Dashboard über HTTPS
+**6. Bot einladen**
 
-Der Port ist nur lokal erreichbar. Für Zugriff von außen gehört ein Reverse-Proxy davor, zum Beispiel Caddy:
+Lade den Bot in deinen Space ein und gib ihm im Space und in jedem Raum Power-Level 100. Öffentlichen Räumen des Space tritt er selbst bei, für private Räume braucht er eine Einladung. Standardmäßig nimmt er nur Einladungen von Konten deines eigenen Homeservers an (`MATRIX_INVITES`).
+
+### Dashboard über HTTPS
+
+Setz einen Reverse-Proxy vor Port 3000. Mit Caddy:
 
 ```caddy
 bot.example.com {
@@ -114,7 +212,7 @@ bot.example.com {
 }
 ```
 
-oder nginx:
+Mit nginx:
 
 ```nginx
 location / {
@@ -127,9 +225,9 @@ location / {
 
 Danach in der `.env` `COOKIE_SECURE=true` und `TRUST_PROXY=true` setzen und `docker compose up -d` ausführen.
 
-## Nachrichten-Limit
+### Nachrichten-Limit
 
-Synapse bremst normale Konten stark aus, der Bot reagiert dann verspätet. Mit dem Access-Token eines Admins hebst du das Limit auf:
+Synapse bremst normale Konten ziemlich stark, der Bot antwortet dann verspätet. Mit `SYNAPSE_ADMIN=true` hebt der Bot sein Limit beim Start selbst auf. Sonst nimmst du den Access-Token eines Synapse-Admins:
 
 ```bash
 curl -X POST -H "Authorization: Bearer ADMIN_TOKEN" -H "Content-Type: application/json" \
@@ -137,110 +235,187 @@ curl -X POST -H "Authorization: Bearer ADMIN_TOKEN" -H "Content-Type: applicatio
   'http://localhost:8008/_synapse/admin/v1/users/@forseti:example.com/override_ratelimit'
 ```
 
-Mit `SYNAPSE_ADMIN=true` macht der Bot das beim Start selbst.
+### Update
 
-## Befehle
-
-| Befehl | Wer | Beschreibung |
-|---|---|---|
-| `!help [Befehl]` | alle | Übersicht |
-| `!rank [@Nutzer]`, `!leader` | alle | Rangkarte, Rangliste |
-| `!ticket`, `!close` | alle | Ticket öffnen, schließen |
-| `!remind 2h Text` | alle | Erinnerung |
-| `!roominfo`, `!spaceinfo`, `!mods` | alle | Infos über Raum, Space und Moderatoren |
-| `!warn`, `!mute 30m`, `!kick`, `!ban [1d]` | Mods | Strafen |
-| `!unmute`, `!unban` | Mods | Strafen aufheben |
-| `!warnings`, `!delwarn`, `!clearwarns` | Mods | Verwarnungen ansehen und löschen |
-| `!del <Anzahl> [@Nutzer]` | Mods | Nachrichten löschen, höchstens 500 |
-| `!redact @Nutzer [max. pro Raum] [#Raum]` | Mods | alle Nachrichten eines Mitglieds im Space löschen, oder eine per Link |
-| `!policy ban\|allow\|unban <Entität> [Grund]` | Bot-Admins | Regel in der eigenen Policy-Liste setzen oder entfernen |
-| `!policy watch\|unwatch <Raum>`, `!policy create <Name> [#alias]`, `!policy sync` | Bot-Admins | Listen abonnieren, eigene Liste anlegen, sofort abgleichen |
-| `!takedown <Raum\|@Nutzer\|Server> [Grund]`, dann `!takedown confirm` | Bot-Admins | Takedown, siehe unten |
-| `!untakedown <Raum>` | Bot-Admins | Takedown aufheben |
-| `!power @Nutzer [Level] [here]` | Mods | Power-Level anzeigen oder setzen |
-| `!invite @Nutzer [#Raum]` | Mods | in einen Raum einladen |
-| `!name`, `!topic`, `!pin`, `!unpin` | Mods | Raum bearbeiten, Nachrichten anheften |
-| `!poll [Dauer] Frage \| A \| B` | Mods (einstellbar) | Umfrage |
-| `!giveaway 1d 1 Preis`, `!greroll <Link>` | Mods | Gewinnspiele |
-| `!setlevel`, `!givexp` | Mods | XP anpassen |
-
-Alle Befehle stehen im Dashboard unter *Befehlsliste*. Das Präfix ist einstellbar, statt des Präfixes geht auch eine Erwähnung des Bots. Dauern schreibst du als `30s`, `10m`, `2h`, `1d` oder `1w`.
-
-Moderator ist, wer im Space mindestens Power-Level 50 hat. Den Wert änderst du unter *Allgemein*, dort lassen sich auch einzelne Konten eintragen. Bot-Admins sind die `BOT_OWNER_IDS` und die Konten, die du unter *Policy-Listen* einträgst.
-
-Platzhalter für eigene Texte: `{user}`, `{user.name}`, `{server}`, `{memberCount}`, `{channel}`, `{level}`, `{args}`, `{target}`, `{random:a|b|c}`, `{range:1-100}`. Welche wo gehen, zeigt das Dashboard beim jeweiligen Textfeld.
-
-## Bild-Scanner einrichten
-
-1. Privaten Raum anlegen, Bot und alle Server-Admins einladen.
-2. Raum-ID als `GUARD_ALERT_ROOM` in die `.env` oder im Dashboard unter *Bild-Scanner* eintragen.
-3. Festlegen, wer gepingt wird. Ohne Angabe sind es die `BOT_OWNER_IDS`.
-4. *Probe-Alarm senden* anklicken.
-5. Scanner für den Space einschalten. Beim ersten Mal lädt er das Modell (etwa 470 MB) von Hugging Face.
-
-Mit geladenem Modell braucht der Bot bis zu 1 GB RAM. Damit auch Link-Vorschauen geprüft werden, muss in Synapse `url_preview_enabled: true` gesetzt sein.
-
-Das Modell wurde mit Anime und Illustrationen trainiert. Echte Fotos erkennt es nicht zuverlässig, Videos werden gar nicht geprüft, und Fehlalarme kommen vor. Jede Meldung sollte sich ein Mensch ansehen. Bei echtem Verdacht die Datei nicht herunterladen oder weiterleiten, sondern den Fall melden, z. B. bei jugendschutz.net oder der Onlinewache der Polizei.
-
-## Policy-Listen
-
-Eine Policy-Liste ist ein Matrix-Raum, in dem Regeln als Zustands-Events stehen: „bannen“, „Takedown“ oder „Ausnahme“, jeweils für Nutzer, Räume oder Server. Forseti liest und schreibt dasselbe Format wie Draupnir und Mjölnir.
-
-1. Unter *Policy-Listen* eine eigene Liste anlegen (oder `!policy create Meine Liste #banlist`). Andere Bots folgen ihr über den Alias oder die Raum-ID, bei Draupnir z. B. mit `!draupnir watch #banlist:example.com`.
-2. Fremde Listen abonnieren: Alias, Raum-ID oder matrix.to-Link eintragen. Der Bot tritt dem Raum bei.
-3. Für jeden Space einschalten und festlegen, ob gesperrte Nutzer gebannt und gesperrte Server per ACL ausgesperrt werden.
-
-Der Bot braucht in den Räumen das Recht, zu bannen und `m.room.server_acl` zu setzen (Power-Level 100 reicht). Bot-Admins und der Bot selbst werden nie gebannt, der eigene Homeserver nie ausgesperrt. Wird eine Regel aus der eigenen Liste entfernt, hebt der Bot die Bänne auf, die er ihretwegen verhängt hat.
-
-**Takedown**
-
-Für Räume mit illegalen Inhalten, auch auf fremden Servern: `!takedown #raum:example.org Grund`, dann innerhalb von 2 Minuten `!takedown confirm`. Synapse entfernt alle Mitglieder deines Servers, löscht den Raum aus der Datenbank und blockiert jeden neuen Beitritt. Das braucht `SYNAPSE_ADMIN=true`. Die Regel landet als SHA-256 in deiner Liste: Andere Bots erkennen den Raum, Leser der Liste erfahren aber nicht, welcher es ist.
-
-Gelöschte Inhalte kommen mit `!untakedown` nicht zurück, nur die Sperre wird aufgehoben. Takedowns aus abonnierten Listen setzt der Bot nur um, wenn du das unter *Globale Einstellungen* einschaltest, und nie für Räume deiner eigenen Spaces.
-
-## Inaktivität einrichten
-
-Der Bot muss in allen Räumen des Space sein, sonst übersieht er Aktivität. Klicke vor dem Einschalten auf *Jetzt prüfen*: Die Liste zeigt, wen es treffen würde, ohne dass etwas passiert. Moderatoren sind immer ausgenommen. Andere Bots und Bridges trägst du selbst ein, z. B. `@telegram_*:example.com`.
-
-Mitlesen zählt nicht als Aktivität. Gespeichert wird nur der Zeitpunkt der letzten Aktivität, kein Inhalt.
-
-## Backup und Update
-
-Alle Daten liegen in `./data`, auch die Schlüssel für verschlüsselte Räume. Ohne sie kann der Bot alte Nachrichten nicht mehr lesen.
+Bot stoppen, Backup machen, Dateien ersetzen (`data` und `.env` behalten) und neu bauen:
 
 ```bash
 docker compose stop bot
 sudo tar czf backup-$(date +%F).tar.gz --exclude=data/models data
-```
-
-Danach die neuen Dateien einspielen, `data` und `.env` behalten und neu bauen:
-
-```bash
 docker compose up -d --build
 ```
 
-Die Datenbank wird beim Start aktualisiert. Zurück zu einer älteren Version geht es nur mit dem Backup. Starte nie zwei Bots mit demselben Konto oder denselben Daten.
+Die Datenbank wird beim Start migriert. Zurück auf eine ältere Version geht es nur mit dem Backup.
 
-Passwort und 2FA verloren? Das setzt nur das Dashboard-Konto zurück:
+In `data` liegt alles, auch die Schlüssel für verschlüsselte Räume. Ohne sie kann der Bot alte Nachrichten nicht mehr lesen. Starte nie zwei Instanzen mit demselben Konto oder demselben `data`-Ordner.
+
+### Dashboard-Passwort oder 2FA verloren
+
+Das setzt nur die Dashboard-Anmeldung zurück, sonst nichts:
 
 ```bash
 docker compose exec -u node bot node apps/bot/scripts/reset-admin.mjs --yes
 docker compose restart bot
 ```
 
+## Befehle
+
+Das Standard-Präfix ist `!` und lässt sich im Dashboard ändern. Eine Erwähnung des Bots funktioniert ebenfalls als Präfix. Dauern schreibst du als `30s`, `10m`, `2h`, `1d` oder `1w`.
+
+Moderator ist, wer im Space mindestens Power-Level 50 hat. Den Wert änderst du unter *Allgemein*, dort lassen sich auch einzelne Konten eintragen. Bot-Admins sind die Konten in `BOT_OWNER_IDS` und die, die du unter *Policy-Listen* einträgst.
+
+<details>
+<summary><b>Alle Chat-Befehle</b> (zum Ausklappen klicken)</summary>
+
+#### Allgemein
+
+| Befehl | Wer | Beschreibung |
+|---|---|---|
+| `!help [Befehl]` | alle | Liste der Befehle oder Details zu einem Befehl |
+| `!ping` | alle | Prüft, ob der Bot antwortet |
+| `!avatar [@nutzer]` | alle | Zeigt das Profilbild eines Mitglieds |
+| `!spaceinfo` | alle | Infos über den Space |
+| `!roominfo` | alle | Infos über den aktuellen Raum |
+| `!mods` | alle | Zeigt, wer Moderator ist |
+
+#### Moderation
+
+| Befehl | Wer | Beschreibung |
+|---|---|---|
+| `!warn @nutzer [Grund]` | Mods | Verwarnt ein Mitglied |
+| `!mute @nutzer <Dauer> [Grund]` | Mods | Schaltet ein Mitglied in allen Räumen des Space stumm |
+| `!unmute @nutzer [Grund]` | Mods | Hebt eine Stummschaltung auf |
+| `!kick @nutzer [Grund]` | Mods | Kickt ein Mitglied aus allen Räumen des Space |
+| `!ban @nutzer [Dauer] [Grund]` | Mods | Bannt ein Mitglied, dauerhaft oder auf Zeit |
+| `!unban @nutzer [Grund]` | Mods | Hebt einen Bann auf |
+| `!warnings @nutzer` | Mods | Zeigt den Moderationsverlauf eines Mitglieds |
+| `!delwarn <Fall>` | Mods | Entfernt eine einzelne Verwarnung |
+| `!clearwarns @nutzer` | Mods | Entfernt alle Verwarnungen eines Mitglieds |
+| `!del <Anzahl> [@nutzer]` | Mods | Löscht die letzten Nachrichten im Raum (höchstens 500), auf Wunsch nur die eines Mitglieds |
+| `!redact @nutzer [max. pro Raum] [#raum]` | Mods | Löscht die Nachrichten eines Mitglieds in allen Räumen des Space oder in einem Raum |
+| `!redact <Nachrichten-Link>` | Mods | Löscht eine einzelne Nachricht |
+
+#### Räume und Rechte
+
+| Befehl | Wer | Beschreibung |
+|---|---|---|
+| `!power [@nutzer] [Level] [here]` | Mods | Zeigt oder setzt ein Power-Level im ganzen Space, mit `here` nur in diesem Raum |
+| `!invite @nutzer [#raum]` | Mods | Lädt jemanden in diesen oder einen anderen Raum ein |
+| `!name <Name>` | Mods | Benennt den Raum um |
+| `!topic <Text>` | Mods | Ändert das Raumthema |
+| `!pin [Nachrichten-Link]` | Mods | Heftet eine Nachricht an (darauf antworten oder Link angeben) |
+| `!unpin [Nachrichten-Link]` | Mods | Löst eine angeheftete Nachricht |
+
+#### Policy-Listen
+
+| Befehl | Wer | Beschreibung |
+|---|---|---|
+| `!policy list` | Bot-Admins | Zeigt deine Liste und die abonnierten |
+| `!policy ban <Entität> [Grund]` | Bot-Admins | Fügt eine Ban-Regel für einen Nutzer, Raum oder Server hinzu (Platzhalter erlaubt) |
+| `!policy allow <Entität>` | Bot-Admins | Fügt eine Ausnahme hinzu |
+| `!policy unban <Entität>` | Bot-Admins | Entfernt die Regeln für eine Entität und hebt die Banne auf, die sie ausgelöst haben |
+| `!policy watch <Raum>` | Bot-Admins | Abonniert eine andere Liste (Alias, Raum-ID oder matrix.to-Link) |
+| `!policy unwatch <Raum>` | Bot-Admins | Beendet ein Abo |
+| `!policy create <Name> [#alias] [Kürzel]` | Bot-Admins | Legt deine eigene Liste an |
+| `!policy sync` | Bot-Admins | Wendet alle Regeln sofort an |
+| `!takedown <Raum \| @nutzer \| Server> [Grund]` | Bot-Admins | Legt einen Raum auf deinem Homeserver still oder bannt einen Nutzer / Server über deine Liste. Fragt nach einer Bestätigung. |
+| `!takedown confirm` / `!takedown cancel` | Bot-Admins | Bestätigt oder bricht ab, innerhalb von 2 Minuten |
+| `!untakedown <Raum \| @nutzer \| Server>` | Bot-Admins | Hebt einen Takedown auf. Gelöschte Nachrichten kommen nicht zurück. |
+
+#### Level
+
+| Befehl | Wer | Beschreibung |
+|---|---|---|
+| `!rank [@nutzer]` | alle | Rangkarte |
+| `!leader [Seite]` | alle | Rangliste |
+| `!setlevel @nutzer <Level>` | Mods | Setzt das Level eines Mitglieds |
+| `!givexp @nutzer <XP>` | Mods | Gibt XP, mit negativer Zahl werden sie abgezogen |
+
+#### Tickets
+
+| Befehl | Wer | Beschreibung |
+|---|---|---|
+| `!ticket` | alle | Öffnet ein Support-Ticket |
+| `!close` | Ersteller, Team | Schließt das aktuelle Ticket |
+| `!tadd @nutzer` | Team | Holt jemanden ins Ticket |
+| `!tremove @nutzer` | Team | Entfernt jemanden aus dem Ticket |
+| `!ticketpanel` | Mods | Sendet das Ticket-Panel in den eingestellten Raum |
+
+#### Umfragen und Gewinnspiele
+
+| Befehl | Wer | Beschreibung |
+|---|---|---|
+| `!poll [Dauer] Frage \| Option 1 \| Option 2 …` | Mods, oder alle, wenn eingeschaltet | Startet eine Umfrage |
+| `!endpoll <Nachrichten-Link>` | Mods | Beendet eine Umfrage sofort (oder darauf antworten) |
+| `!giveaway <Dauer> <Gewinner> <Preis>` | Mods | Startet ein Gewinnspiel |
+| `!gend <Nachrichten-Link>` | Mods | Beendet ein Gewinnspiel sofort (oder darauf antworten) |
+| `!greroll <Nachrichten-Link> [Anzahl]` | Mods | Zieht neue Gewinner |
+
+#### Erinnerungen
+
+| Befehl | Wer | Beschreibung |
+|---|---|---|
+| `!remind <Dauer> <Text>` | alle | Erinnert dich nach der angegebenen Zeit |
+| `!reminders` | alle | Zeigt deine offenen Erinnerungen |
+| `!delreminder <Nr.>` | alle | Löscht eine deiner Erinnerungen |
+
+Aliase: `!commands` (help), `!av` (avatar), `!space` und `!serverinfo` (spaceinfo), `!team` (mods), `!timeout` / `!untimeout` (mute / unmute), `!infractions` (warnings), `!unwarn` (delwarn), `!purge` und `!clear` (del), `!purgeuser` (redact), `!rename` (name), `!powerlevel` (power), `!policies` und `!banlist` (policy), `!level` und `!xp` (rank), `!leaderboard`, `!levels`, `!top` und `!lb` (leader), `!addxp` (givexp), `!new` (ticket), `!gstart` (giveaway), `!reminder` (remind), `!unremind` (delreminder).
+
+Eigene Befehle, die du im Dashboard anlegst, stehen ebenfalls in `!help`.
+
+</details>
+
+Platzhalter für eigene Texte: `{user}`, `{user.name}`, `{server}`, `{memberCount}`, `{channel}`, `{level}`, `{args}`, `{target}`, `{random:a|b|c}`, `{range:1-100}`. Welche in welchem Textfeld gehen, zeigt das Dashboard.
+
+## Bild-Scanner
+
+1. Privaten Raum anlegen und den Bot und alle Server-Admins einladen.
+2. Die Raum-ID als `GUARD_ALERT_ROOM` in die `.env` oder im Dashboard unter *Bild-Scanner* eintragen.
+3. Festlegen, wer gepingt wird. Bleibt das Feld leer, sind es die `BOT_OWNER_IDS`.
+4. Auf *Probe-Alarm senden* klicken.
+5. Den Scanner für den Space einschalten. Beim ersten Mal lädt er das Modell (etwa 470 MB) von Hugging Face.
+
+Damit auch Link-Vorschauen geprüft werden, muss in Synapse `url_preview_enabled: true` gesetzt sein.
+
+Das Modell wurde mit Anime und Illustrationen trainiert. Bei echten Fotos ist es nicht zuverlässig, Videos werden gar nicht geprüft, und Fehlalarme kommen vor. Jede Meldung sollte sich ein Mensch ansehen. Bei Verdacht auf illegale Inhalte die Datei nicht herunterladen oder weiterleiten, sondern den Fall melden, z. B. bei jugendschutz.net, der Internet-Beschwerdestelle oder der Onlinewache der Polizei.
+
+Scheitert in Synapse das Sperren einer Datei (HTTP 500), löscht der Bot Dateien deines eigenen Homeservers stattdessen. Dateien von anderen Servern bleiben dann erreichbar, und die Meldung sagt das.
+
+## Policy-Listen
+
+Eine Policy-Liste ist ein Matrix-Raum, dessen Zustands-Events Regeln enthalten: Bann, Takedown oder Ausnahme, jeweils für Nutzer, Räume oder Server. Forseti liest und schreibt dasselbe Format wie Draupnir und Mjölnir.
+
+1. Unter *Policy-Listen* eine eigene Liste anlegen oder mit `!policy create Meine Liste #banlist`. Andere Bots abonnieren sie über Alias oder Raum-ID, bei Draupnir z. B. mit `!draupnir watch #banlist:example.com`.
+2. Um eine fremde Liste zu abonnieren, ihren Alias, ihre Raum-ID oder ihren matrix.to-Link eintragen. Der Bot tritt dem Raum bei.
+3. Policy-Listen pro Space einschalten und festlegen, ob gelistete Nutzer gebannt und gelistete Server ausgesperrt werden.
+
+Der Bot braucht in deinen Räumen das Recht, zu bannen und `m.room.server_acl` zu senden (Power-Level 100 deckt beides ab). Bot-Admins und der Bot selbst werden nie gebannt, dein eigener Homeserver wird nie ausgesperrt. Entfernst du eine Regel aus deiner Liste, hebt der Bot die Banne auf, die er ihretwegen verhängt hat.
+
+**Takedown**
+
+Für Räume mit illegalen Inhalten, auch auf anderen Servern: `!takedown #raum:example.org Grund`, dann innerhalb von 2 Minuten `!takedown confirm`. Synapse entfernt alle Mitglieder deines Servers, löscht den Raum aus der Datenbank und blockiert jeden neuen Beitritt. Das braucht `SYNAPSE_ADMIN=true`. Die Regel wird in deiner Liste als SHA-256-Hash veröffentlicht: Andere Bots erkennen den Raum, Leser der Liste erfahren aber nicht, welcher es ist.
+
+`!untakedown` hebt nur die Sperre auf. Gelöschte Inhalte sind weg. Takedowns aus abonnierten Listen werden nur angewendet, wenn du das unter *Globale Einstellungen* einschaltest, und nie für Räume deiner eigenen Spaces.
+
+## Inaktivität
+
+Der Bot muss in jedem Raum des Space sein, sonst übersieht er Aktivität. Klicke vor dem Einschalten auf *Jetzt prüfen*: Die Liste zeigt, wen es treffen würde, ohne dass etwas passiert. Moderatoren sind immer ausgenommen. Andere Bots und Bridges trägst du selbst ein, z. B. `@telegram_*:example.com`.
+
+Mitlesen zählt nicht als Aktivität. Gespeichert wird nur der Zeitpunkt der letzten Aktivität, kein Inhalt.
+
 ## Probleme
 
 | Problem | Lösung |
 |---|---|
-| „Anmeldung abgelehnt“ im Log | Zugangsdaten prüfen. Passwörter mit `$` oder `#` in einfache Anführungszeichen setzen. |
+| Log meldet, dass die Anmeldung abgelehnt wurde | Zugangsdaten prüfen. Passwörter mit `$` oder `#` in einfache Anführungszeichen setzen. |
 | Bot nimmt die Einladung nicht an | `MATRIX_INVITES` prüfen |
-| Raum fehlt im Dashboard | Der Bot ist nicht im Raum. Einladen oder unter *Räume & Rechte* beitreten. |
-| „fehlende Bot-Berechtigung“ | Dem Bot dort Power-Level 100 geben |
-| Bot reagiert verzögert | Nachrichten-Limit aufheben, siehe oben |
-| Keine Antwort im verschlüsselten Raum | Nachrichten von vor seinem Beitritt kann er nicht lesen, neu schreiben |
+| Ein Raum fehlt im Dashboard | Der Bot ist nicht in dem Raum. Einladen oder unter *Räume & Rechte* beitreten. |
+| „fehlende Bot-Berechtigung?“ | Dem Bot in dem Raum Power-Level 100 geben |
+| Bot antwortet verzögert | Nachrichten-Limit aufheben, siehe oben |
+| Keine Antwort in einem verschlüsselten Raum | Nachrichten von vor seinem Beitritt kann der Bot nicht lesen. Befehl noch einmal senden. |
 | Policy-Liste: „Bot darf nicht schreiben“ | Dem Bot in der Liste mindestens Power-Level 50 geben |
-| Server-ACL wird nicht gesetzt | Der Bot braucht das Recht für `m.room.server_acl` (meist Power-Level 100) |
-| Datei sperren endet mit Fehler 500 | Fehler in Synapse, Ursache steht im Synapse-Log. Mit Workern ab 1.152: `quarantined_media_changes` unter `stream_writers` prüfen. Dateien vom eigenen Homeserver löscht der Bot dann ersatzweise endgültig, fremde Dateien bleiben erreichbar. |
+| Server-ACL wird nicht gesetzt | Der Bot braucht das Recht, `m.room.server_acl` zu senden, meist Power-Level 100 |
+| Sperren einer Datei scheitert mit Fehler 500 | Ein Synapse-Problem, siehe Synapse-Log. Mit Workern ab 1.152 `quarantined_media_changes` unter `stream_writers` prüfen. |
 
 ## Entwicklung
 
@@ -255,7 +430,7 @@ npm run typecheck
 npm run build
 ```
 
-Fehlt nach der Installation die Verschlüsselungs-Bibliothek, lädt dieser Befehl sie nach:
+Fehlt nach `npm install` die Verschlüsselungs-Bibliothek, lädt dieser Befehl sie herunter:
 
 ```bash
 node node_modules/@matrix-org/matrix-sdk-crypto-nodejs/download-lib.js
@@ -265,7 +440,7 @@ node node_modules/@matrix-org/matrix-sdk-crypto-nodejs/download-lib.js
 |---|---|
 | `apps/bot` | Bot und API |
 | `apps/dashboard` | Dashboard (React) |
-| `packages/shared` | gemeinsame Typen und Validierung |
+| `packages/shared` | Gemeinsame Typen und Validierung |
 
 ## Lizenz
 
