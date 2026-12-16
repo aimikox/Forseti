@@ -1055,7 +1055,7 @@ export const en: Record<string, string> = {
   Regeln: 'Rules',
   'Bot ist nicht im Raum': 'Bot is not in the room',
   'Bot darf nicht schreiben': 'Bot may not write',
-  'Zum Abonnieren in Draupnir: !draupnir watch {room}': 'To subscribe in Draupnir: !draupnir watch {room}',
+  'Zum Abonnieren: !draupnir watch {room} (Draupnir) oder !mjolnir watch {room} (Mjölnir)': 'To subscribe: !draupnir watch {room} (Draupnir) or !mjolnir watch {room} (Mjölnir)',
   '* und ? sind als Platzhalter erlaubt, z. B. @*:spam.example oder *.spam.example': '* and ? are allowed as wildcards, e.g. @*:spam.example or *.spam.example',
   'Optional, ist öffentlich lesbar': 'Optional, publicly readable',
   'Regel hinzufügen': 'Add rule',
@@ -1088,8 +1088,8 @@ export const en: Record<string, string> = {
   '{n} Räume auf deinem Homeserver gesperrt': '{n} rooms blocked on your homeserver',
   'Takedown von {target} aufheben? Die gesperrten Räume dieses Servers werden entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.':
     'Lift the takedown of {target}? The blocked rooms of this server are unblocked and the rule removed from your list. Purged content does not come back.',
-  'Für Räume mit illegalen Inhalten: Der Raum wird auf deinem Homeserver komplett gesperrt (Synapse-Admin-API), und die Regel landet in deiner Policy-Liste. Takedowns werden standardmäßig nur als Hash veröffentlicht, damit die Liste nicht zum Wegweiser wird.':
-    'For rooms with illegal content: the room is blocked completely on your homeserver (Synapse admin API) and the rule goes into your policy list. Takedowns are published as a hash only by default so the list does not become a signpost.',
+  'Für Räume mit illegalen Inhalten: Der Raum wird auf deinem Homeserver komplett gesperrt (Synapse-Admin-API), und die Regel landet in deiner Policy-Liste. Raum-Takedowns werden standardmäßig nur als Hash veröffentlicht, damit die Liste nicht zum Wegweiser wird. Server und Nutzer stehen lesbar in der Liste, damit Draupnir und Mjölnir sie übernehmen können.':
+    'For rooms with illegal content: the room is blocked completely on your homeserver (Synapse admin API) and the rule goes into your policy list. Room takedowns are published as a hash only by default so the list does not become a signpost. Servers and users are listed readable, so Draupnir and Mjölnir can adopt them.',
   'Das Bot-Konto ist kein Synapse-Admin (SYNAPSE_ADMIN=true). Räume können dann nicht gesperrt werden, es wird nur die Regel veröffentlicht.':
     'The bot account is not a Synapse admin (SYNAPSE_ADMIN=true). Rooms cannot be blocked then, only the rule is published.',
   'Raum, Nutzer oder Server': 'Room, user or server',
@@ -1106,8 +1106,9 @@ export const en: Record<string, string> = {
   'Gelten für alle Spaces.': 'Apply to all spaces.',
   'Dürfen !policy, !takedown und !untakedown benutzen. Die Konten aus BOT_OWNER_IDS dürfen das immer. Bot-Admins werden von Policy-Bännen nie getroffen.':
     'May use !policy, !takedown and !untakedown. The accounts in BOT_OWNER_IDS always may. Bot admins are never hit by policy bans.',
-  'Takedowns nur als Hash veröffentlichen': 'Publish takedowns as a hash only',
-  'Andere Bots erkennen den Raum trotzdem, aber wer die Liste liest, erfährt nicht, um welchen Raum es geht.': 'Other bots still recognise the room, but anyone reading the list does not learn which room it is.',
+  'Raum-Takedowns nur als Hash veröffentlichen': 'Publish room takedowns as a hash only',
+  'Andere Bots erkennen den Raum trotzdem, aber wer die Liste liest, erfährt nicht, um welchen Raum es geht. Takedowns von Servern und Nutzern stehen immer lesbar in der Liste, zusätzlich als Bann, weil Mjölnir keine Takedowns und keine Hashes kennt. Eine Änderung hier stellt auch die bestehenden Regeln um.':
+    'Other bots still recognise the room, but anyone reading the list does not learn which room it is. Takedowns of servers and users are always listed readable, additionally as a ban, because Mjölnir knows neither takedowns nor hashes. Changing this also converts the existing rules.',
   'Takedowns aus abonnierten Listen automatisch umsetzen': 'Apply takedowns from subscribed lists automatically',
   'Räume und Server mit einer Takedown-Regel werden dann ohne Rückfrage auf deinem Homeserver gesperrt. Räume deiner eigenen Spaces sind ausgenommen. Nur einschalten, wenn du den Listen voll vertraust.':
     'Rooms and servers with a takedown rule are then blocked on your homeserver without asking. Rooms of your own spaces are exempt. Only turn this on if you fully trust the lists.',

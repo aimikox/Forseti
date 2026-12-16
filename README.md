@@ -4,7 +4,7 @@
 
 Moderation and community bot for Matrix, with a web dashboard. Self-hosted, built for Synapse, runs in Docker.
 
-Version 1.1.1 · [Deutsch](README.de.md)
+Version 1.1.2 · [Changelog](CHANGELOG.md) · [Deutsch](README.de.md)
 
 **Support space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
@@ -384,7 +384,7 @@ If Synapse fails to quarantine a file (HTTP 500), the bot deletes files from you
 
 A policy list is a Matrix room whose state events hold rules: ban, takedown or exception, for users, rooms or servers. Forseti reads and writes the same format as Draupnir and Mjölnir.
 
-1. Create your own list under *Policy lists*, or with `!policy create My list #banlist`. Other bots subscribe to it by alias or room ID. In Draupnir that's `!draupnir watch #banlist:example.com`.
+1. Create your own list under *Policy lists*, or with `!policy create My list #banlist`. Other bots subscribe to it by alias or room ID: `!draupnir watch #banlist:example.com` in Draupnir, `!mjolnir watch #banlist:example.com` in Mjölnir.
 2. To subscribe to someone else's list, enter its alias, room ID or matrix.to link. The bot joins the room.
 3. Turn policy lists on per space and choose whether listed users get banned and listed servers locked out.
 
@@ -392,7 +392,9 @@ The bot needs the right to ban and to send `m.room.server_acl` in your rooms (po
 
 **Takedown**
 
-For rooms with illegal content, including rooms on other servers: `!takedown #room:example.org reason`, then `!takedown confirm` within 2 minutes. Synapse removes all members from your server, deletes the room from its database and blocks any new join. This needs `SYNAPSE_ADMIN=true`. The rule is published in your list as a SHA-256 hash, so other bots can match the room but people reading the list can't tell which room it is.
+For rooms with illegal content, including rooms on other servers: `!takedown #room:example.org reason`, then `!takedown confirm` within 2 minutes. Synapse removes all members from your server, deletes the room from its database and blocks any new join. This needs `SYNAPSE_ADMIN=true`. The rule for a room is published in your list as a SHA-256 hash, so other bots can match the room but people reading the list can't tell which room it is. You can turn that off under *Global settings*.
+
+Takedowns of users and servers are always published readable, and additionally as a ban (`m.ban`). This way every bot following your list adopts them: Draupnir applies the takedown, Mjölnir, which knows neither takedowns nor hashes, applies the ban. Rules published as a hash by older versions are converted automatically.
 
 `!untakedown` only lifts the block. Purged content is gone. Takedowns from subscribed lists are only applied if you turn that on under *Global settings*, and never for rooms of your own spaces.
 

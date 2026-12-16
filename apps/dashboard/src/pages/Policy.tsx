@@ -359,7 +359,7 @@ function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
           {!own.joined ? <Badge tone="danger">{t('Bot ist nicht im Raum')}</Badge> : own.canWrite ? <Badge tone="success">{t('Bereit')}</Badge> : <Badge tone="danger">{t('Bot darf nicht schreiben')}</Badge>}
         </span>
       </div>
-      <p className="muted small mt">{t('Zum Abonnieren in Draupnir: !draupnir watch {room}', { room: own.alias ?? own.roomId })}</p>
+      <p className="muted small mt">{t('Zum Abonnieren: !draupnir watch {room} (Draupnir) oder !mjolnir watch {room} (Mjölnir)', { room: own.alias ?? own.roomId })}</p>
 
       <div className="mt">
         <Grid cols={3}>
@@ -589,7 +589,7 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
   return (
     <Card
       title={t('Takedown')}
-      description={t('Für Räume mit illegalen Inhalten: Der Raum wird auf deinem Homeserver komplett gesperrt (Synapse-Admin-API), und die Regel landet in deiner Policy-Liste. Takedowns werden standardmäßig nur als Hash veröffentlicht, damit die Liste nicht zum Wegweiser wird.')}
+      description={t('Für Räume mit illegalen Inhalten: Der Raum wird auf deinem Homeserver komplett gesperrt (Synapse-Admin-API), und die Regel landet in deiner Policy-Liste. Raum-Takedowns werden standardmäßig nur als Hash veröffentlicht, damit die Liste nicht zum Wegweiser wird. Server und Nutzer stehen lesbar in der Liste, damit Draupnir und Mjölnir sie übernehmen können.')}
     >
       {!status.synapseAdmin && <div className="alert alert-error">{t('Das Bot-Konto ist kein Synapse-Admin (SYNAPSE_ADMIN=true). Räume können dann nicht gesperrt werden, es wird nur die Regel veröffentlicht.')}</div>}
       <Grid>
@@ -710,8 +710,8 @@ function GlobalCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: Po
       <Toggle
         checked={draft.hashTakedowns}
         onChange={(hashTakedowns) => setDraft((d) => ({ ...d, hashTakedowns }))}
-        label={t('Takedowns nur als Hash veröffentlichen')}
-        description={t('Andere Bots erkennen den Raum trotzdem, aber wer die Liste liest, erfährt nicht, um welchen Raum es geht.')}
+        label={t('Raum-Takedowns nur als Hash veröffentlichen')}
+        description={t('Andere Bots erkennen den Raum trotzdem, aber wer die Liste liest, erfährt nicht, um welchen Raum es geht. Takedowns von Servern und Nutzern stehen immer lesbar in der Liste, zusätzlich als Bann, weil Mjölnir keine Takedowns und keine Hashes kennt. Eine Änderung hier stellt auch die bestehenden Regeln um.')}
       />
       <Toggle
         checked={draft.applyRoomTakedowns}

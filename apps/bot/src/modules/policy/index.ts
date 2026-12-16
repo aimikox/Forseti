@@ -178,8 +178,8 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
             info.kind === 'room'
               ? `the room **${info.name ?? info.id}** (\`${info.id}\`)${info.local !== null ? ` with ${plural(info.local, 'local member')}` : ''}. Everyone on your homeserver is removed, the room is purged and can no longer be joined.`
               : info.kind === 'user'
-                ? `the user \`${info.id}\`. They are banned in every space with policy lists turned on.`
-                : `the server \`${info.id}\`. It is locked out of every room via server ACL in spaces with policy lists turned on. ${
+                ? `the user \`${info.id}\`. They are banned in every space with policy lists turned on. The rule is published readable, as a takedown and as a ban, so Draupnir and Mjölnir following your list apply it too.`
+                : `the server \`${info.id}\`. It is locked out of every room via server ACL in spaces with policy lists turned on. The rule is published readable, as a takedown and as a ban, so Draupnir and Mjölnir following your list apply it too. ${
                     bot.config.matrix.synapseAdmin
                       ? "On your homeserver, all rooms from its public room directory and all rooms created there are blocked, so nobody from your server can join them. Local members of those rooms are removed and the rooms are purged. New rooms are checked every 30 seconds."
                       : 'Rooms of this server are not blocked on your homeserver, because the bot is not a Synapse admin (SYNAPSE_ADMIN=true).'

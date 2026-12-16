@@ -257,6 +257,7 @@ export class PolicyService {
     }
     const result: LastSync = { at: Date.now(), banned: 0, aclRooms: 0, errors: [] };
     this.syncing = (async () => {
+      await this.publishOwnTakedowns().catch((err) => result.errors.push(`Publish: ${(err as Error).message}`));
       do {
         this.again = false;
         for (const guildId of this.bot.cache.guilds.keys()) {
@@ -510,6 +511,12 @@ export class PolicyService {
     return e;
   }
 
+  // Nur Raum-Takedowns werden (falls eingestellt) als Hash veröffentlicht. Server und Nutzer immer im Klartext:
+  // Mjölnir liest keine Hashes, und Draupnir löst einen Hash nur auf, wenn es den Server/Nutzer schon selbst kennt.
+  private publishHashed(kind: PolicyKind, recommendation: PolicyRecommendation, entity: string): boolean {
+    return kind === 'room' && recommendation === 'takedown' && this.config.hashTakedowns && !isGlob(entity);
+  }
+
   async addRule(input: PolicyRuleInput): Promise<{ entity: string; stateKey: string }> {
     const own = this.ownList();
     const entity = await this.normalizeEntity(input.kind, input.entity);
@@ -518,8 +525,7 @@ export class PolicyService {
     }
     const value = RECOMMENDATION_VALUE[input.recommendation];
     const stateKey = ruleStateKey(entity, value);
-    const hashed = input.recommendation === 'takedown' && this.config.hashTakedowns && !isGlob(entity);
-    const content = hashed
+    const content = this.publishHashed(input.kind, input.recommendation, entity)
       ? { recommendation: value, 'org.matrix.msc4205.hashes': { sha256: sha256(entity) } }
       : { entity, recommendation: value, reason: input.reason || '<no reason supplied>' };
     const type = RULE_TYPES[input.kind][0]!;
@@ -540,7 +546,8 @@ export class PolicyService {
       if (!rule) continue;
       await this.bot.rest.setState(own, t, stateKey, {});
       this.onRoomState(own, { type: t, state_key: stateKey, content: {}, sender: this.bot.user?.id ?? '', origin_server_ts: Date.now(), event_id: '' } as MatrixEvent);
-      if (rule.kind === 'user' && rule.entity && !isGlob(rule.entity)) await this.liftAppliedBans(rule.entity);
+      // Bänne nur aufheben, wenn keine andere Regel (z. B. Takedown und Bann für denselben Nutzer) mehr passt
+      if (rule.kind === 'user' && rule.entity && !isGlob(rule.entity) && !this.match('user', rule.entity)) await this.liftAppliedBans(rule.entity);
       removed++;
     }
     return removed;
@@ -562,6 +569,52 @@ export class PolicyService {
 
   rules(listId: MatrixId): PolicyRuleInfo[] {
     return [...(this.lists.get(listId)?.values() ?? [])].map(toInfo).sort((a, b) => b.ts - a.ts);
+  }
+
+  // Regeln der eigenen Liste für diese Entität (im Klartext oder als Hash)
+  private ownRulesFor(kind: PolicyKind, entity: string): PolicyRule[] {
+    const own = this.ownId();
+    if (!own) return [];
+    const hash = sha256(entity);
+    return [...(this.lists.get(own)?.values() ?? [])].filter((r) => r.kind === kind && (r.entity === entity || (!r.entity && r.hash === hash)));
+  }
+
+  private hasOwnRule(kind: PolicyKind, entity: string, recommendation: PolicyRecommendation): boolean {
+    return this.ownRulesFor(kind, entity).some((r) => r.recommendation === recommendation);
+  }
+
+  // Bringt die eigenen Takedowns in die Form, die andere Bots übernehmen können: Server und Nutzer im Klartext
+  // (Draupnir) plus Bann-Regel (Mjölnir), Räume als Hash oder Klartext je nach Einstellung. Stellt damit auch
+  // Regeln älterer Versionen um und folgt dem Hash-Schalter, wenn er geändert wird.
+  private async publishOwnTakedowns(): Promise<void> {
+    const own = this.ownId();
+    if (!own || !this.bot.rooms.rooms.has(own) || !this.lists.has(own) || !this.canSendState(own, RULE_TYPES.server[0]!)) return;
+    const added = new Set<string>();
+    for (const t of this.takedowns()) {
+      if (t.source !== 'manual' || isGlob(t.target)) continue;
+      const mine = this.ownRulesFor(t.kind, t.target);
+      const takedown = mine.find((r) => r.recommendation === 'takedown');
+      // Wurde die Regel von Hand aus der Liste entfernt, bleibt das so
+      if (!takedown) continue;
+      try {
+        if (this.publishHashed(t.kind, 'takedown', t.target) !== !takedown.entity) {
+          const res = await this.addRule({ kind: t.kind, entity: t.target, recommendation: 'takedown', reason: t.reason });
+          // Alte Regel unter anderem Schlüssel (z. B. von einem anderen Bot angelegt) nicht doppelt stehen lassen
+          if (takedown.stateKey !== res.stateKey) await this.removeRule(takedown.type, takedown.stateKey);
+          log.info(`Takedown-Regel für ${t.target} jetzt ${takedown.entity ? 'als Hash' : 'im Klartext'} veröffentlicht.`);
+        }
+        if (t.kind !== 'room' && !t.banRule && !mine.some((r) => r.recommendation === 'ban')) {
+          await this.addRule({ kind: t.kind, entity: t.target, recommendation: 'ban', reason: t.reason });
+          added.add(t.id);
+          log.info(`Bann-Regel für ${t.target} ergänzt, damit auch Mjölnir den Takedown übernimmt.`);
+        }
+      } catch (err) {
+        log.warn(`Takedown-Regel für ${t.target} nicht umgestellt:`, (err as Error).message);
+      }
+    }
+    if (!added.size) return;
+    // Frisch lesen, damit gleichzeitige Änderungen nicht verloren gehen
+    this.saveTakedowns(this.takedowns().map((t) => (added.has(t.id) ? { ...t, banRule: true } : t)));
   }
 
   // Abonnierte Listen
@@ -660,13 +713,24 @@ export class PolicyService {
       error: null,
     };
     const problems: string[] = [];
+    const previous = this.takedowns().find((t) => t.target === entry.target);
+    if (previous?.rooms?.length) entry.rooms = previous.rooms;
+    if (previous?.banRule) entry.banRule = true;
 
     // 1. In die eigene Liste schreiben (nur bei manuellen Takedowns, Regeln aus fremden Listen gibt es schon)
     if (source === 'manual') {
-      if (this.ownId() && this.bot.rooms.rooms.has(this.ownId()!)) {
-        await this.addRule({ kind: info.kind, entity: info.id, recommendation: 'takedown', reason }).catch((err) =>
-          problems.push(`Policy: ${(err as Error).message}`),
-        );
+      const own = this.ownId();
+      if (own && this.bot.rooms.rooms.has(own)) {
+        try {
+          await this.addRule({ kind: info.kind, entity: info.id, recommendation: 'takedown', reason });
+          // Server und Nutzer zusätzlich als Bann, damit auch Mjölnir (kennt keine Takedowns) sie übernimmt
+          if (info.kind !== 'room' && !entry.banRule && !this.hasOwnRule(info.kind, info.id, 'ban')) {
+            await this.addRule({ kind: info.kind, entity: info.id, recommendation: 'ban', reason });
+            entry.banRule = true;
+          }
+        } catch (err) {
+          problems.push(`Policy: ${(err as Error).message}`);
+        }
       } else problems.push('No own policy list, nothing was published.');
     }
 
@@ -701,8 +765,6 @@ export class PolicyService {
     } else entry.state = 'done';
 
     entry.error = problems.length ? problems.join(' ') : null;
-    const previous = this.takedowns().find((t) => t.target === entry.target);
-    if (previous?.rooms?.length) entry.rooms = previous.rooms;
     this.saveTakedowns([entry, ...this.takedowns().filter((t) => t.target !== entry.target)]);
     log.info(`Takedown ${info.kind} ${info.id} (${source}) von ${by}: ${entry.state}${entry.error ? ` – ${entry.error}` : ''}`);
     this.schedule();
@@ -814,8 +876,12 @@ export class PolicyService {
     }
     if (this.ownId() && this.bot.rooms.rooms.has(this.ownId()!)) {
       await this.removeEntity(entry.kind, entry.target, 'takedown').catch((err) => log.warn('Takedown-Regel entfernen:', (err as Error).message));
+      // Die zusätzliche Bann-Regel nur entfernen, wenn Forseti sie selbst für den Takedown angelegt hat
+      if (entry.banRule) await this.removeEntity(entry.kind, entry.target, 'ban').catch((err) => log.warn('Bann-Regel entfernen:', (err as Error).message));
     }
-    this.saveTakedowns(list.filter((t) => t !== entry));
+    // Ältere, gehashte Nutzer-Regeln heben beim Entfernen nichts auf (ohne Klartext kein Abgleich)
+    if (entry.kind === 'user' && !this.match('user', entry.target)) await this.liftAppliedBans(entry.target);
+    this.saveTakedowns(this.takedowns().filter((t) => t.id !== entry.id));
     log.info(`Takedown von ${entry.target} aufgehoben.`);
     return entry;
   }

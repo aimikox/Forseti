@@ -18,7 +18,8 @@ export const policyGlobalSchema = z.object({
   adminUserIds: z.array(userId).max(20),
   // Takedown-Regeln für Räume aus abonnierten Listen auf dem eigenen Homeserver umsetzen
   applyRoomTakedowns: z.boolean(),
-  // Eigene Takedowns nur als SHA-256 veröffentlichen, damit die Liste keine Wegweiser zu illegalen Inhalten enthält
+  // Eigene Raum-Takedowns nur als SHA-256 veröffentlichen, damit die Liste keine Wegweiser zu illegalen Inhalten enthält.
+  // Server und Nutzer stehen immer im Klartext drin, sonst könnten Draupnir und Mjölnir sie nicht übernehmen.
   hashTakedowns: z.boolean(),
 });
 export type PolicyGlobalConfig = z.infer<typeof policyGlobalSchema>;
@@ -100,6 +101,8 @@ export interface TakedownEntry {
   error: string | null;
   // Server-Takedown: Räume dieses Servers, die der Bot auf dem eigenen Homeserver gesperrt hat
   rooms?: string[];
+  // Server/Nutzer: Forseti hat zusätzlich eine m.ban-Regel veröffentlicht (Mjölnir kennt keine Takedowns), die beim Aufheben mit entfernt wird
+  banRule?: boolean;
   // Nur in der Status-Antwort: Anzahl statt der ganzen Liste
   roomCount?: number;
 }
