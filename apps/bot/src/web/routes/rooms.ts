@@ -13,9 +13,9 @@ import { z } from 'zod';
 import { HttpError } from '../errors.js';
 import type { RouteContext } from './context.js';
 
-// Räume und Rechte
+// Rooms and permissions
 export function registerRoomsRoutes({ app, bot, userIdOf, roomOf, room }: RouteContext): void {
-  // Alle Räume des Bots über alle Spaces
+  // All of the bot's rooms across all spaces
   app.get('/api/rooms', async (): Promise<RoomInfo[]> => room(() => bot.roomAdmin.list([...bot.cache.guilds.keys()])));
 
   app.get('/api/rooms/:roomId', async (req): Promise<RoomDetail> => room(() => bot.roomAdmin.detail(roomOf(req))));
@@ -91,7 +91,7 @@ export function registerRoomsRoutes({ app, bot, userIdOf, roomOf, room }: RouteC
     return { ok: true };
   });
 
-  // Räume des Homeservers, in denen der Bot nicht ist (Synapse-Admin).
+  // Rooms of the homeserver the bot is not in (Synapse admin).
   app.get('/api/server-rooms', async (req): Promise<{ rooms: ServerRoom[]; total: number }> => {
     const { search } = z.object({ search: z.string().trim().max(200).default('') }).parse(req.query);
     return room(() => bot.roomAdmin.serverRooms(search));

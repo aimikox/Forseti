@@ -13,8 +13,8 @@ export interface Session {
   accessToken: string;
 }
 
-// Findet die Client-API: Antwortet die angegebene Adresse direkt, wird sie benutzt
-// (z. B. http://synapse:8008 im Docker-Netz), sonst hilft /.well-known/matrix/client.
+// Finds the client API: if the given address answers directly, it is used
+// (e.g. http://synapse:8008 in the Docker network), otherwise /.well-known/matrix/client helps.
 export async function discoverHomeserver(http: MatrixHttp, configured: string): Promise<string> {
   const base = (/^https?:\/\//i.test(configured) ? configured : `https://${configured}`).replace(/\/+$/, '');
   const works = async (url: string): Promise<boolean> => {
@@ -39,7 +39,7 @@ export async function discoverHomeserver(http: MatrixHttp, configured: string): 
     const url = wk?.['m.homeserver']?.base_url?.replace(/\/+$/, '');
     if (url && (await works(url))) return url;
   } catch {
-    /* Fehler der direkten Adresse ist aussagekräftiger */
+    /* the error of the direct address is more meaningful */
   }
   throw new Error(`No Matrix server at ${base} (${firstError.message})`);
 }
@@ -49,7 +49,7 @@ interface Whoami {
   device_id?: string;
 }
 
-// Meldet den Bot an. Die Sitzung wird gespeichert, damit er sein Gerät (und damit die Schlüssel) behält.
+// Signs the bot in. The session is stored so it keeps its device (and with it the keys).
 export async function login(http: MatrixHttp, cfg: AppConfig['matrix'], kv: KvRepo, force = false): Promise<Session> {
   const whoami = async (token: string): Promise<Whoami> => {
     http.token = token;
@@ -80,7 +80,7 @@ export async function login(http: MatrixHttp, cfg: AppConfig['matrix'], kv: KvRe
       type: 'm.login.password',
       identifier: { type: 'm.id.user', user: cfg.user },
       password: cfg.password,
-      // Gleiches Gerät weiterverwenden, sonst gingen die Schlüssel verschlüsselter Räume verloren
+      // Keep using the same device, otherwise the keys of encrypted rooms would be lost
       ...(mine?.deviceId ? { device_id: mine.deviceId } : {}),
       initial_device_display_name: 'Forseti',
     },

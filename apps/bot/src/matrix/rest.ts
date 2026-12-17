@@ -95,7 +95,7 @@ export class RestClient {
   private readonly companions = new Map<MatrixId, MatrixId[]>();
   private readonly pageTokens = new Map<MatrixId, string | null>();
   private readonly uploaded = new Map<string, string>();
-  // Zuletzt geladene Bilder für Nachrichten, damit ein oft genutzter Befehl sie nicht jedes Mal neu holt
+  // Recently loaded images for messages, so a frequently used command doesn't fetch them every time
   private readonly images = new Map<string, { file: FileUpload; at: number }>();
   private readonly roomChains = new Map<MatrixId, Promise<unknown>>();
   private readonly powerChains = new Map<MatrixId, Promise<unknown>>();
@@ -128,7 +128,7 @@ export class RestClient {
     return next;
   }
 
-  // Senden
+  // Sending
 
   sendEvent(roomId: MatrixId, type: string, content: Json): Promise<MatrixId> {
     return this.chained(this.roomChains, roomId, async () => {
@@ -250,7 +250,7 @@ export class RestClient {
     );
   }
 
-  // Medien
+  // Media
 
   async uploadMedia(data: Uint8Array, contentType: string, filename?: string): Promise<string> {
     const res = await this.http.request<{ content_uri: string }>('POST', '/_matrix/media/v3/upload', {
@@ -305,7 +305,7 @@ export class RestClient {
     return out;
   }
 
-  // Lädt eine Datei vom Homeserver (angemeldet; ältere Server als Rückfall). null = zu groß.
+  // Downloads a file from the homeserver (authenticated; older servers as a fallback). null = too large.
   async downloadMedia(mxc: string, maxBytes: number, thumbnail?: number): Promise<{ data: Buffer; contentType: string } | null> {
     const ref = parseMxc(mxc);
     if (!ref) throw new Error(`Invalid media address: ${mxc}`);
@@ -330,7 +330,7 @@ export class RestClient {
     return data && { data, contentType };
   }
 
-  // Lädt einen Anhang und entschlüsselt ihn, falls nötig. null = zu groß.
+  // Downloads an attachment and decrypts it if needed. null = too large.
   async downloadAttachment(a: Pick<ApiAttachment, 'url' | 'file'>, maxBytes: number): Promise<Buffer | null> {
     const res = await this.downloadMedia(a.file?.url ?? a.url, maxBytes);
     if (!res) return null;
@@ -339,7 +339,7 @@ export class RestClient {
     return this.crypto.decryptFile(res.data, a.file);
   }
 
-  // Vorschaubild eines Links über den Homeserver (braucht `url_preview_enabled` in Synapse).
+  // Preview image of a link through the homeserver (needs `url_preview_enabled` in Synapse).
   async previewImage(url: string): Promise<string | null> {
     for (const p of ['/_matrix/client/v1/media/preview_url', '/_matrix/media/v3/preview_url']) {
       try {
@@ -353,11 +353,11 @@ export class RestClient {
     return null;
   }
 
-  // Nachrichten lesen
+  // Reading messages
 
   async decryptIfNeeded(roomId: MatrixId, ev: MatrixEvent): Promise<MatrixEvent> {
     if (ev.type !== 'm.room.encrypted') return ev;
-    if (!ev.content?.algorithm) return ev; // bereits gelöscht
+    if (!ev.content?.algorithm) return ev; // already deleted
     if (!this.crypto) throw new Error('Encryption is turned off');
     return this.crypto.decrypt(ev, roomId);
   }
@@ -369,13 +369,13 @@ export class RestClient {
     return { id, username: localpart(id), global_name: c?.displayName ?? null, avatar: c?.avatar ?? null };
   }
 
-  // Übersetzt ein (entschlüsseltes) Event ins interne Format. null = keine Nachricht.
+  // Turns a (decrypted) event into the internal format. null = not a message.
   toMessage(roomId: MatrixId, ev: MatrixEvent): ApiMessage | null {
     if (ev.type !== 'm.room.message' && ev.type !== 'm.sticker') return null;
     const rel = (ev.content['m.relates_to'] ?? {}) as Json & { 'm.in_reply_to'?: { event_id?: string } };
     const isEdit = rel.rel_type === 'm.replace' && typeof rel.event_id === 'string';
     const c = (isEdit ? (ev.content['m.new_content'] ?? ev.content) : ev.content) as Json;
-    if (ev.type === 'm.room.message' && typeof c.msgtype !== 'string') return null; // gelöscht oder kaputt
+    if (ev.type === 'm.room.message' && typeof c.msgtype !== 'string') return null; // deleted or broken
     const msgtype = ev.type === 'm.sticker' ? 'm.sticker' : (c.msgtype as string);
     const rawBody = typeof c.body === 'string' ? c.body : '';
     const formatted = typeof c.formatted_body === 'string' ? c.formatted_body : '';
@@ -465,8 +465,8 @@ export class RestClient {
     return msg;
   }
 
-  // Nachrichten eines Raums, neueste zuerst. `before` = Event-ID (nicht enthalten).
-  // Liefert weniger als `limit` nur, wenn der Anfang des Verlaufs erreicht ist.
+  // Messages of a room, newest first. `before` = event ID (not included).
+  // Returns fewer than `limit` only when the start of the history is reached.
   async getMessages(
     roomId: MatrixId,
     query: { limit?: number; before?: MatrixId; sender?: MatrixId; since?: number } = {},
@@ -499,7 +499,7 @@ export class RestClient {
         if (relType === 'm.replace') continue;
         const clear = await this.decryptIfNeeded(roomId, ev).catch(() => null);
         const msg = clear && this.toMessage(roomId, clear);
-        // Nicht entschlüsselbare Nachrichten bleiben sichtbar, damit man sie löschen kann
+        // Messages that can't be decrypted stay visible, so they can be deleted
         out.push(
           msg ?? {
             id: ev.event_id,
@@ -524,8 +524,8 @@ export class RestClient {
     return out;
   }
 
-  // IDs aller noch nicht gelöschten Events eines Nutzers (Nachrichten, Reaktionen, Umfragen …), neueste zuerst.
-  // Zustands-Events (Mitgliedschaft, Raumname …) bleiben außen vor, sie lassen sich nicht sinnvoll löschen.
+  // IDs of all of a user's events that aren't deleted yet (messages, reactions, polls …), newest first.
+  // State events (membership, room name …) are left out, they can't be deleted in a useful way.
   async eventsBySender(roomId: MatrixId, userId: MatrixId, limit: number): Promise<MatrixId[]> {
     const filter = JSON.stringify({ senders: [userId], lazy_load_members: true });
     const out: MatrixId[] = [];
@@ -547,11 +547,11 @@ export class RestClient {
     return out;
   }
 
-  // Zeitpunkt der letzten Aktivität eines Nutzers in einem Raum; null = im sichtbaren Verlauf keine.
+  // Time of a user's latest activity in a room; null = none in the visible history.
   async lastActivity(roomId: MatrixId, userId: MatrixId): Promise<number | null> {
     const filter = JSON.stringify({ types: ACTIVITY_TYPES, senders: [userId], lazy_load_members: true });
     let from: string | undefined;
-    // Der Server kann leere Seiten liefern, obwohl der Verlauf weitergeht (z. B. bei ausgeblendeten Ereignissen)
+    // The server can return empty pages although the history goes on (e.g. with hidden events)
     for (let page = 0; page < 20; page++) {
       const res: { chunk?: MatrixEvent[]; end?: string } = await this.http.get(path`/_matrix/client/v3/rooms/${roomId}/messages`, {
         query: { dir: 'b', limit: 5, from, filter },
@@ -565,7 +565,7 @@ export class RestClient {
     throw new Error(`The history of ${roomId} is not fully readable`);
   }
 
-  // Reaktionen
+  // Reactions
 
   async addReaction(roomId: MatrixId, eventId: MatrixId, emoji: string): Promise<void> {
     await this.sendEvent(roomId, 'm.reaction', { 'm.relates_to': { rel_type: 'm.annotation', event_id: eventId, key: emoji } });
@@ -601,14 +601,14 @@ export class RestClient {
       if (r.sender === userId && bareEmoji(r.key) === bareEmoji(emoji)) await this.redact(roomId, r.id);
   }
 
-  // Nutzer & Mitglieder
+  // Users & members
 
   async getUser(userId: MatrixId): Promise<ApiUser> {
     const p = await this.http.get<{ displayname?: string; avatar_url?: string }>(path`/_matrix/client/v3/profile/${userId}`);
     return { id: userId, username: localpart(userId), global_name: p?.displayname ?? null, avatar: p?.avatar_url ?? null };
   }
 
-  // Eigenes Profil. Synapse überträgt Name und Bild selbst in alle Räume.
+  // Own profile. Synapse copies name and picture into all rooms itself.
   async setDisplayName(userId: MatrixId, displayname: string): Promise<void> {
     await this.http.put(path`/_matrix/client/v3/profile/${userId}/displayname`, { displayname });
   }
@@ -617,7 +617,7 @@ export class RestClient {
     await this.http.put(path`/_matrix/client/v3/profile/${userId}/avatar_url`, { avatar_url: avatarUrl });
   }
 
-  // `membership` eines Nutzers in einem Raum; null = war nie dort.
+  // A user's `membership` in a room; null = was never there.
   async membership(roomId: MatrixId, userId: MatrixId): Promise<{ membership: string; displayname?: string; avatar_url?: string } | null> {
     try {
       return await this.http.get(path`/_matrix/client/v3/rooms/${roomId}/state/m.room.member/${userId}`);
@@ -687,7 +687,7 @@ export class RestClient {
     await this.http.post(path`/_matrix/client/v3/rooms/${roomId}/invite`, { user_id: userId, reason });
   }
 
-  // Räume
+  // Rooms
 
   async getState<T = Json>(roomId: MatrixId, type: string, stateKey = ''): Promise<T | null> {
     try {
@@ -702,8 +702,8 @@ export class RestClient {
     await this.http.put(path`/_matrix/client/v3/rooms/${roomId}/state/${type}/${stateKey}`, content);
   }
 
-  // Ändert das Power-Level eines Nutzers (null = Eintrag entfernen) und gibt den vorherigen Eintrag zurück.
-  // Immer auf Basis des aktuellen Stands vom Server, damit keine fremden Änderungen verloren gehen.
+  // Changes a user's power level (null = remove the entry) and returns the previous entry.
+  // Always based on the server's current state, so no other changes get lost.
   async setUserPower(roomId: MatrixId, userId: MatrixId, level: number | null): Promise<number | null> {
     let previous: number | null = null;
     await this.changePower(roomId, (current) => {
@@ -718,7 +718,7 @@ export class RestClient {
     return previous;
   }
 
-  // Ändert `m.room.power_levels`; Änderungen am selben Raum laufen nacheinander. `null` = nichts zu tun.
+  // Changes `m.room.power_levels`; changes to the same room run one after another. `null` = nothing to do.
   changePower(roomId: MatrixId, fn: (current: PowerLevels) => PowerLevels | null): Promise<void> {
     return this.chained(this.powerChains, roomId, async () => {
       const next = fn((await this.getState<PowerLevels>(roomId, 'm.room.power_levels')) ?? {});
@@ -822,7 +822,7 @@ export class RestClient {
       body.name = opts.name;
       if (opts.topic) body.topic = opts.topic;
       const users: Record<string, number> = {};
-      // Ab Raumversion 12 dürfen Ersteller nicht in den Power-Levels stehen
+      // From room version 12 on, creators must not be listed in the power levels
       if (!hasPrivilegedCreators(version)) users[this.selfId] = 100;
       for (const u of opts.moderators ?? []) if (u !== this.selfId) users[u] = 50;
       for (const u of opts.admins ?? []) if (u !== this.selfId) users[u] = 100;
@@ -841,7 +841,7 @@ export class RestClient {
     return room_id;
   }
 
-  // „Löscht“ einen Raum: aus dem Space nehmen, alle entfernen, selbst verlassen (Matrix kennt kein echtes Löschen).
+  // "Deletes" a room: takes it out of the space, removes everyone, leaves itself (Matrix has no real deletion).
   async closeRoom(roomId: MatrixId, parents: MatrixId[], reason?: string): Promise<void> {
     for (const p of parents) {
       if (this.rooms.rooms.get(p)?.children.has(roomId)) await this.setState(p, 'm.space.child', roomId, {}).catch(() => undefined);
@@ -853,7 +853,7 @@ export class RestClient {
     await this.leaveRoom(roomId);
   }
 
-  // Direktnachrichten
+  // Direct messages
 
   setDirectRooms(content: Json): void {
     this.directRooms = {};
@@ -896,9 +896,9 @@ export class RestClient {
     return room;
   }
 
-  // Synapse-Admin-API (nur wenn der Bot Synapse-Admin ist)
+  // Synapse admin API (only if the bot is a Synapse admin)
 
-  // Hebt das Rate-Limit des Bot-Kontos auf. true = hat geklappt.
+  // Lifts the rate limit of the bot account. true = it worked.
   async liftOwnRateLimit(): Promise<boolean> {
     try {
       await this.http.post(path`/_synapse/admin/v1/users/${this.selfId}/override_ratelimit`, { messages_per_second: 0, burst_count: 0 });
@@ -920,12 +920,12 @@ export class RestClient {
     return { rooms: res.rooms ?? [], total: res.total_rooms ?? 0 };
   }
 
-  // Alle Räume, die der Homeserver kennt (nur IDs), für den Abgleich mit gehashten Takedown-Regeln.
+  // All rooms the homeserver knows (IDs only), for matching against hashed takedown rules.
   async allServerRoomIds(max = 200_000): Promise<MatrixId[]> {
     return (await this.allServerRooms(max)).map((r) => r.room_id);
   }
 
-  // Alle Räume, die der Homeserver kennt, mit Ersteller und Alias (Synapse-Admin-API)
+  // All rooms the homeserver knows, with creator and alias (Synapse admin API)
   async allServerRooms(max = 200_000): Promise<ServerRoom[]> {
     const out: ServerRoom[] = [];
     let from: number | undefined = 0;
@@ -947,7 +947,7 @@ export class RestClient {
     return out;
   }
 
-  // Öffentliches Raumverzeichnis eines anderen Servers (über Föderation)
+  // Public room directory of another server (over federation)
   async remotePublicRooms(server: string, max = 2000): Promise<MatrixId[]> {
     const out: MatrixId[] = [];
     let since: string | undefined;
@@ -968,7 +968,7 @@ export class RestClient {
     return out.slice(0, max);
   }
 
-  // Raumdetails vom Homeserver; null = kennt den Raum nicht.
+  // Room details from the homeserver; null = doesn't know the room.
   async adminRoomDetails(
     roomId: MatrixId,
   ): Promise<{ name: string | null; canonical_alias: string | null; joined_local_members: number; creator: string | null } | null> {
@@ -989,8 +989,8 @@ export class RestClient {
     await this.http.put(path`/_synapse/admin/v1/rooms/${roomId}/block`, { block });
   }
 
-  // Sperrt einen Raum auf dem Homeserver: alle lokalen Nutzer raus, Inhalte löschen, neuer Beitritt unmöglich.
-  // Klappt auch für Räume, die der Server noch gar nicht kennt. Läuft im Hintergrund, liefert die Auftrags-ID.
+  // Blocks a room on the homeserver: all local users out, content deleted, joining again impossible.
+  // Works even for rooms the server doesn't know yet. Runs in the background, returns the job ID.
   async shutdownRoom(roomId: MatrixId, message?: string): Promise<string | null> {
     const res = await this.http.request<{ delete_id?: string }>('DELETE', path`/_synapse/admin/v2/rooms/${roomId}`, {
       body: { block: true, purge: true, ...(message ? { message } : {}) },
@@ -1003,7 +1003,7 @@ export class RestClient {
     return this.http.get(path`/_synapse/admin/v2/rooms/delete_status/${deleteId}`);
   }
 
-  // Policy-Liste anlegen wie Draupnir (Raumtyp m.policy, Kurzname, öffentlich lesbar, nur Mods schreiben).
+  // Creates a policy list like Draupnir does (room type m.policy, short name, publicly readable, only mods write).
   async createPolicyRoom(opts: {
     name: string;
     alias?: string;
@@ -1053,7 +1053,7 @@ export class RestClient {
     await this.http.post(path`/_synapse/admin/v1/media/quarantine/${ref.server}/${ref.mediaId}`, {});
   }
 
-  // Löscht eine Datei endgültig. Synapse erlaubt das nur für Medien des eigenen Homeservers.
+  // Deletes a file for good. Synapse only allows this for media of its own homeserver.
   async deleteMedia(mxc: string): Promise<void> {
     const ref = parseMxc(mxc);
     if (!ref) throw new Error('Invalid media address');

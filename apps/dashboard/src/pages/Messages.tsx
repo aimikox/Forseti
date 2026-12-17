@@ -78,7 +78,7 @@ function MessageSender() {
     loadSent().catch((e: Error) => toast.error(e.message));
   }, [loadPresets, loadSent, toast]);
 
-  // Editor-Zustand
+  // Editor state
 
   const replace = (m: RoomMessage) => {
     setMsg({ ...m });
@@ -99,7 +99,7 @@ function MessageSender() {
     channel: targetRoom ? roomName(targetRoom) : `#${t('raum')}`,
   };
 
-  // Aktionen
+  // Actions
 
   const newMessage = () =>
     guard(() => {
@@ -210,7 +210,7 @@ function MessageSender() {
     }
   };
 
-  // Darstellung
+  // Rendering
 
   return (
     <>
@@ -323,7 +323,7 @@ function MessageSender() {
           />
         </Card>
 
-        {/* auf dem Handy direkt nach dem Editor */}
+        {/* on mobile right after the editor */}
         <div className="sticky-preview">
           <div className="send-box">
             {target ? (

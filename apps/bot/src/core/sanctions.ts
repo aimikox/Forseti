@@ -15,10 +15,10 @@ export interface SanctionResult {
   failed: string[];
 }
 
-// Kick, Bann und Stummschaltung für einen ganzen Space. Matrix kennt das nur pro Raum und ohne Ablaufzeit,
-// deshalb geht der Bot alle Räume durch, merkt sich den Stand und hebt befristete Strafen selbst wieder auf.
+// Kick, ban and mute for a whole space. Matrix only knows these per room and without expiry,
+// so the bot goes through all rooms, remembers the state and lifts temporary sanctions itself.
 export class Sanctions {
-  // Änderungen pro Nutzer nacheinander, sonst merkt sich die zweite Strafe das Level der ersten als „vorher“
+  // Changes per user one after another, otherwise the second sanction would remember the first one's level as "before"
   private readonly queue = new Map<MatrixId, Promise<unknown>>();
 
   constructor(private readonly bot: Bot) {}
@@ -42,7 +42,7 @@ export class Sanctions {
     return undefined;
   }
 
-  // Führt `fn` in allen Räumen aus. Wirft nur, wenn es nirgends geklappt hat. `fn` gibt false zurück, wenn nichts zu tun war.
+  // Runs `fn` in all rooms. Only throws if it worked nowhere. `fn` returns false if there was nothing to do.
   async each(rooms: MatrixId[], fn: (room: MatrixId) => Promise<boolean>): Promise<SanctionResult> {
     const result: SanctionResult = { rooms: 0, failed: [] };
     let firstError: unknown;
@@ -88,7 +88,7 @@ export class Sanctions {
       await this.bot.rest.ban(room, userId, opts.reason);
       return true;
     });
-    // Merken: für den Ablauf und damit der Bann auch in später hinzugefügten Räumen gilt
+    // Remember it: for the expiry, and so the ban also applies in rooms added later
     this.bot.repos.sanctions.save({ guildId, userId, kind: 'ban', until: opts.until, previous: {} });
     if (opts.redactSince) void this.redactRecent(guildId, userId, opts.redactSince);
     return res;
@@ -122,7 +122,7 @@ export class Sanctions {
       const before = await this.bot.rest.setUserPower(room, userId, this.mutedLevel(room));
       const other = this.elsewhere(guildId, room, userId, 'mute')?.previous;
       if (!(room in previous)) previous[room] = other && room in other ? other[room]! : before;
-      // Nach jedem Raum sichern: nach einem Absturz muss der Bot die Strafe noch aufheben können
+      // Save after every room: after a crash the bot must still be able to lift the sanction
       this.bot.repos.sanctions.save({ guildId, userId, kind: 'mute', until, previous });
       return true;
     });
@@ -140,7 +140,7 @@ export class Sanctions {
       return await this.each(
         Object.keys(s.previous).filter((room) => {
           if (this.bot.rooms.rooms.has(room)) return true;
-          delete left[room]; // Raum gibt es für den Bot nicht mehr
+          delete left[room]; // The room no longer exists for the bot
           return false;
         }),
         async (room) => {
@@ -167,7 +167,7 @@ export class Sanctions {
     }
   }
 
-  // Jemand betritt einen Raum: bestehende Strafen auch dort durchsetzen. true = wurde entfernt.
+  // Someone joins a room: enforce existing sanctions there too. true = was removed.
   async enforceOnJoin(guildId: MatrixId, room: MatrixId, userId: MatrixId): Promise<boolean> {
     if (this.bot.repos.sanctions.get(guildId, userId, 'ban')) {
       await this.bot.rest

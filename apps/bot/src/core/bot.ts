@@ -55,7 +55,7 @@ export class Bot implements SyncHandlers {
   private tickTimer: NodeJS.Timeout | null = null;
   private ticking = false;
   private readonly userSaveThrottle = new Map<string, number>();
-  // Zeitpunkte der letzten Befehle pro Nutzer (Spam-Schutz, Mods ausgenommen).
+  // Times of each user's latest commands (spam protection, mods excluded).
   private readonly commandHits = new Map<string, number[]>();
   private readonly joinAttempts = new Set<string>();
   private readonly handledInvites = new Set<MatrixId>();
@@ -97,7 +97,7 @@ export class Bot implements SyncHandlers {
     return this;
   }
 
-  // Start & Verbindung
+  // Startup & connection
 
   get connected(): boolean {
     return this.sync?.connected ?? false;
@@ -205,13 +205,13 @@ export class Bot implements SyncHandlers {
 
   private readonly names: NameResolver = { user: (id) => this.displayName(id), room: (id) => this.rooms.name(id) };
 
-  // Berechtigungen
+  // Permissions
 
   isOwner(userId: string): boolean {
     return this.config.ownerIds.includes(userId);
   }
 
-  // Zusätzliche Bot-Admins aus dem Dashboard (Policy-Listen und Takedowns)
+  // Additional bot admins from the dashboard (policy lists and takedowns)
   readonly admins = new Set<string>();
 
   isAdmin(userId: string): boolean {
@@ -314,7 +314,7 @@ export class Bot implements SyncHandlers {
       .catch(() => null);
   }
 
-  // Ereignisse vom Homeserver
+  // Events from the homeserver
 
   onReady(): void {
     log.info(`Bereit: ${this.cache.guilds.size} Space(s), ${this.rooms.rooms.size} Räume.`);
@@ -353,7 +353,7 @@ export class Bot implements SyncHandlers {
     this.refreshGuilds();
   }
 
-  // Merkt sich Räume, die der Bot absichtlich verlassen hat (`left` = false: wieder vergessen).
+  // Remembers rooms the bot left on purpose (`left` = false: forget again).
   markLeft(roomId: MatrixId, left: boolean): void {
     const list = this.repos.kv.get<MatrixId[]>(KV_LEFT) ?? [];
     if (list.includes(roomId) !== left) this.repos.kv.set(KV_LEFT, left ? [...list, roomId] : list.filter((r) => r !== roomId));
@@ -402,7 +402,7 @@ export class Bot implements SyncHandlers {
         await this.rest.leaveRoom(invite.roomId);
         return;
       }
-      // Vor dem Beitritt vermerken, damit der Raum nie kurz in der Space-Auswahl auftaucht
+      // Note it before joining, so the room never shows up in the space picker for a moment
       if (invite.isDirect) await this.rest.markDirect(invite.inviter, invite.roomId);
       await this.rest.joinRoom(invite.roomId, [serverOf(invite.inviter)]);
       this.markLeft(invite.roomId, false);
@@ -475,7 +475,7 @@ export class Bot implements SyncHandlers {
     for (const guildId of this.cache.guildsOf(roomId)) {
       for (const m of this.modules) {
         try {
-          // Die Zeit stammt vom Server des Absenders, nie in die Zukunft reichen lassen
+          // The time comes from the sender's server, never let it reach into the future
           m.onActivity?.(guildId, userId, Math.min(at, Date.now()));
         } catch (err) {
           log.error(`onActivity in ${m.name}:`, err);
@@ -536,7 +536,7 @@ export class Bot implements SyncHandlers {
 
     const ctx: MessageEventContext = { message, guildId, settings: this.settings(guildId), isMod: this.isMod(guildId, message.author.id) };
 
-    // 1. Filter (Auto-Moderation), kann die Verarbeitung abbrechen
+    // 1. Filters (auto moderation), can stop the processing
     for (const m of this.modules) {
       if (!m.onMessage) continue;
       try {
@@ -546,10 +546,10 @@ export class Bot implements SyncHandlers {
       }
     }
 
-    // 2. Befehle
+    // 2. Commands
     await this.handleCommand(ctx);
 
-    // 3. Nachgelagerte Verarbeitung (XP usw.)
+    // 3. Follow-up processing (XP etc.)
     await this.forEachModule('afterMessage', (m) => m.afterMessage?.(ctx));
   }
 
@@ -574,7 +574,7 @@ export class Bot implements SyncHandlers {
       );
   }
 
-  // Text nach Präfix oder Bot-Erwähnung; null = kein Befehl.
+  // Text after the prefix or a bot mention; null = not a command.
   private commandBody(content: string, prefix: string): string | null {
     if (content.startsWith(prefix)) return content.slice(prefix.length);
     if (!this.user) return null;
@@ -656,7 +656,7 @@ export class Bot implements SyncHandlers {
     );
   }
 
-  // Schreibt ins Log, warum ein Befehl keine Antwort bekommt, sonst sieht das aus wie ein hängender Bot.
+  // Logs why a command gets no answer, otherwise it looks like a hanging bot.
   private explainUnknown(ectx: MessageEventContext, name: string): void {
     if (!/^[\p{L}\p{N}_-]{1,32}$/u.test(name)) return;
     const where = `Befehl „${name}“ in „${this.rooms.name(ectx.message.channel_id)}“`;

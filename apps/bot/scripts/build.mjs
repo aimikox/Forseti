@@ -1,5 +1,5 @@
-// Bündelt den Bot (inkl. @forseti/shared) in eine einzelne ESM-Datei.
-// Externe npm-Pakete bleiben in node_modules.
+// Bundles the bot (including @forseti/shared) into a single ESM file.
+// External npm packages stay in node_modules.
 
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +17,7 @@ await build({
   target: 'node24',
   sourcemap: true,
   packages: 'external',
-  // Das Workspace-Paket liegt als TypeScript-Quelltext vor und wird deshalb mitgebündelt.
+  // The workspace package ships as TypeScript source, so it is bundled too.
   plugins: [
     {
       name: 'bundle-shared',

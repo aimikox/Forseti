@@ -63,7 +63,7 @@ export class PollService {
     this.bot.repos.polls.finish(poll.id, results);
     const max = Math.max(...results);
     if (poll.messageId) {
-      // Auch ohne Stimmen melden, sonst sieht es bei !endpoll so aus, als hätte der Befehl nichts getan
+      // Report even without votes, otherwise !endpoll looks like the command did nothing
       const winners = poll.options.filter((_, i) => results[i] === max);
       const outcome =
         max > 0 ? `${winners.length > 1 ? 'Tie' : 'Winner'}: **${winners.join(', ')}** with ${plural(max, 'vote')}.` : 'Nobody voted.';

@@ -335,7 +335,7 @@ function StatusTiles({ status }: { status: GuardStatus }) {
   );
 }
 
-// Alarm-Raum
+// Alert room
 
 function AlertCard({ status, onStatus }: { status: GuardStatus; onStatus(s: GuardStatus): void }) {
   const toast = useToast();
@@ -438,7 +438,7 @@ function AlertCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Guar
   );
 }
 
-// Modell & globale Einstellungen
+// Model & global settings
 
 function GlobalCard({ status, onStatus }: { status: GuardStatus; onStatus(s: GuardStatus): void }) {
   const toast = useToast();
@@ -576,7 +576,7 @@ function GlobalCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Gua
   );
 }
 
-// Hash-Blockliste
+// Hash blocklist
 
 function sourceLabel(source: string): string {
   if (source === 'hit') return t('Treffer');

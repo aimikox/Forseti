@@ -77,7 +77,7 @@ export function createRoomsModule(bot: Bot): BotModule {
 
         const here = /^(?:hier|here|raum|room)$/i.test(ctx.args[2] ?? '');
         const rooms = here ? [ctx.channelId] : bot.cache.roomsOf(ctx.guildId);
-        // Sich selbst darf man herunterstufen, sonst muss das Ziel unter einem stehen
+        // You may demote yourself; otherwise the target has to be below you
         const res = await bot.roomAdmin.setPowerIn(rooms, userId, value, userId === ctx.author.id ? Infinity : own);
         const failed = res.failed.length ? `\n⚠️ Failed in: ${res.failed.slice(0, 10).join(', ')}` : '';
         await ctx.reply(

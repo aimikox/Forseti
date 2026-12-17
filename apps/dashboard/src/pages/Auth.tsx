@@ -135,7 +135,7 @@ export function TotpSetup({ enrollment }: { enrollment: TotpEnrollment }) {
   );
 }
 
-// Ersteinrichtung
+// First-time setup
 
 export function SetupPage({ onDone }: { onDone(): void }) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -261,7 +261,7 @@ export function SetupPage({ onDone }: { onDone(): void }) {
       >
         <form className="stack" onSubmit={submitCode}>
           <TotpSetup enrollment={enrollment} />
-          {/* biome-ignore lint/a11y/noLabelWithoutControl: CodeInput rendert das Eingabefeld */}
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: CodeInput renders the input field */}
           <label className="field">
             <span className="field-label">{t('Code aus der App')}</span>
             <CodeInput value={code} onChange={setCode} />
@@ -315,7 +315,7 @@ function PasswordMeter({ value }: { value: string }) {
   );
 }
 
-// Anmeldung
+// Login
 
 export function LoginPage({ onLogin }: { onLogin(info: { usedBackupCode: boolean; backupCodesLeft: number }): void }) {
   const [step, setStep] = useState<1 | 2>(1);
@@ -392,7 +392,7 @@ export function LoginPage({ onLogin }: { onLogin(info: { usedBackupCode: boolean
         ) : (
           <>
             <div className="auth-factor">{useBackup ? <KeyRound size={28} /> : <Smartphone size={28} />}</div>
-            {/* biome-ignore lint/a11y/noLabelWithoutControl: CodeInput rendert das Eingabefeld */}
+            {/* biome-ignore lint/a11y/noLabelWithoutControl: CodeInput renders the input field */}
             <label className="field">
               <span className="field-label">{useBackup ? t('Backup-Code') : t('Bestätigungscode')}</span>
               <CodeInput key={String(useBackup)} value={code} onChange={setCode} backup={useBackup} />

@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto';
 import type { PolicyKind, PolicyRecommendation, PolicyRuleInfo } from '@forseti/shared';
 import type { Json, MatrixEvent } from '../../matrix/types.js';
 
-// Regeln nach MSC2313. Ältere Listen (Mjölnir) nutzen noch die alten Event-Typen, deshalb alle Varianten lesen.
+// Rules according to MSC2313. Older lists (Mjölnir) still use the old event types, so read all variants.
 export const RULE_TYPES: Record<PolicyKind, readonly string[]> = {
   user: ['m.policy.rule.user', 'm.room.rule.user', 'org.matrix.mjolnir.rule.user'],
   room: ['m.policy.rule.room', 'm.room.rule.room', 'org.matrix.mjolnir.rule.room'],
   server: ['m.policy.rule.server', 'm.room.rule.server', 'org.matrix.mjolnir.rule.server'],
 };
 
-// So schreibt Forseti (wie Draupnir)
+// This is how Forseti writes them (like Draupnir)
 export const RECOMMENDATION_VALUE: Record<PolicyRecommendation, string> = {
   ban: 'm.ban',
   takedown: 'org.matrix.msc4204.takedown',
@@ -33,7 +33,7 @@ export function kindOfType(type: string): PolicyKind | null {
 
 export const sha256 = (s: string): string => createHash('sha256').update(s, 'utf8').digest('base64');
 
-// Hash erst berechnen, wenn eine gehashte Regel ihn braucht, und dann nur einmal
+// Only compute the hash when a hashed rule needs it, and then only once
 export function lazyHash(value: string): () => string {
   let hash: string | undefined;
   return () => {
@@ -42,14 +42,14 @@ export function lazyHash(value: string): () => string {
   };
 }
 
-// State-Key wie Draupnir: Base64(SHA-256(Entität + Empfehlung)), damit beide Bots dieselbe Regel überschreiben statt sie zu doppeln
+// State key like Draupnir: Base64(SHA-256(entity + recommendation)), so both bots overwrite the same rule instead of duplicating it
 export const ruleStateKey = (entity: string, recommendation: string): string => sha256(entity + recommendation);
 
 export interface PolicyRule extends PolicyRuleInfo {
   matcher: RegExp | null;
 }
 
-// Matrix-Glob: * = beliebig viele Zeichen, ? = genau eines
+// Matrix glob: * = any number of characters, ? = exactly one
 export function globToRegex(glob: string): RegExp {
   const escaped = glob
     .replace(/[.+^${}()|[\]\\]/g, '\\$&')
@@ -64,7 +64,7 @@ export function parseRule(listId: string, ev: MatrixEvent): PolicyRule | null {
   const kind = kindOfType(ev.type);
   if (!kind || ev.state_key === undefined) return null;
   const c = (ev.content ?? {}) as Json;
-  if (!Object.keys(c).length) return null; // entfernt
+  if (!Object.keys(c).length) return null; // removed
   const rec = typeof c.recommendation === 'string' ? (RECOMMENDATIONS[c.recommendation] ?? 'unknown') : 'unknown';
   const entity = typeof c.entity === 'string' && c.entity ? c.entity : null;
   const hashes = (c['org.matrix.msc4205.hashes'] ?? c.hashes) as { sha256?: unknown } | undefined;
@@ -92,13 +92,13 @@ export function ruleMatches(rule: PolicyRule, value: string, hashOf: () => strin
 
 export const toInfo = ({ matcher: _m, ...info }: PolicyRule): PolicyRuleInfo => info;
 
-// Matrix-Glob gegen einen Servernamen (ACL-Regeln vergleichen ohne Port wie Synapse)
+// Matrix glob against a server name (ACL rules compare without the port, like Synapse)
 export function globMatchesServer(glob: string, server: string): boolean {
   return globToRegex(glob).test(server.replace(/:\d+$/, ''));
 }
 
-// Server-ACL wie Draupnir: alle erlauben, gesperrte Server verbieten, IP-Adressen verbieten.
-// Der eigene Homeserver wird nie ausgesperrt, sonst sperrt sich der Bot selbst aus.
+// Server ACL like Draupnir: allow all, deny banned servers, deny IP addresses.
+// The own homeserver is never locked out, otherwise the bot locks itself out.
 export function buildAcl(homeserver: string, deny: string[]): { allow: string[]; deny: string[]; allow_ip_literals: boolean } {
   return {
     allow: ['*'],
@@ -113,7 +113,7 @@ export function aclEquals(current: Json | null, next: { allow: string[]; deny: s
   return same(current.allow, next.allow) && same(current.deny, next.deny) && (current.allow_ip_literals ?? true) === next.allow_ip_literals;
 }
 
-// Was gibt jemand ein? @nutzer, !raum / #alias, sonst Servername
+// What did someone enter? @user, !room / #alias, otherwise a server name
 export function kindOfEntity(entity: string): PolicyKind {
   if (entity.startsWith('@')) return 'user';
   if (entity.startsWith('!') || entity.startsWith('#')) return 'room';

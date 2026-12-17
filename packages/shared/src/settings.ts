@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-// Basistypen
+// Base types
 
-// Raum oder Space: `!abc:server.tld` (ab Raumversion 12 ohne Servername)
+// Room or space: `!abc:server.tld` (without server name from room version 12 on)
 export const ROOM_ID_RE = /^![^\s<>"]{1,254}$/;
 export const USER_ID_RE = /^@[^\s:<>"]{0,250}:[^\s<>"]{1,250}$/;
 export const EVENT_ID_RE = /^\$[^\s<>"]{1,254}$/;
@@ -22,7 +22,7 @@ export const imageLink = z
 const optionalRoom = roomId.nullable();
 const roomList = z.array(roomId).max(50);
 const userList = z.array(userId).max(50);
-// Räume, in die der Bot jemanden einlädt. Synapse begrenzt Einladungen, deshalb wenige.
+// Rooms the bot invites someone to. Synapse limits invites, so only a few.
 const inviteList = z.array(roomId).max(10);
 const color = z.number().int().min(0).max(0xffffff);
 const shortText = (max: number) => z.string().max(max);
@@ -38,7 +38,7 @@ const filterBase = {
   muteMinutes: z.number().int().min(1).max(40320),
 };
 
-// Module
+// Modules
 
 export const generalSchema = z.object({
   prefix: z.string().min(1).max(5).regex(/^\S+$/, 'The prefix must not contain spaces'),
@@ -46,7 +46,7 @@ export const generalSchema = z.object({
   modUserIds: userList,
   logChannelId: optionalRoom,
   dmOnPunish: z.boolean(),
-  // Stündlich auf GitHub nach einer neuen Version schauen und sie im Log-Raum melden
+  // Check GitHub hourly for a new version and announce it in the log room
   updateNotify: z.boolean(),
 });
 
@@ -139,7 +139,7 @@ export const levelingSchema = z.object({
       z.object({
         level: z.number().int().min(1).max(1000),
         inviteRoomId: optionalRoom,
-        // Power-Level in allen Räumen des Space; unter 50, damit niemand durch Schreiben Moderator wird
+        // Power level in all rooms of the space; below 50 so nobody becomes a moderator by chatting
         power: z.number().int().min(1).max(49).nullable(),
       }),
     )
@@ -215,7 +215,7 @@ export const guardSchema = z.object({
     .max(50),
   threshold: z.number().min(0.01).max(0.99),
   deleteOnHit: z.boolean(),
-  // Datei über die Synapse-Admin-API sperren (Bot muss Server-Admin sein)
+  // Block the file via the Synapse admin API (bot must be a server admin)
   quarantine: z.boolean(),
   scanLinks: z.boolean(),
   ignoredChannelIds: roomList,
@@ -235,14 +235,14 @@ export const inactivitySchema = z
   })
   .refine((v) => !v.warn || v.warnDays < v.days, { path: ['warnDays'], message: 'The advance warning must be shorter than the limit' });
 
-// Policy-Listen (MSC2313, kompatibel mit Draupnir/Mjölnir) für diesen Space anwenden
+// Apply policy lists (MSC2313, compatible with Draupnir/Mjölnir) for this space
 export const policySchema = z.object({
   enabled: z.boolean(),
-  // Mitglieder mit Bann- oder Takedown-Regel in allen Räumen des Space bannen
+  // Ban members with a ban or takedown rule in all rooms of the space
   banUsers: z.boolean(),
-  // Server-Regeln als m.room.server_acl in alle Räume des Space schreiben
+  // Write server rules as m.room.server_acl into all rooms of the space
   serverAcl: z.boolean(),
-  // Beim Bann die Nachrichten der letzten Stunde löschen
+  // Delete the messages of the last hour on ban
   redactOnBan: z.boolean(),
 });
 
@@ -266,12 +266,12 @@ export type GuildSettings = z.infer<typeof guildSettingsSchema>;
 export type SettingsSection = keyof GuildSettings;
 export const settingsSections = Object.keys(guildSettingsSchema.shape) as SettingsSection[];
 
-// Diese Bereiche gelten für alle Spaces gleich; alle anderen pro Space
+// These sections apply to all spaces alike; all others per space
 export const GLOBAL_SECTIONS = ['general', 'guard', 'policy'] as const satisfies readonly SettingsSection[];
 export type GlobalSection = (typeof GLOBAL_SECTIONS)[number];
 export const isGlobalSection = (s: string): s is GlobalSection => (GLOBAL_SECTIONS as readonly string[]).includes(s);
 
-// Standardwerte
+// Default values
 
 export const ACCENT = 0x6c5ce7;
 
@@ -384,7 +384,7 @@ export const defaultSettings = (): GuildSettings => ({
   policy: { enabled: false, banUsers: true, serverAcl: true, redactOnBan: true },
 });
 
-// Legt gespeicherte (evtl. ältere) Daten über die Standardwerte, damit neue Felder nie fehlen.
+// Lays stored (possibly older) data over the defaults, so new fields are never missing.
 export function mergeWithDefaults(stored: unknown): GuildSettings {
   return deepMerge(defaultSettings(), stored) as GuildSettings;
 }
@@ -396,7 +396,7 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 function deepMerge(base: unknown, patch: unknown): unknown {
   if (!isPlainObject(base) || !isPlainObject(patch)) {
     if (patch === undefined) return base;
-    // Typen müssen zusammenpassen, sonst bleibt der Standardwert
+    // Types must match, otherwise the default value is kept
     if (Array.isArray(base) !== Array.isArray(patch)) return base;
     if (base !== null && patch !== null && typeof base !== typeof patch) return base;
     return patch;

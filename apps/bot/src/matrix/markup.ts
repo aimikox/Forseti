@@ -14,7 +14,7 @@ export const escapeHtml = (s: string): string =>
 export const matrixTo = (id: string, eventId?: string, via: string[] = []): string =>
   `https://matrix.to/#/${encodeURIComponent(id)}${eventId ? `/${encodeURIComponent(eventId)}` : ''}${via.length ? `?${via.map((v) => `via=${encodeURIComponent(v)}`).join('&')}` : ''}`;
 
-// Zeitstempel
+// Timestamps
 
 const timeZone = (): string | undefined => process.env.TZ || undefined;
 
@@ -34,7 +34,7 @@ function relative(ms: number, now: number): string {
   return rtf.format(Math.round(diff / 1000), 'second');
 }
 
-// Matrix kennt keine mitlaufenden Zeitstempel, deshalb kommt bei relativen Angaben immer das Datum dazu.
+// Matrix has no live timestamps, so relative times always come with the date.
 export function formatTimestamp(ms: number, style = 'f', now = Date.now()): string {
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: timeZone(), ...o }).format(ms);
   switch (style) {
@@ -54,7 +54,7 @@ export function formatTimestamp(ms: number, style = 'f', now = Date.now()): stri
 
 const TIME_TOKEN = /<t:(\d{1,13})(?::([tTdDfFR]))?>/g;
 
-// Markdown → Klartext / HTML
+// Markdown → plain text / HTML
 
 export function toPlain(text: string, names: NameResolver): string {
   return text
@@ -66,11 +66,11 @@ export function toPlain(text: string, names: NameResolver): string {
 const SAFE_LINK = /^(?:https?:\/\/|mailto:|matrix:)[^\s"'<>]+$/i;
 
 function inline(text: string, names: NameResolver): string {
-  // Fertige HTML-Stücke parken, damit Markdown-Regeln sie nicht noch einmal anfassen.
+  // Park finished HTML pieces so the Markdown rules don't touch them again.
   const slots: string[] = [];
   const park = (html: string): string => `\u0001${slots.push(html) - 1}\u0002`;
 
-  // \u0001 und \u0002 markieren geparkte HTML-Stücke, deshalb dürfen sie im Eingabetext nicht vorkommen
+  // \u0001 and \u0002 mark parked HTML pieces, so they must not appear in the input text
   // biome-ignore lint/suspicious/noControlCharactersInRegex: Platzhalter-Zeichen, siehe park()
   let s = text.replace(/[\u0001\u0002]/g, '');
   s = s.replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1/g, (_, _t: string, code: string) => park(`<code>${escapeHtml(code)}</code>`));
@@ -167,7 +167,7 @@ export function toHtml(text: string, names: NameResolver): string {
   return out.join('');
 }
 
-// Kästen
+// Boxes
 
 const hex = (n: number) => `#${(n & 0xffffff).toString(16).padStart(6, '0')}`;
 
@@ -222,7 +222,7 @@ export function boxToPlain(e: MessageBox, names: NameResolver): string {
     .join('\n');
 }
 
-// Nachrichten-Inhalt
+// Message content
 
 export function resolveMentions(content: string, allowed: AllowedMentions | undefined): { user_ids: MatrixId[]; room: boolean } {
   const parse = allowed?.parse ?? [];
@@ -239,8 +239,8 @@ export interface TextContent {
   'm.mentions': { user_ids?: MatrixId[]; room?: boolean };
 }
 
-// Baut den Inhalt einer Textnachricht. Normale Bot-Antworten sind `m.notice` (so reagieren andere Bots nicht
-// darauf). Soll jemand angepingt werden, muss es `m.text` sein: Clients unterdrücken Pings in Notices.
+// Builds the content of a text message. Normal bot replies are `m.notice` (so other bots don't react
+// to them). If someone should be pinged it has to be `m.text`: clients suppress pings in notices.
 export function buildTextContent(
   body: CreateMessageBody,
   names: NameResolver,
@@ -265,7 +265,7 @@ export function buildTextContent(
   };
 }
 
-// Eingehende Nachrichten
+// Incoming messages
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
@@ -289,8 +289,8 @@ export function parseMatrixTo(url: string): { id: string; eventId?: string } | n
   }
 }
 
-// Wandelt HTML eines Clients in die interne Textform. Wird nur benutzt, wenn darin Erwähnungen („Pills“)
-// stecken, sonst ist der Klartext-`body` die bessere Quelle.
+// Turns a client's HTML into the internal text form. Only used if it contains mentions ("pills"),
+// otherwise the plain-text `body` is the better source.
 export function htmlToInternal(html: string, knownRoom: (idOrAlias: string) => MatrixId | undefined): string {
   const text = html
     .replace(/<mx-reply>[\s\S]*?<\/mx-reply>/gi, '')

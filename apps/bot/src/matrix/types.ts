@@ -102,7 +102,7 @@ export interface CreateMessageBody {
   image?: string;
   message_reference?: MessageReference;
   allowed_mentions?: AllowedMentions;
-  // Nachrichtentyp erzwingen; sonst `m.notice`, außer es wird jemand erwähnt
+  // Force the message type; otherwise `m.notice`, unless someone is mentioned
   msgtype?: 'm.text' | 'm.notice';
 }
 
@@ -112,7 +112,7 @@ export interface FileUpload {
   contentType?: string;
 }
 
-// Ereignisse für die Module
+// Events for the modules
 
 export type MessageCreateEvent = ApiMessage;
 
@@ -142,7 +142,7 @@ export interface MessageDeleteEvent {
 
 export const ChannelType = { Text: 0, Category: 4 } as const;
 
-// Matrix-Rohdaten
+// Raw Matrix data
 
 export type Json = Record<string, unknown>;
 

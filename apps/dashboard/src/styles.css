@@ -356,7 +356,7 @@ nav {
   color: var(--muted);
 }
 
-/* Formulare */
+/* Forms */
 
 .field {
   display: flex;
@@ -757,7 +757,7 @@ nav {
   height: 24px;
 }
 
-/* Farben, wie im Screenshot */
+/* Colors, as in the screenshot */
 .color-picker {
   display: flex;
   align-items: center;
@@ -806,7 +806,7 @@ nav {
   cursor: pointer;
 }
 
-/* Nachrichten-Editor & Vorschau */
+/* Message editor & preview */
 .msg-editor {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -964,7 +964,7 @@ nav {
   border-radius: var(--radius-sm);
 }
 
-/* Rank-Card-Vorschau */
+/* Rank card preview */
 .rankcard {
   display: flex;
   gap: 18px;
@@ -1019,7 +1019,7 @@ nav {
   border-radius: 99px;
 }
 
-/* Listen, Tabellen */
+/* Lists, tables */
 .rows {
   display: flex;
   flex-direction: column;
@@ -1196,7 +1196,7 @@ nav {
   border-bottom-color: var(--accent);
 }
 
-/* Übersicht */
+/* Overview */
 .stats {
   display: grid;
   margin-bottom: 18px;
@@ -1274,7 +1274,7 @@ nav {
   gap: 8px;
 }
 
-/* Rangliste */
+/* Leaderboard */
 .leader-mini,
 .leaderboard {
   display: flex;
@@ -1353,7 +1353,7 @@ nav {
   max-width: none;
 }
 
-/* Rollen-Einträge */
+/* Role entries */
 .reward-entry {
   display: inline-flex;
   align-items: center;
@@ -1365,7 +1365,7 @@ nav {
   font-size: 0.86rem;
 }
 
-/* Befehlsliste */
+/* Command list */
 .cmd-list {
   display: flex;
   flex-direction: column;
@@ -1444,7 +1444,7 @@ nav {
   }
 }
 
-/* Save-Leiste */
+/* Save bar */
 .savebar {
   position: fixed;
   left: calc(270px + 40px);
@@ -1572,7 +1572,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Hilfsklassen */
+/* Helper classes */
 .row {
   display: flex;
   align-items: center;
@@ -1691,7 +1691,7 @@ body {
   background: rgba(0, 0, 0, 0.5);
 }
 
-/* Inhalt & Topbar */
+/* Content & top bar */
 .topbar {
   position: sticky;
   top: 0;
@@ -1745,7 +1745,7 @@ body {
   flex-shrink: 0;
 }
 
-/* Karten */
+/* Cards */
 .card {
   border-radius: var(--radius);
   padding: 22px 24px;
@@ -1766,7 +1766,7 @@ body {
   margin-right: 4px;
 }
 
-/* Eingaben & Buttons */
+/* Inputs & buttons */
 .input {
   border-radius: var(--radius-sm);
   padding: 10px 14px;
@@ -1854,13 +1854,13 @@ body {
   border: 1px solid var(--border);
   overflow-x: auto;
   white-space: pre-wrap;
-  /* An Leerzeichen umbrechen, nicht mitten in „--yes“ */
+  /* Wrap at spaces, not in the middle of "--yes" */
   overflow-wrap: break-word;
   font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
   font-size: 0.82rem;
 }
 
-/* Kennzahlen */
+/* Key figures */
 .stats {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
@@ -1927,7 +1927,7 @@ body {
   color: var(--muted);
 }
 
-/* Zeitraum-Filter */
+/* Time range filter */
 .filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -1958,7 +1958,7 @@ body {
   font-weight: 600;
 }
 
-/* Diagramme */
+/* Charts */
 .charts .card {
   min-width: 0;
 }
@@ -2062,7 +2062,7 @@ body {
   margin-bottom: 18px;
 }
 
-/* Audit-Log */
+/* Audit log */
 .audit-list {
   list-style: none;
   margin: 0;
@@ -2112,7 +2112,7 @@ body {
   background: var(--success);
 }
 
-/* Sicherheitsstatus */
+/* Security status */
 .security {
   display: flex;
   flex-direction: column;
@@ -2171,7 +2171,7 @@ body {
   color: var(--accent-2);
 }
 
-/* Ranglisten */
+/* Leaderboards */
 .rank {
   display: inline-grid;
   place-items: center;
@@ -2354,7 +2354,7 @@ body {
 .leaderboard-table th.num {
   text-align: right;
 }
-/* Mobil-Buttons: spezifischer als .icon-btn, damit sie am Desktop verborgen bleiben */
+/* Mobile buttons: more specific than .icon-btn so they stay hidden on desktop */
 .topbar .menu-toggle,
 .brand .sidebar-close {
   display: none;
@@ -2387,7 +2387,7 @@ body {
   border: 1px solid var(--border);
 }
 
-/* Auswahl-Kacheln */
+/* Selection tiles */
 .choice {
   display: flex;
   flex-direction: column;
@@ -2435,7 +2435,7 @@ body {
   font-size: 0.85rem;
 }
 
-/* Willkommensbild */
+/* Welcome image */
 .upload-row {
   display: flex;
   gap: 16px;
@@ -2500,7 +2500,7 @@ body {
   }
 }
 
-/* Anmeldung & Einrichtung */
+/* Login & setup */
 .login {
   position: relative;
   overflow: hidden;
@@ -2661,7 +2661,7 @@ body {
   background: var(--success);
 }
 
-/* Konto */
+/* Account */
 .kv {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -2777,7 +2777,7 @@ body {
   }
 }
 
-/* Sprachumschalter */
+/* Language switcher */
 .lang-switch {
   display: inline-flex;
   align-items: center;
@@ -2828,7 +2828,7 @@ body {
   }
 }
 
-/* Nachrichten */
+/* Messages */
 .md-link {
   color: var(--accent-2);
   text-decoration: none;
@@ -2942,7 +2942,7 @@ body {
   color: #ffd27a;
 }
 
-/* Räume & Rechte */
+/* Rooms & permissions */
 .power-select {
   display: flex;
   align-items: center;
@@ -3022,7 +3022,7 @@ body {
   }
 }
 
-/* Bild-Scanner */
+/* Image scanner */
 .stat-value.stat-value-text {
   font-size: 1.25rem;
   line-height: 1.2;
@@ -3048,7 +3048,7 @@ body {
   color: var(--muted);
   font-size: 0.92rem;
 }
-/* Kartenkopf: Aktionen rutschen bei wenig Platz unter den Titel, statt ihn zu quetschen */
+/* Card header: actions move below the title when space is short, instead of squeezing it */
 .card-head {
   flex-wrap: wrap;
 }
@@ -3060,7 +3060,7 @@ body {
   flex-wrap: wrap;
 }
 
-/* Seitenleiste: globale Seiten und Space-Seiten getrennt */
+/* Sidebar: global pages and space pages separated */
 .nav-block {
   display: flex;
   flex-direction: column;
@@ -3117,7 +3117,7 @@ body {
   font-weight: 600;
 }
 
-/* Bot-Profil */
+/* Bot profile */
 button.bot-user {
   background: none;
   border: 0;
@@ -3185,7 +3185,7 @@ button.bot-user:hover {
   }
 }
 
-/* Homeserver-Übersicht */
+/* Homeserver overview */
 .home-space-name {
   display: flex;
   align-items: center;

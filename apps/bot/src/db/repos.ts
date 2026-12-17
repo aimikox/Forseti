@@ -42,7 +42,7 @@ export class SettingsRepo {
   private global: GlobalSettings | null = null;
   constructor(private readonly db: Database) {}
 
-  // Pro-Space-Einstellungen mit den globalen Bereichen darüber
+  // Per-space settings with the global sections on top
   get(guildId: string): GuildSettings {
     const cached = this.cache.get(guildId);
     if (cached) return cached;
@@ -97,8 +97,8 @@ export class SettingsRepo {
       const merged = mergeWithDefaults(parse(row.value, {}));
       return Object.fromEntries(GLOBAL_SECTIONS.map((s) => [s, merged[s]])) as GlobalSettings;
     }
-    // Erster Start mit globalen Bereichen: Werte aus dem Space übernehmen, in dem das Modul an ist
-    // (bei mehreren der zuletzt gespeicherte), sonst aus dem zuletzt geänderten, sonst Standard.
+    // First start with global sections: take the values from the space where the module is on
+    // (the most recently saved one if there are several), otherwise from the most recently changed one, otherwise defaults.
     const rows = this.db
       .all<{ guild_id: string; data: string }>('SELECT guild_id, data FROM guild_settings ORDER BY updated_at DESC')
       .map((r) => ({ id: r.guild_id, s: mergeWithDefaults(parse(r.data, {})) }));
@@ -449,9 +449,9 @@ export interface Sanction {
   guildId: string;
   userId: string;
   kind: SanctionKind;
-  // null = unbefristet
+  // null = permanent
   until: number | null;
-  // Nur bei mute: Raum → vorheriger Power-Level-Eintrag (null = keiner)
+  // Only for mute: room → previous power level entry (null = none)
   previous: Record<string, number | null>;
 }
 
@@ -1081,7 +1081,7 @@ export class ActivityRepo {
     return new Map(rows.map((r) => [r.user_id, r]));
   }
 
-  // Aktivität merken; ältere Zeitpunkte überschreiben nie neuere.
+  // Remember activity; older times never overwrite newer ones.
   touch(guildId: string, userId: string, at: number): void {
     this.db.run(
       `INSERT INTO member_activity (guild_id, user_id, last_active) VALUES (?, ?, ?)
@@ -1092,7 +1092,7 @@ export class ActivityRepo {
     );
   }
 
-  // Ergebnis der Suche im Verlauf (null = nichts gefunden).
+  // Result of the history search (null = nothing found).
   verified(guildId: string, userId: string, lastActive: number | null): void {
     if (lastActive !== null) this.touch(guildId, userId, lastActive);
     this.db.run(
@@ -1196,7 +1196,7 @@ export class AdminRepo {
     this.db.run('UPDATE admin_account SET totp_secret = ?, totp_last_step = ?, updated_at = ? WHERE id = 1', secret, step, now());
   }
 
-  // Setzt den zuletzt genutzten TOTP-Schritt, nur wenn er größer ist (Schutz vor Wiederverwendung).
+  // Sets the last used TOTP step, only if it is larger (protection against reuse).
   consumeTotpStep(step: number): boolean {
     return this.db.run('UPDATE admin_account SET totp_last_step = ? WHERE id = 1 AND totp_last_step < ?', step, step).changes > 0;
   }
@@ -1206,7 +1206,7 @@ export class AdminRepo {
     for (const h of hashes) this.db.run('INSERT INTO admin_backup_codes (code_hash) VALUES (?)', h);
   }
 
-  // Verbraucht einen Backup-Code. true, wenn er gültig und unbenutzt war.
+  // Uses up a backup code. true if it was valid and unused.
   consumeBackupCode(hash: string): boolean {
     return this.db.run('UPDATE admin_backup_codes SET used_at = ? WHERE code_hash = ? AND used_at IS NULL', now(), hash).changes > 0;
   }

@@ -123,7 +123,7 @@ export function WelcomeCardEditor({
   );
 }
 
-// Live-Vorschau der Karte (vom Server gerendert, kurz verzögert, damit nicht jeder Tastendruck rendert).
+// Live preview of the card (rendered by the server, slightly delayed so not every keystroke renders).
 export function WelcomeCardPreview({ guildId, value }: { guildId: string; value: WelcomeCardConfig }) {
   const [url, setUrl] = useState<string | null>(null);
   const urlRef = useRef<string | null>(null);

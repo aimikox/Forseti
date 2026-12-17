@@ -53,7 +53,7 @@ export class RoomAdmin {
     return room;
   }
 
-  // Einladungen & Power-Level (Befehle, Module)
+  // Invites & power levels (commands, modules)
 
   async invite(rooms: MatrixId[], userId: MatrixId, reason: string): Promise<void> {
     for (const room of rooms) {
@@ -66,7 +66,7 @@ export class RoomAdmin {
     }
   }
 
-  // Setzt das Power-Level in mehreren Räumen; Räume, in denen der Nutzer schon `limit` oder mehr hat, bleiben unangetastet.
+  // Sets the power level in several rooms; rooms where the user already has `limit` or more are left alone.
   setPowerIn(rooms: MatrixId[], userId: MatrixId, level: number, limit: number): Promise<SanctionResult> {
     return this.bot.sanctions.serial(userId, () =>
       this.bot.sanctions.each(rooms, async (room) => {
@@ -77,7 +77,7 @@ export class RoomAdmin {
     );
   }
 
-  // Hebt das Power-Level in allen Räumen eines Space an, senkt es aber nie (auch keine Stummschaltung aufheben).
+  // Raises the power level in all rooms of a space, but never lowers it (and never lifts a mute).
   async raisePower(guildId: MatrixId, userId: MatrixId, level: number): Promise<void> {
     const rooms = this.bot.cache.roomsOf(guildId).filter((r) => {
       const now = this.bot.rooms.powerOf(r, userId);
@@ -94,7 +94,7 @@ export class RoomAdmin {
       .catch((err) => log.warn(`Power-Level ${level} für ${userId} konnte nicht gesetzt werden:`, (err as Error).message));
   }
 
-  // Übersicht
+  // Overview
 
   info(roomId: MatrixId): RoomInfo {
     const r = this.require(roomId);
@@ -125,7 +125,7 @@ export class RoomAdmin {
     };
   }
 
-  // Alle Räume des Bots, dazu Räume der angegebenen Spaces, in denen er (noch) nicht ist
+  // All rooms of the bot, plus rooms of the given spaces it is not in (yet)
   async list(guildIds: MatrixId[]): Promise<RoomInfo[]> {
     const rooms = [...this.bot.rooms.rooms.keys()].map((id) => this.info(id));
     const known = new Map(rooms.map((r) => [r.id, r]));
@@ -200,7 +200,7 @@ export class RoomAdmin {
     };
   }
 
-  // Ändern
+  // Changes
 
   async update(roomId: MatrixId, input: RoomUpdate): Promise<void> {
     const r = this.require(roomId);
@@ -271,13 +271,13 @@ export class RoomAdmin {
     this.require(roomId);
     if (userId === this.me) throw new RoomError("That doesn't work with the bot itself.");
     if (action === 'unban') {
-      // Sonst würde ein noch gespeicherter Bann für den ganzen Space beim nächsten Beitritt wieder greifen
+      // Otherwise a stored ban for the whole space would apply again at the next join
       for (const g of this.bot.cache.guildsOf(roomId)) this.bot.sanctions.forgetBan(g, userId);
     }
     await this.bot.rest[action](roomId, userId, reason || undefined);
   }
 
-  // Räume
+  // Rooms
 
   async create(input: RoomCreate): Promise<MatrixId> {
     if (input.parentId && !this.require(input.parentId).isSpace) throw new RoomError('This is not a space.');
@@ -349,14 +349,14 @@ export class RoomAdmin {
     return space.children.has(roomId) || [...space.children.keys()].some((c) => this.contains(c, roomId, seen));
   }
 
-  // Synapse-Admin
+  // Synapse admin
 
   private requireSynapseAdmin(): void {
     if (!this.bot.config.matrix.synapseAdmin)
       throw new RoomError('The bot has to be a Synapse admin for that (SYNAPSE_ADMIN=true in the .env).');
   }
 
-  // Holt sich über die Synapse-Admin-API das höchste vergebbare Power-Level und betritt den Raum bei Bedarf.
+  // Gets the highest grantable power level through the Synapse admin API and joins the room if needed.
   async takeAdmin(roomId: MatrixId): Promise<void> {
     this.requireSynapseAdmin();
     await this.bot.handleInviteMyself(roomId, async () => {

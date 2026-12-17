@@ -14,7 +14,7 @@ function detect(): Lang {
     const known = LANGUAGES.find((l) => l.code === stored);
     if (known) return known.code;
   } catch {
-    /* localStorage gesperrt */
+    /* localStorage blocked */
   }
   return navigator.language?.toLowerCase().startsWith('de') ? 'de' : 'en';
 }
@@ -28,12 +28,12 @@ const failed = (err: unknown) => {
   console.error('[i18n] Wörterbuch konnte nicht geladen werden:', err);
   return null;
 };
-// Die Oberfläche ist auf Deutsch geschrieben, der Server antwortet auf Englisch
+// The UI is written in German, the server answers in English
 const dict: Dict | null = lang === 'en' ? await import('./locales/en').then((m) => m.en, failed) : null;
 const serverDict: Dict | null = lang === 'de' ? await import('./locales/de-server').then((m) => m.deServer, failed) : null;
 const missing = new Set<string>();
 
-// Nur eigene Einträge, sonst würde z. B. „constructor“ auf Object.prototype treffen.
+// Own entries only, otherwise e.g. "constructor" would hit Object.prototype.
 const own = (d: Dict | null, key: string): string | undefined => (d && Object.hasOwn(d, key) ? d[key] : undefined);
 
 export type Vars = Record<string, string | number | null | undefined>;
@@ -57,12 +57,12 @@ export function setLang(next: Lang): void {
   try {
     localStorage.setItem(STORAGE_KEY, next);
   } catch {
-    /* ignorieren */
+    /* ignore */
   }
   window.location.reload();
 }
 
-// Formatierung
+// Formatting
 
 export const fmtNumber = (n: number, opts?: Intl.NumberFormatOptions) => n.toLocaleString(locale, opts);
 export const fmtDate = (d: number | Date, opts?: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString(locale, opts);
@@ -70,7 +70,7 @@ export const fmtDateTime = (d: number | Date, opts?: Intl.DateTimeFormatOptions)
   new Date(d).toLocaleString(locale, opts ?? { dateStyle: 'short', timeStyle: 'short' });
 export const fmtTime = (d: number | Date) => new Date(d).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 
-// Fehlermeldungen vom Server
+// Error messages from the server
 
 const SERVER_PATTERNS: [RegExp, string][] = [
   [/^Too many failed attempts\. Please wait (.+?) minute\(s\)\.$/, 'Too many failed attempts. Please wait {1} minute(s).'],

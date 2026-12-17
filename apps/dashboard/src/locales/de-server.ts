@@ -1,5 +1,5 @@
 export const deServer: Record<string, string> = {
-  // Anmeldung & Konto
+  // Login & account
   'Too many failed attempts. Please wait {1} minute(s).': 'Zu viele Fehlversuche. Bitte warte {1} Minute(n).',
   'Too many wrong codes. Two-factor sign-in is locked for 15 minutes.':
     'Zu viele falsche Codes. Die 2FA-Anmeldung ist für 15 Minuten gesperrt.',
@@ -27,7 +27,7 @@ export const deServer: Record<string, string> = {
   'Not signed in.': 'Nicht angemeldet.',
   'CSRF check failed.': 'CSRF-Prüfung fehlgeschlagen.',
 
-  // Allgemeine API-Fehler
+  // General API errors
   'Internal error.': 'Interner Fehler.',
   'Not found.': 'Nicht gefunden.',
   'Invalid input:': 'Ungültige Eingabe:',
@@ -55,7 +55,7 @@ export const deServer: Record<string, string> = {
   Command: 'Befehl',
   Entry: 'Eintrag',
 
-  // Bilder
+  // Images
   'Image processing is not available.': 'Bildverarbeitung ist nicht verfügbar.',
   'Image processing is not available on this system.': 'Bildverarbeitung ist auf diesem System nicht verfügbar.',
   'Please send a PNG, JPEG or WebP image.': 'Bitte ein PNG-, JPEG- oder WebP-Bild senden.',
@@ -63,7 +63,7 @@ export const deServer: Record<string, string> = {
   'The image is too large (max. 4096 × 4096 pixels).': 'Das Bild ist zu groß (maximal 4096 × 4096 Pixel).',
   'The image could not be read.': 'Das Bild konnte nicht gelesen werden.',
 
-  // Module
+  // Modules
   'No panel room configured.': 'Kein Panel-Raum eingestellt.',
   'The ticket system is disabled.': 'Das Ticket-System ist deaktiviert.',
   'You already have an open ticket.': 'Du hast bereits ein offenes Ticket.',
@@ -78,13 +78,13 @@ export const deServer: Record<string, string> = {
   Template: 'Vorlage',
   'Please enter a name.': 'Bitte einen Namen angeben.',
 
-  // Eigene Validierungsmeldungen (Schemas)
+  // Own validation messages (schemas)
   'Only letters, numbers, _ and -': 'Nur Buchstaben, Zahlen, _ und -',
   'Invalid ID': 'Ungültige ID',
   'The prefix must not contain spaces': 'Das Präfix darf keine Leerzeichen enthalten',
   'Invalid file name': 'Ungültiger Dateiname',
 
-  // Befehlsliste: Kategorien
+  // Command list: categories
   General: 'Allgemein',
   Giveaways: 'Gewinnspiele',
   Levels: 'Level',
@@ -93,7 +93,7 @@ export const deServer: Record<string, string> = {
   Tools: 'Werkzeuge',
   Tickets: 'Tickets',
 
-  // Befehlsliste: Beschreibungen
+  // Command list: descriptions
   'Shows all available commands.': 'Zeigt alle verfügbaren Befehle.',
   'Checks whether the bot responds.': 'Prüft, ob der Bot reagiert.',
   "Shows a member's avatar.": 'Zeigt den Avatar eines Mitglieds.',
@@ -122,7 +122,7 @@ export const deServer: Record<string, string> = {
   'Removes a member from the ticket.': 'Entfernt ein Mitglied aus dem Ticket.',
   'Sends the ticket panel to the configured room.': 'Sendet das Ticket-Panel in den eingestellten Raum.',
 
-  // Befehlsliste: Aufrufe
+  // Command list: usages
   '[command]': '[Befehl]',
   '[@user]': '[@Nutzer]',
   '<duration> <winners> <prize>': '<Dauer> <Gewinner> <Preis>',
@@ -139,7 +139,7 @@ export const deServer: Record<string, string> = {
   '<duration> <text>': '<Dauer> <Text>',
   '<no.>': '<Nr.>',
 
-  // Bild-Scanner
+  // Image scanner
   'No SHA-256 hashes found.': 'Keine SHA-256-Hashes gefunden.',
   'Invalid hash.': 'Ungültiger Hash.',
   'Format: owner/model': 'Format: besitzer/modell',
@@ -171,7 +171,7 @@ export const deServer: Record<string, string> = {
   '<message link> (or as a reply)': '<Nachrichten-Link> (oder als Antwort)',
   '<message link> [count]': '<Nachrichten-Link> [Anzahl]',
 
-  // Räume & Rechte
+  // Rooms & permissions
   'The bot is not in this space.': 'Der Bot ist nicht in diesem Space.',
   'The bot is not in this room.': 'Der Bot ist nicht in diesem Raum.',
   'This is a space, not a room. Messages can only be sent to rooms.': 'Das ist ein Space, kein Raum. Nachrichten gehen nur in Räume.',
@@ -229,7 +229,7 @@ export const deServer: Record<string, string> = {
   '<name>': '<Name>',
   '[message link]': '[Nachrichten-Link]',
 
-  // Bot und Verschlüsselung
+  // Bot and encryption
   'The bot is not signed in yet.': 'Der Bot ist noch nicht angemeldet.',
   'The room is encrypted, but encryption is turned off in the bot.':
     'Der Raum ist verschlüsselt, aber die Verschlüsselung ist im Bot abgeschaltet.',
@@ -256,7 +256,7 @@ export const deServer: Record<string, string> = {
   'selected_tags.csv lacks the expected columns name/category.': 'selected_tags.csv hat nicht die erwarteten Spalten name/category.',
   'Download of {1} failed (HTTP {2}). Is the model “{3}” correct?': 'Download von {1} fehlgeschlagen (HTTP {2}). Stimmt das Modell „{3}“?',
 
-  // Policy-Listen & Takedown
+  // Policy lists & takedown
   'Policy lists': 'Policy-Listen',
   'Policy list': 'Policy-Liste',
   Rule: 'Regel',

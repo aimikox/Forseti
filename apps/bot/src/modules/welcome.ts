@@ -25,7 +25,7 @@ export function userVars(bot: Bot, guildId: string, user: UserLike): TemplateVar
   };
 }
 
-// Rendert die Willkommenskarte als PNG (oder null, wenn deaktiviert / Canvas fehlt).
+// Renders the welcome card as PNG (or null if disabled / canvas is missing).
 export async function welcomeCardFor(bot: Bot, uploads: UploadStore, guildId: string, user: UserLike): Promise<Buffer | null> {
   const cfg = bot.settings(guildId).welcome.card;
   if (!cfg.enabled) return null;

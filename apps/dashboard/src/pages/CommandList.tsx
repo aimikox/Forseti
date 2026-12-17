@@ -25,7 +25,7 @@ const PERM: Record<BuiltinCommand['permission'], { label: string; tone: 'default
 export function CommandListPage() {
   const { guildId, settings } = useGuild();
   const [cmds, setCmds] = useState<BuiltinCommand[] | null>(null);
-  // Einstellungen aller Spaces: Module sind pro Space an oder aus
+  // Settings of all spaces: modules are on or off per space
   const [spaces, setSpaces] = useState<GuildSettings[]>([]);
   const p = settings?.general.prefix ?? '!';
 

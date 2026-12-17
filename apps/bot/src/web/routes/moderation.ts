@@ -26,7 +26,7 @@ import { redactUser } from '../../modules/policy/index.js';
 import { HttpError } from '../errors.js';
 import type { RouteContext } from './context.js';
 
-// Moderation, Inaktivität, Bild-Scanner und Policy-Listen
+// Moderation, inactivity, image scanner and policy lists
 export function registerModerationRoutes({ app, bot, s, guildOf, idOf, notFound, friendly, roomOf, needConnected }: RouteContext): void {
   // Moderation
 
@@ -90,7 +90,7 @@ export function registerModerationRoutes({ app, bot, s, guildOf, idOf, notFound,
     return { ok: true };
   });
 
-  // Inaktivität
+  // Inactivity
 
   app.get('/api/guilds/:guildId/inactivity', async (req): Promise<InactivityStatus> => {
     const guildId = guildOf(req);
@@ -105,11 +105,11 @@ export function registerModerationRoutes({ app, bot, s, guildOf, idOf, notFound,
     return s.inactivity.status(guildId);
   });
 
-  // Bild-Scanner (global)
+  // Image scanner (global)
 
   app.get('/api/guard', async (): Promise<GuardStatus> => s.guard.status());
 
-  // Flag-Tags, die das geladene Modell nicht kennt (Tippfehler-Hinweis).
+  // Flag tags the loaded model doesn't know (typo hint).
   app.post('/api/guard/check-tags', async (req) => {
     const { tags } = z.object({ tags: z.array(z.string().max(100)).max(50) }).parse(req.body);
     return { unknown: s.guard.unknownTags(tags) };
@@ -165,7 +165,7 @@ export function registerModerationRoutes({ app, bot, s, guildOf, idOf, notFound,
 
   app.delete('/api/guard/hashes', async () => ({ removed: s.guard.clearHashes() }));
 
-  // Policy-Listen (global)
+  // Policy lists (global)
 
   app.get('/api/policy', async (): Promise<PolicyStatus> => s.policy.status());
 

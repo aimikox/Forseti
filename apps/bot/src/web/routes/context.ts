@@ -27,7 +27,7 @@ export interface Services {
 type GuildParams = { guildId: string };
 type IdParams = GuildParams & { id: string };
 
-// Was alle Routen brauchen: App, Bot, Dienste und die Helfer zum Prüfen von Parametern
+// What all routes need: app, bot, services and the helpers for checking parameters
 export function createRouteContext(app: FastifyInstance, bot: Bot, s: Services) {
   const guildOf = (req: FastifyRequest): string => {
     const { guildId } = req.params as GuildParams;

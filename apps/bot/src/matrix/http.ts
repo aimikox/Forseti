@@ -18,14 +18,14 @@ export class MatrixApiError extends Error {
 
 export interface RequestOptions {
   body?: unknown;
-  // Rohe Bytes statt JSON (Upload)
+  // Raw bytes instead of JSON (upload)
   raw?: { data: Uint8Array; contentType: string };
   query?: Record<string, string | number | boolean | undefined>;
   timeoutMs?: number;
-  // false = ohne Access-Token (Login, Discovery)
+  // false = without access token (login, discovery)
   auth?: boolean;
   signal?: AbortSignal;
-  // Netzwerkfehler und 5xx wiederholen. Standard: bei GET und PUT (idempotent), bei POST nicht.
+  // Retry network errors and 5xx. Default: for GET and PUT (idempotent), not for POST.
   retry?: boolean;
 }
 
@@ -37,7 +37,7 @@ export function path(strings: TemplateStringsArray, ...values: (string | number)
   return strings.reduce((out, s, i) => out + s + (i < values.length ? enc(String(values[i])) : ''), '');
 }
 
-// Liest einen Antwort-Body mit Größenlimit. null = zu groß.
+// Reads a response body with a size limit. null = too large.
 export async function readLimited(res: Response, maxBytes: number): Promise<Buffer | null> {
   if (Number(res.headers.get('content-length') ?? 0) > maxBytes) {
     await res.body?.cancel().catch(() => undefined);
@@ -54,10 +54,10 @@ export async function readLimited(res: Response, maxBytes: number): Promise<Buff
   return Buffer.concat(chunks);
 }
 
-// Dünner HTTP-Client für die Client-Server- und die Synapse-Admin-API mit Rate-Limit-Behandlung.
+// Thin HTTP client for the client-server and Synapse admin APIs with rate limit handling.
 export class MatrixHttp {
   token: string | null = null;
-  // Schreibende Anfragen warten gemeinsam, wenn der Server ein Limit gemeldet hat.
+  // Write requests wait together once the server has reported a limit.
   private writeUntil = 0;
 
   constructor(private base: string) {}

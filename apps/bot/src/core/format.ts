@@ -67,12 +67,12 @@ export function renderTemplate(template: string, vars: TemplateVars): string {
   });
 }
 
-// Überspringt Code, Links und fertige Erwähnungen; trifft sonst ganze Matrix-IDs.
+// Skips code, links and finished mentions; otherwise matches whole Matrix IDs.
 const PLAIN_USER = /`[^`]*`|https?:\/\/\S+|<@[^\s>]*>|(?<![\w.@/:=+-])(@(?!room:)[\w.=/+-]+:[\w-]+(?:\.[\w-]+)*(?::\d{1,5})?)/g;
 
-// Wie `renderTemplate`, für Nachrichtentexte aus dem Dashboard: Eine ausgeschriebene Matrix-ID
-// (@name:server.tld) wird zur echten Erwähnung. Nur im eingestellten Text, nicht in eingesetzten Werten,
-// sonst könnte jeder über {args} Leute anpingen.
+// Like `renderTemplate`, for message texts from the dashboard: a written-out Matrix ID
+// (@name:server.tld) becomes a real mention. Only in the configured text, not in inserted values,
+// otherwise anyone could ping people through {args}.
 export function renderText(template: string, vars: TemplateVars): string {
   return renderTemplate(
     template.replace(PLAIN_USER, (whole, id?: string) => (id ? mention.user(id) : whole)),

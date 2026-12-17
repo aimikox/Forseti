@@ -53,8 +53,8 @@ export function currentStep(now = Date.now()): number {
   return Math.floor(now / 1000 / STEP_SECONDS);
 }
 
-// Prüft einen Code mit ±1 Zeitfenster Toleranz.
-// Gibt den passenden Zeitschritt zurück (für den Wiederverwendungsschutz) oder null.
+// Checks a code with a tolerance of ±1 time window.
+// Returns the matching time step (for the reuse protection) or null.
 export function verifyTotp(secret: string, code: string, lastUsedStep = 0, now = Date.now()): number | null {
   const clean = code.replace(/\s+/g, '');
   if (!/^\d{6}$/.test(clean)) return null;
@@ -62,7 +62,7 @@ export function verifyTotp(secret: string, code: string, lastUsedStep = 0, now =
   const step = currentStep(now);
   let match: number | null = null;
   for (const s of [step - 1, step, step + 1]) {
-    // Alle Fenster prüfen, damit die Laufzeit nicht verrät, welches gepasst hat
+    // Check all windows, so the run time doesn't reveal which one matched
     if (constantEqual(hotp(key, s), clean) && s > lastUsedStep && match === null) match = s;
   }
   return match;
@@ -74,9 +74,9 @@ export function otpauthUrl(secret: string, account: string, issuer: string): str
   return `otpauth://totp/${label}?${params.toString()}`;
 }
 
-// Backup-Codes
+// Backup codes
 
-const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'; // ohne verwechselbare Zeichen
+const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'; // without confusable characters
 
 export function generateBackupCodes(count = 10): string[] {
   const codes: string[] = [];

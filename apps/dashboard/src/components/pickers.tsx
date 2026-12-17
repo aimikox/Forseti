@@ -19,8 +19,8 @@ export interface RoomGroup {
   rooms: ChannelInfo[];
 }
 
-// Welche Räume die Auswahlfelder zeigen: auf Space-Seiten nur die des gewählten Space,
-// auf globalen Seiten alle Räume des Bots, nach Space gruppiert.
+// Which rooms the pickers show: on space pages only those of the selected space,
+// on global pages all of the bot's rooms, grouped by space.
 export type RoomScope = 'space' | 'global';
 const RoomScopeContext = createContext<RoomScope>('space');
 export const RoomScopeProvider = RoomScopeContext.Provider;
@@ -39,7 +39,7 @@ export function useRoomGroups(): RoomGroup[] {
       groups.set(key, g);
     };
     const rooms = all.filter((c) => c.type !== SPACE_TYPE);
-    // Gruppen eines Space: erst seine direkten Räume, dann die der Unter-Spaces
+    // Groups of a space: first its direct rooms, then those of the sub-spaces
     const addSpace = (spaceId: string | null, spaceName: string) => {
       const inSpace = rooms.filter((r) => r.spaceId === spaceId);
       for (const c of inSpace.filter((r) => !subSpaces.has(r.parentId ?? ''))) add(`space:${spaceId}`, spaceName, c);
@@ -50,7 +50,7 @@ export function useRoomGroups(): RoomGroup[] {
     };
     if (scope === 'space') {
       if (meta?.guild.isSpace) addSpace(meta.guild.id, meta.guild.name);
-      // Ein einzelner Raum ohne Space ist selbst der „Space“
+      // A single room without a space is its own "space"
       else for (const c of rooms.filter((r) => r.id === meta?.guild.id)) add('self', meta?.guild.name ?? '', c);
       return [...groups.values()];
     }
@@ -64,7 +64,7 @@ export function useRoomGroups(): RoomGroup[] {
 
 export const roomLabel = (name: string) => `#${name.replace(/^#/, '')}`;
 
-// Name für einen gespeicherten Raum, der nicht (mehr) zur Auswahl gehört, z. B. aus einem anderen Space
+// Name for a stored room that is not (or no longer) among the options, e.g. from another space
 function useOutsideLabel(): (id: string) => string {
   const { meta } = useGuild();
   return (id) => {
@@ -142,7 +142,7 @@ function MultiPicker<T extends { id: string; name: string }>({
   render(item: T): ReactNode;
   renderOption?(item: T): ReactNode;
   max?: number;
-  // Eintrag für einen gewählten Wert, der nicht in `items` steht
+  // Entry for a selected value that is not in `items`
   missing?(id: string): T;
 }) {
   const [open, setOpen] = useState(false);
@@ -161,7 +161,7 @@ function MultiPicker<T extends { id: string; name: string }>({
 
   return (
     <div className="multi" ref={ref}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: das Eingabefeld darin ist per Tastatur erreichbar */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: the input inside is reachable by keyboard */}
       <div className="multi-box" onClick={() => setOpen(true)}>
         {selected.map((item) => (
           <span key={item.id} className="chip">
@@ -258,7 +258,7 @@ function toUserId(raw: string): string {
   }
 }
 
-// Liste von Matrix-IDs. Ungültiges wird abgelehnt, bevor der Server es beim Speichern tut.
+// List of Matrix IDs. Invalid entries are rejected before the server does so on save.
 export function UserListInput({
   values,
   onChange,
@@ -306,7 +306,7 @@ export function PowerSelect({
   value: number;
   onChange(v: number): void;
   disabled?: boolean;
-  label?: string /** Anzeige für 0, z. B. „Alle“ */;
+  label?: string /** Label for 0, e.g. "All" */;
   zeroLabel?: string;
 }) {
   const presets = [0, 50, 100];

@@ -13,13 +13,13 @@ import { createLogger } from '../../logger.js';
 const log = createLogger('guard');
 const require = createRequire(import.meta.url);
 
-// Schutz vor Decompression-Bombs (sehr kleine Datei, riesige Pixelzahl).
+// Protection against decompression bombs (very small file, huge pixel count).
 const MAX_PIXELS = 80_000_000;
 const MODEL_FILES = ['model.onnx', 'selected_tags.csv'] as const;
 
-// Inferenz im Worker-Thread: `session.run` von onnxruntime-node arbeitet synchron und würde sonst
-// Gateway und Dashboard für die Dauer jeder Analyse blockieren. Der Code liegt als Text vor,
-// damit der Bot weiterhin als eine einzige Datei gebündelt werden kann.
+// Inference in a worker thread: `session.run` of onnxruntime-node works synchronously and would otherwise
+// block the gateway and dashboard for the duration of every analysis. The code is kept as text
+// so the bot can still be bundled into a single file.
 // biome-ignore lint/complexity/noUselessStringRaw: Backslashes im Worker-Code sollen auch später unverändert ankommen
 const WORKER_SOURCE = String.raw`
 const { parentPort, workerData } = require('node:worker_threads');
@@ -89,7 +89,7 @@ class InferenceWorker {
   ready: Promise<number>;
 
   constructor(modelPath: string, threads: number, onDeath: (err: Error) => void) {
-    // onnxruntime sendet unter Linux sonst Nutzungsdaten an Microsoft. Muss gesetzt sein, bevor die Bibliothek lädt.
+    // Otherwise onnxruntime sends usage data to Microsoft on Linux. Must be set before the library loads.
     process.env.ORT_DISABLE_TELEMETRY ??= '1';
     this.worker = new Worker(WORKER_SOURCE, {
       eval: true,
@@ -190,9 +190,9 @@ export interface TaggerProgress {
   error: string | null;
 }
 
-// WD-Tagger (SmilingWolf) über onnxruntime-node auf der CPU.
-// Vorverarbeitung wie im Original: Transparenz auf Weiß, quadratisch mit weißem Rand auffüllen,
-// bikubisch auf die Eingabegröße skalieren, Kanäle als BGR mit Werten 0–255.
+// WD tagger (SmilingWolf) via onnxruntime-node on the CPU.
+// Preprocessing as in the original: transparency to white, pad to a square with a white border,
+// scale bicubically to the input size, channels as BGR with values 0–255.
 export class Tagger {
   private workers: InferenceWorker[] = [];
   private names: string[] = [];
@@ -269,7 +269,7 @@ export class Tagger {
     const workers = this.workers;
     this.workers = [];
     for (const w of workers) w.terminate();
-    // Wartende Analysen aufwecken, damit sie mit „nicht bereit“ abbrechen
+    // Wake up waiting analyses so they abort with "not ready"
     for (const wake of this.waiting.splice(0)) wake();
   }
 
@@ -279,8 +279,8 @@ export class Tagger {
     this.progress.state = 'downloading';
     log.info(`Lade Modell ${this.repo} herunter (einmalig, ~470 MB) …`);
     await mkdir(dir, { recursive: true });
-    // Reste abgebrochener Downloads (z. B. nach einem Absturz) wegräumen. Ein zweiter Download läuft nie parallel,
-    // weil stop() den ersten abbricht, der eigene Dateiname schützt trotzdem vor Überschneidungen.
+    // Clean up leftovers of aborted downloads (e.g. after a crash). A second download never runs in parallel
+    // because stop() aborts the first one; the own file name still protects against overlaps.
     for (const f of await readdir(dir)) if (f.endsWith('.part')) await rm(join(dir, f), { force: true }).catch(() => undefined);
     for (const file of missing) {
       if (this.stopped) return;
@@ -399,7 +399,7 @@ export class Tagger {
   }
 }
 
-// Zählt die durchlaufenden Bytes eines Streams (für den Download-Fortschritt).
+// Counts the bytes passing through a stream (for the download progress).
 class TransformCounter extends Transform {
   constructor(private readonly onBytes: (n: number) => void) {
     super();

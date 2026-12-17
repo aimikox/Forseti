@@ -2,9 +2,9 @@ import { type KeyboardEvent, type PointerEvent, type RefObject, useId, useLayout
 import { locale, t } from '../i18n';
 
 /*
- * Kleine, abhängigkeitsfreie SVG-Diagramme.
- * Regeln (siehe dataviz-Spezifikation): 2px-Linie mit 10%-Fläche, Balken max. 24px mit 4px-Rundung oben,
- * Haarlinien-Raster, Werte nur am Ende beschriftet, Tooltip per Maus/Touch/Tastatur, Tabelle als Alternative.
+ * Small, dependency-free SVG charts.
+ * Rules (see the dataviz spec): 2px line with a 10% area, bars max. 24px with 4px rounding on top,
+ * hairline grid, values labelled only at the end, tooltip via mouse/touch/keyboard, table as an alternative.
  */
 
 export interface Point {
@@ -91,7 +91,7 @@ function Tooltip({
   );
 }
 
-// Linie (Verlauf über die Zeit)
+// Line (trend over time)
 
 export function LineChart({
   data,
@@ -219,7 +219,7 @@ export function LineChart({
   );
 }
 
-// Säulen (Menge pro Tag)
+// Columns (amount per day)
 
 export function BarChart({
   data,
@@ -243,7 +243,7 @@ export function BarChart({
   const iw = width - PAD.left - PAD.right;
   const ih = height - PAD.top - PAD.bottom;
   const band = iw / data.length;
-  const barW = Math.max(2, Math.min(24, band - 2)); // 2px Abstand zwischen Säulen
+  const barW = Math.max(2, Math.min(24, band - 2)); // 2px gap between columns
   const cx = (i: number) => PAD.left + band * i + band / 2;
   const y = (v: number) => PAD.top + ih - (v / hi) * ih;
   const base = PAD.top + ih;
@@ -307,7 +307,7 @@ export function BarChart({
             {values[maxIdx]!.toLocaleString(locale)}
           </text>
         )}
-        {/* Trefferflächen: ganze Spaltenhöhe, breiter als die Säule */}
+        {/* Hit areas: full column height, wider than the column */}
         {data.map((_, i) => (
           <rect
             key={i}

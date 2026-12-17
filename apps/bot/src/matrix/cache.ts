@@ -7,7 +7,7 @@ export interface CachedGuild {
   ownerId: MatrixId | null;
   memberCount: number;
   createdAt: number | null;
-  // false = einzelner Raum ohne Space
+  // false = single room without a space
   isSpace: boolean;
   channels: Map<MatrixId, ApiChannel>;
 }

@@ -17,10 +17,10 @@ const FILTER = JSON.stringify({
     account_data: { not_types: ['*'] },
   },
 });
-// Nach einem Neustart werden ältere Nachrichten nur noch vom Bild-Scanner geprüft, nicht mehr als Befehl ausgeführt.
+// After a restart, older messages are only checked by the image scanner, no longer run as commands.
 const STALE_MS = 2 * 60_000;
 const UTD_KEEP_MS = 10 * 60_000;
-// So lange darf ein Schlüssel brauchen, bevor es im Log steht
+// How long a key may take before it shows up in the log
 const UTD_WARN_MS = 20_000;
 
 export interface MemberChange {
@@ -51,11 +51,11 @@ export interface SyncHandlers {
   onReaction(added: boolean, r: { roomId: MatrixId; eventId: MatrixId; userId: MatrixId; key: string }): void;
   onInvite(invite: InviteInfo): void;
   onActivity(roomId: MatrixId, userId: MatrixId, at: number): void;
-  // Jedes Zustands-Event außer Mitgliedschaften (z. B. Policy-Regeln)
+  // Every state event except memberships (e.g. policy rules)
   onState(roomId: MatrixId, ev: MatrixEvent): void;
-  // Der Bot ist nicht mehr im Raum (verlassen, gekickt, gebannt)
+  // The bot is no longer in the room (left, kicked, banned)
   onLeave(roomId: MatrixId): void;
-  // Das Access-Token gilt nicht mehr. true = neu angemeldet, weitermachen.
+  // The access token is no longer valid. true = signed in again, carry on.
   onTokenInvalid(): Promise<boolean>;
 }
 
@@ -104,7 +104,7 @@ export class SyncLoop {
             filter: FILTER,
             since: this.since ?? undefined,
             timeout: this.ready ? 30_000 : 0,
-            // Nach einem Neustart fehlt der Raumzustand im Speicher → einmal komplett anfordern
+            // After a restart the room state is missing from memory → request it once in full
             full_state: this.ready ? undefined : true,
             set_presence: 'online',
           },
@@ -146,9 +146,9 @@ export class SyncLoop {
     }
 
     const join = Object.entries(res.rooms?.join ?? {});
-    // Räume, denen der Bot gerade erst beigetreten ist
+    // Rooms the bot has just joined
     const fresh = new Set<MatrixId>();
-    // Erst der Zustand aller Räume, dann die Nachrichten, sonst fehlen Rechte und Space-Zuordnung.
+    // First the state of all rooms, then the messages, otherwise permissions and space assignment are missing.
     for (const [roomId, data] of join) {
       const isNew = !this.rooms.rooms.has(roomId);
       if (isNew && !opts.initial) fresh.add(roomId);
@@ -275,7 +275,7 @@ export class SyncLoop {
     return r;
   }
 
-  // Schlüssel kommen manchmal erst nach der Nachricht an.
+  // Keys sometimes arrive only after the message.
   private async retryUndecryptable(newKeys: boolean): Promise<void> {
     for (const [id, item] of this.undecryptable) {
       const age = Date.now() - item.at;

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { eventId, type GuildSettings, imageLink, MAX_MESSAGE, powerLevel, roomId, userId } from './settings.js';
 
-// Räume
+// Rooms
 
 export const JOIN_RULES = ['public', 'invite', 'knock', 'restricted', 'knock_restricted', 'private'] as const;
 export const HISTORY_VISIBILITIES = ['world_readable', 'shared', 'invited', 'joined'] as const;
@@ -32,11 +32,11 @@ export interface RoomInfo {
   joinRule: string;
   historyVisibility: string;
   spaceIds: string[];
-  // Space (oder der Raum selbst), dessen Einstellungen hier gelten; null = keiner
+  // Space (or the room itself) whose settings apply here; null = none
   settingsFrom: string | null;
   settingsOptions: string[];
   joined: boolean;
-  // Power-Level des Bots; unbegrenzte Rechte (Ersteller ab Raumversion 12) = 999
+  // Power level of the bot; unlimited power (creators from room version 12 on) = 999
   botPower: number;
   missing: PowerAction[];
   canEdit: boolean;
@@ -48,7 +48,7 @@ export interface RoomMember {
   avatarUrl: string | null;
   membership: 'join' | 'invite' | 'knock' | 'ban';
   power: number;
-  // Eigener Eintrag in den Power-Levels (false = Standard-Level)
+  // Own entry in the power levels (false = default level)
   explicit: boolean;
   creator: boolean;
 }
@@ -57,7 +57,7 @@ export interface RoomDetail extends RoomInfo {
   memberList: RoomMember[];
   truncated: boolean;
   power: Record<PowerAction, number>;
-  // Bot ist Synapse-Admin und darf sich Rechte holen
+  // Bot is a Synapse admin and may grant itself power
   synapseAdmin: boolean;
 }
 
@@ -66,12 +66,12 @@ export const roomUpdateSchema = z.object({
   topic: z.string().trim().max(4000).optional(),
   joinRule: z.enum(['public', 'invite', 'knock', 'restricted']).optional(),
   historyVisibility: z.enum(HISTORY_VISIBILITIES).optional(),
-  // Verschlüsselung lässt sich nur einschalten, nie wieder ausschalten
+  // Encryption can only be turned on, never off again
   encrypted: z.literal(true).optional(),
 });
 export type RoomUpdate = z.infer<typeof roomUpdateSchema>;
 
-// Profil des Bot-Kontos (Anzeigename gilt in allen Räumen)
+// Profile of the bot account (the display name applies in all rooms)
 export const botProfileSchema = z.object({
   displayName: z.string().trim().min(1, 'Please enter a name.').max(100),
 });
@@ -90,7 +90,7 @@ export const roomCreateSchema = z.object({
 });
 export type RoomCreate = z.infer<typeof roomCreateSchema>;
 
-// Raum auf dem Homeserver, in dem der Bot nicht ist (nur für Synapse-Admins abrufbar).
+// Room on the homeserver that the bot is not in (only available to Synapse admins).
 export interface ServerRoom {
   id: string;
   name: string;
@@ -101,14 +101,14 @@ export interface ServerRoom {
   joinRule: string | null;
 }
 
-// Inaktivität
+// Inactivity
 
 export interface InactiveMember {
   userId: string;
   username: string;
   avatarUrl: string | null;
   since: number;
-  // null = keine Aktivität bekannt
+  // null = no activity known
   lastActive: number | null;
   checked: boolean;
   warnedAt: number | null;
@@ -117,7 +117,7 @@ export interface InactiveMember {
 
 export interface InactivityLastRun {
   at: number;
-  // false = nur geprüft, niemand verwarnt oder gekickt
+  // false = only checked, nobody warned or kicked
   act: boolean;
   checked: number;
   warned: number;
@@ -200,7 +200,7 @@ export const defaultCustomCommand = (): CustomCommandInput => ({
   modOnly: false,
 });
 
-// Nachrichten aus dem Dashboard, Vorlagen
+// Messages from the dashboard, templates
 
 export const roomMessageSchema = z.object({
   text: z.string().max(MAX_MESSAGE),
@@ -228,7 +228,7 @@ export interface MessagePreset extends MessagePresetInput {
 export const messageSendSchema = z.object({
   channelId: roomId,
   message: roomMessageSchema,
-  // Gesetzt = diese (vom Bot gesendete) Nachricht bearbeiten statt neu senden
+  // Set = edit this (bot-sent) message instead of sending a new one
   messageId: eventId.nullable().default(null),
 });
 export type MessageSendInput = z.infer<typeof messageSendSchema>;
@@ -252,7 +252,7 @@ export interface FetchedMessage {
 
 export const emptyRoomMessage = (): RoomMessage => ({ text: '', imageUrl: '', mentions: false, notice: false });
 
-// Umfragen & Gewinnspiele
+// Polls & giveaways
 
 export const pollInputSchema = z.object({
   channelId: roomId,
@@ -310,7 +310,7 @@ export interface Giveaway {
   createdAt: number;
 }
 
-// Sonstiges
+// Miscellaneous
 
 export interface Ticket {
   id: number;
@@ -417,7 +417,7 @@ export interface TotpEnrollment {
   qrSvg: string;
 }
 
-// Bild-Scanner (global, für alle Spaces)
+// Image scanner (global, for all spaces)
 
 export const GUARD_DEFAULT_MODEL = 'SmilingWolf/wd-swinv2-tagger-v3';
 
@@ -436,7 +436,7 @@ export const guardGlobalSchema = z.object({
   maxImageMb: z.number().int().min(1).max(100),
   maxFrames: z.number().int().min(1).max(32),
   workers: z.number().int().min(1).max(8),
-  // Direktnachrichten an den Bot scannen; es gelten die Scanner-Einstellungen dieses Space (null = aus)
+  // Scan direct messages to the bot; the scanner settings of this space apply (null = off)
   dmGuildId: roomId.nullable(),
 });
 export type GuardGlobalConfig = z.infer<typeof guardGlobalSchema>;
@@ -467,7 +467,7 @@ export interface GuardStatus {
   model: {
     state: GuardModelState;
     repo: string;
-    // Download-Fortschritt in Bytes
+    // Download progress in bytes
     downloaded: number;
     total: number | null;
     error: string | null;
@@ -492,11 +492,11 @@ export interface GuardHashPage {
 
 export const guardHashImportSchema = z.object({ text: z.string().min(1).max(1_000_000) });
 
-// Dashboard-API
+// Dashboard API
 
 export interface GuildSummary {
   id: string;
-  // false = einzelner Raum ohne Space
+  // false = single room without a space
   isSpace: boolean;
   warnings: string[];
   name: string;
@@ -508,7 +508,7 @@ export interface ChannelInfo {
   id: string;
   name: string;
   type: number;
-  // Space, zu dem der Raum gehört; null = in keinem Space
+  // Space the room belongs to; null = in no space
   spaceId: string | null;
   spaceName: string | null;
   parentId: string | null;
@@ -518,7 +518,7 @@ export interface ChannelInfo {
 export interface ModeratorInfo {
   userId: string;
   username: string;
-  // null = über die Liste im Dashboard oder als Bot-Besitzer
+  // null = via the list in the dashboard or as bot owner
   power: number | null;
 }
 
@@ -532,13 +532,13 @@ export interface GuildMeta {
 
 export interface BotStatus {
   connected: boolean;
-  // displayName = Anzeigename aus dem Matrix-Profil (null = keiner gesetzt)
+  // displayName = display name from the Matrix profile (null = none set)
   user: { id: string; username: string; displayName: string | null; avatarUrl: string | null } | null;
   guildCount: number;
   uptimeSeconds: number;
   instance: string;
   version: string;
-  // matrix.to-Link auf das Bot-Konto (null, solange der Bot nicht angemeldet ist)
+  // matrix.to link to the bot account (null while the bot is not signed in)
   inviteUrl: string | null;
   encryption: { enabled: boolean; deviceId: string | null; fingerprint: string | null; crossSigned: boolean; error: string | null };
 }
@@ -556,7 +556,7 @@ export interface GuildOverview {
   topMembers: LevelEntry[];
 }
 
-// Übersicht über den ganzen Homeserver (alle Spaces des Bots)
+// Overview of the whole homeserver (all of the bot's spaces)
 export interface HomeSpaceStats {
   id: string;
   name: string;
@@ -573,7 +573,7 @@ export interface HomeSpaceStats {
 
 export interface HomeOverview {
   spaces: HomeSpaceStats[];
-  // Räume des Bots ohne Direktnachrichten
+  // The bot's rooms without direct messages
   rooms: number;
   directRooms: number;
   recentInfractions: (Infraction & { username: string; moderatorName: string; spaceName: string })[];

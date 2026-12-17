@@ -79,7 +79,7 @@ export function PolicyPage() {
   );
 }
 
-// Für diesen Space
+// For this space
 
 function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
   const { draft, update, dirty, saving, save, reset } = useSection('policy');
@@ -89,7 +89,7 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
   const [syncing, setSyncing] = useState(false);
   const saved = JSON.stringify(settings?.policy);
 
-  // Zustand aller Spaces zusammengefasst (die Regeln gelten überall gleich)
+  // State of all spaces combined (the rules apply the same everywhere)
   const loadInfo = useCallback(() => {
     api
       .get<GuildSummary[]>('/guilds')
@@ -219,7 +219,7 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
   );
 }
 
-// Regeln einer Liste
+// Rules of a list
 
 function RulesTable({
   listId,
@@ -355,7 +355,7 @@ const countLabel = (l: PolicyListInfo) =>
     s: formatNumber(l.rules.server),
   });
 
-// Eigene Liste
+// Own list
 
 function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: PolicyStatus): void }) {
   const toast = useToast();
@@ -532,7 +532,7 @@ function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
   );
 }
 
-// Abonnierte Listen
+// Subscribed lists
 
 function WatchedCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: PolicyStatus): void }) {
   const toast = useToast();
@@ -961,7 +961,7 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
   );
 }
 
-// Globale Einstellungen
+// Global settings
 
 function GlobalCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: PolicyStatus): void }) {
   const toast = useToast();

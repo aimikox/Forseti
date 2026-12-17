@@ -73,8 +73,8 @@ interface Index {
 
 export { PolicyError, parseRoomRef, type RoomRef } from './common.js';
 
-// Policy-Listen (eigene und abonnierte), ihre Umsetzung in den Spaces und die Whitelist.
-// Takedowns liegen in takedown.ts.
+// Policy lists (own and subscribed), applying them in the spaces, and the whitelist.
+// Takedowns are in takedown.ts.
 export class PolicyService {
   readonly takedowns: Takedowns;
   private readonly whitelistStore: WhitelistStore;
@@ -98,7 +98,7 @@ export class PolicyService {
     for (const id of this.listIds()) this.bot.hiddenRooms.add(id);
   }
 
-  // Einstellungen
+  // Settings
 
   get config(): PolicyGlobalConfig {
     const stored = this.bot.repos.kv.get<Partial<PolicyGlobalConfig>>(KV_CONFIG) ?? {};
@@ -138,7 +138,7 @@ export class PolicyService {
     return [...this.bot.cache.guilds.keys()].filter((g) => this.bot.settings(g).policy.enabled);
   }
 
-  // Zustand aus dem Sync
+  // State from the sync
 
   onRoomState(roomId: MatrixId, ev: MatrixEvent): void {
     if (ev.type === SHORTCODE_TYPE && ev.state_key === '') {
@@ -174,7 +174,7 @@ export class PolicyService {
     this.schedule(1000);
   }
 
-  // Regeln aller Listen, in denen der Bot gerade ist
+  // Rules of all lists the bot is currently in
   private activeRules(): PolicyRule[] {
     return this.listIds()
       .filter((id) => this.bot.rooms.rooms.has(id))
@@ -198,7 +198,7 @@ export class PolicyService {
     return idx;
   }
 
-  // Bann- oder Takedown-Regel, die auf diesen Wert passt; Whitelist und Ausnahmen (allow) gehen vor.
+  // Ban or takedown rule matching this value; whitelist and exceptions (allow) take precedence.
   match(kind: PolicyKind, value: string): PolicyRule | null {
     if (this.whitelisted(kind, value)) return null;
     const idx = this.getIndex()[kind];
@@ -212,7 +212,7 @@ export class PolicyService {
     return hits.find((r) => r.recommendation === 'takedown') ?? hits[0] ?? null;
   }
 
-  // Warum etwas nicht gesperrt werden darf: lokale Whitelist oder Ausnahme-Regel (allow) in einer Liste
+  // Why something must not be banned: local whitelist or an exception rule (allow) in a list
   allowedBy(kind: PolicyKind, value: string): 'whitelist' | 'rule' | null {
     if (this.whitelisted(kind, value)) return 'whitelist';
     const hashOf = lazyHash(value);
@@ -232,7 +232,7 @@ export class PolicyService {
     return this.shortcodes.get(roomId) ?? this.bot.rooms.name(roomId);
   }
 
-  // Umsetzen
+  // Applying
 
   schedule(delay = SYNC_DELAY_MS): void {
     if (!this.ready) return;
@@ -342,7 +342,7 @@ export class PolicyService {
     }
   }
 
-  // Hebt Bänne auf, die der Bot wegen einer (inzwischen entfernten) Regel verhängt hat.
+  // Lifts bans the bot set because of a (since removed) rule.
   async liftAppliedBans(userId: MatrixId): Promise<number> {
     const applied = this.bot.repos.kv.get<Record<string, { listId: string; at: number }>>(KV_APPLIED) ?? {};
     let lifted = 0;
@@ -374,7 +374,7 @@ export class PolicyService {
     for (const roomId of this.bot.cache.roomsOf(guildId)) {
       const room = this.bot.rooms.rooms.get(roomId);
       if (!room) continue;
-      // Nur anfassen, was der Bot selbst gesetzt hat oder wo es etwas zu sperren gibt
+      // Only touch what the bot set itself or where there is something to ban
       if (!acl.deny.length && !managed.has(roomId)) continue;
       if (aclEquals(room.serverAcl, acl)) {
         if (!acl.deny.length) managed.delete(roomId);
@@ -398,10 +398,10 @@ export class PolicyService {
     return changed;
   }
 
-  // Takedown-Regeln für Räume aus allen Listen auf dem eigenen Homeserver umsetzen.
+  // Apply room takedown rules from all lists on the own homeserver.
   private async applyListTakedowns(): Promise<void> {
     const done = new Set(this.takedowns.list().map((t) => t.target));
-    // Server mit Takedown-Regel: nur genaue Servernamen (keine Platzhalter), nie der eigene Homeserver, Ausnahmen gehen vor
+    // Servers with a takedown rule: exact server names only (no wildcards), never the own homeserver, exceptions take precedence
     for (const r of this.activeRules()) {
       if (r.kind !== 'server' || r.recommendation !== 'takedown' || !r.entity || isGlob(r.entity) || done.has(r.entity)) continue;
       if (globMatchesServer(r.entity, this.homeserver) || this.match('server', r.entity) === null) continue;
@@ -447,7 +447,7 @@ export class PolicyService {
     return map;
   }
 
-  // Eigene Liste
+  // Own list
 
   ownList(): MatrixId {
     const own = this.ownId();
@@ -475,7 +475,7 @@ export class PolicyService {
     }
     this.bot.hiddenRooms.add(roomId);
     this.bot.repos.kv.set(KV_OWN, roomId);
-    // Rechte und Raumversion kommen erst mit dem nächsten Sync; bis dahin wäre canWrite falsch
+    // Permissions and room version only come with the next sync; until then canWrite would be wrong
     for (let i = 0; i < 20 && !this.bot.rooms.rooms.get(roomId)?.power; i++) await new Promise((r) => setTimeout(r, 500));
     if (input.shortcode) this.shortcodes.set(roomId, input.shortcode);
     this.bot.refreshGuilds();
@@ -483,7 +483,7 @@ export class PolicyService {
     return roomId;
   }
 
-  // Eigene Liste vergessen (der Raum bleibt bestehen, andere Bots können ihm weiter folgen)
+  // Forget the own list (the room stays, other bots can keep following it)
   forgetOwn(): void {
     const own = this.ownId();
     if (!own) return;
@@ -493,7 +493,7 @@ export class PolicyService {
     this.bot.refreshGuilds();
   }
 
-  // Wandelt Aliase in Raum-IDs, prüft das Format
+  // Turns aliases into room IDs, checks the format
   async normalizeEntity(kind: PolicyKind, entity: string, whitelist = false): Promise<string> {
     const e = entity.trim();
     if (kind === 'user' && !/^@[^\s]+:[^\s]+$/.test(e) && !/^@[^\s]*[*?][^\s]*$/.test(e))
@@ -515,8 +515,8 @@ export class PolicyService {
     return e;
   }
 
-  // Nur Raum-Takedowns werden (falls eingestellt) als Hash veröffentlicht. Server und Nutzer immer im Klartext:
-  // Mjölnir liest keine Hashes, und Draupnir löst einen Hash nur auf, wenn es den Server/Nutzer schon selbst kennt.
+  // Only room takedowns are published as a hash (if configured). Servers and users always in plain text:
+  // Mjölnir reads no hashes, and Draupnir only resolves a hash if it already knows the server/user itself.
   private publishHashed(kind: PolicyKind, recommendation: PolicyRecommendation, entity: string): boolean {
     return kind === 'room' && recommendation === 'takedown' && this.config.hashTakedowns && !isGlob(entity);
   }
@@ -534,7 +534,7 @@ export class PolicyService {
       : { entity, recommendation: value, reason: input.reason || '<no reason supplied>' };
     const type = RULE_TYPES[input.kind][0]!;
     await this.bot.rest.setState(own, type, stateKey, content);
-    // Nicht auf den Sync warten, damit Liste und Abgleich sofort stimmen
+    // Don't wait for the sync, so the list and the reconciliation are correct right away
     this.onRoomState(own, {
       type,
       state_key: stateKey,
@@ -564,7 +564,7 @@ export class PolicyService {
         origin_server_ts: Date.now(),
         event_id: '',
       } as MatrixEvent);
-      // Bänne nur aufheben, wenn keine andere Regel (z. B. Takedown und Bann für denselben Nutzer) mehr passt
+      // Only lift bans if no other rule (e.g. takedown and ban for the same user) matches anymore
       if (rule.kind === 'user' && rule.entity && !isGlob(rule.entity) && !this.match('user', rule.entity))
         await this.liftAppliedBans(rule.entity);
       removed++;
@@ -572,7 +572,7 @@ export class PolicyService {
     return removed;
   }
 
-  // Entfernt alle Regeln der eigenen Liste für diese Entität (auch gehashte)
+  // Removes all rules of the own list for this entity (hashed ones too)
   async removeEntity(kind: PolicyKind, entity: string, recommendation?: PolicyRecommendation): Promise<number> {
     const own = this.ownList();
     const value = await this.normalizeEntity(kind, entity);
@@ -593,7 +593,7 @@ export class PolicyService {
     return [...(this.lists.get(listId)?.values() ?? [])].map(toInfo).sort((a, b) => b.ts - a.ts);
   }
 
-  // Regeln der eigenen Liste für diese Entität (im Klartext oder als Hash)
+  // Rules of the own list for this entity (in plain text or as a hash)
   private ownRulesFor(kind: PolicyKind, entity: string): PolicyRule[] {
     const own = this.ownId();
     if (!own) return [];
@@ -607,9 +607,9 @@ export class PolicyService {
     return this.ownRulesFor(kind, entity).some((r) => r.recommendation === recommendation);
   }
 
-  // Bringt die eigenen Takedowns in die Form, die andere Bots übernehmen können: Server und Nutzer im Klartext
-  // (Draupnir) plus Bann-Regel (Mjölnir), Räume als Hash oder Klartext je nach Einstellung. Stellt damit auch
-  // Regeln älterer Versionen um und folgt dem Hash-Schalter, wenn er geändert wird.
+  // Brings the own takedowns into a form other bots can adopt: servers and users in plain text
+  // (Draupnir) plus a ban rule (Mjölnir), rooms as hash or plain text depending on the setting. This also converts
+  // rules from older versions and follows the hash switch when it is changed.
   private async publishOwnTakedowns(): Promise<void> {
     const own = this.ownId();
     if (!own || !this.bot.rooms.rooms.has(own) || !this.lists.has(own) || !this.canSendState(own, RULE_TYPES.server[0]!)) return;
@@ -618,12 +618,12 @@ export class PolicyService {
       if (t.source !== 'manual' || isGlob(t.target)) continue;
       const mine = this.ownRulesFor(t.kind, t.target);
       const takedown = mine.find((r) => r.recommendation === 'takedown');
-      // Wurde die Regel von Hand aus der Liste entfernt, bleibt das so
+      // If the rule was removed from the list by hand, it stays that way
       if (!takedown) continue;
       try {
         if (this.publishHashed(t.kind, 'takedown', t.target) !== !takedown.entity) {
           const res = await this.addRule({ kind: t.kind, entity: t.target, recommendation: 'takedown', reason: t.reason });
-          // Alte Regel unter anderem Schlüssel (z. B. von einem anderen Bot angelegt) nicht doppelt stehen lassen
+          // Don't leave an old rule under a different key (e.g. created by another bot) as a duplicate
           if (takedown.stateKey !== res.stateKey) await this.removeRule(takedown.type, takedown.stateKey);
           log.info(`Takedown-Regel für ${t.target} jetzt ${takedown.entity ? 'als Hash' : 'im Klartext'} veröffentlicht.`);
         }
@@ -637,11 +637,11 @@ export class PolicyService {
       }
     }
     if (!added.size) return;
-    // Frisch lesen, damit gleichzeitige Änderungen nicht verloren gehen
+    // Read fresh so concurrent changes don't get lost
     this.takedowns.save(this.takedowns.list().map((t) => (added.has(t.id) ? { ...t, banRule: true } : t)));
   }
 
-  // Abonnierte Listen
+  // Subscribed lists
 
   async watch(input: string): Promise<MatrixId> {
     const ref = parseRoomRef(input);
@@ -665,7 +665,7 @@ export class PolicyService {
         this.bot.hiddenRooms.delete(roomId);
         throw new PolicyError(`The bot could not join the list (${(err as Error).message}).`);
       }
-      // Bis der Raum (samt Regeln) im Sync angekommen ist
+      // Until the room (with its rules) has arrived in the sync
       for (let i = 0; i < 60 && !this.bot.rooms.rooms.has(roomId); i++) await new Promise((r) => setTimeout(r, 250));
     }
     this.bot.markLeft(roomId, false);
@@ -685,7 +685,7 @@ export class PolicyService {
       list.filter((w) => w.roomId !== roomId),
     );
     this.index = null;
-    // Raum nur verlassen, wenn er sonst keine Aufgabe hat
+    // Only leave the room if it has no other purpose
     if (!this.bot.cache.channelGuild.has(roomId)) {
       await this.bot.rest.leaveRoom(roomId).catch((err) => log.warn(`Verlassen von ${roomId}:`, (err as Error).message));
       this.bot.markLeft(roomId, true);
@@ -696,7 +696,7 @@ export class PolicyService {
     log.info(`Policy-Liste abbestellt: ${roomId}`);
   }
 
-  // Whitelist: lokal, wird nicht veröffentlicht und vor allen Bann-, ACL- und Takedown-Regeln geprüft
+  // Whitelist: local, not published, and checked before all ban, ACL and takedown rules
 
   whitelist(): WhitelistEntry[] {
     return this.whitelistStore.list();
@@ -706,7 +706,7 @@ export class PolicyService {
     return this.whitelistStore.covers(kind, value);
   }
 
-  // Trägt Raum, Nutzer oder Server ein und gibt rückwirkend frei, was Forseti deswegen gesperrt hat
+  // Adds a room, user or server and retroactively releases what Forseti banned because of it
   async addWhitelist(input: string, note: string, by: MatrixId): Promise<{ entry: WhitelistEntry; released: WhitelistRelease }> {
     const raw = parseMatrixTo(input.trim())?.id ?? input.trim();
     const kind = kindOfEntity(raw);
@@ -737,7 +737,7 @@ export class PolicyService {
     const kind = kindOfEntity(raw);
     const list = this.whitelist();
     const same = (w: WhitelistEntry, e: string) => w.kind === kind && w.entity.toLowerCase() === e.toLowerCase();
-    // Erst wörtlich suchen, damit sich ein Eintrag auch entfernen lässt, wenn sein Alias nicht mehr auflösbar ist
+    // Search literally first, so an entry can also be removed when its alias no longer resolves
     let entry = list.find((w) => same(w, raw) || (kind === 'room' && w.name === raw));
     if (!entry) {
       const entity = await this.normalizeEntity(kind, raw, true);
@@ -747,8 +747,8 @@ export class PolicyService {
 
     this.whitelistStore.save(list.filter((w) => w !== entry));
     log.info(`Whitelist: ${entry.kind} ${entry.entity} entfernt.`);
-    // Ab jetzt greifen die Regeln wieder. Server-Takedowns sofort neu prüfen, sonst bliebe ein Raum
-    // aus dem Raumverzeichnis bis zur nächsten Prüfung (6 h) offen.
+    // From now on the rules apply again. Re-check server takedowns right away, otherwise a room
+    // from the room directory would stay open until the next check (6 h).
     this.schedule();
     if (entry.kind !== 'user') this.takedowns.rescan();
     return entry;
@@ -767,7 +767,7 @@ export class PolicyService {
     const released: WhitelistRelease = { takedowns: 0, rooms: 0, bans: 0 };
     await this.takedowns.idle();
 
-    // Bänne, die Forseti wegen einer Policy-Regel verhängt hat
+    // Bans Forseti set because of a policy rule
     if (entry.kind === 'user') {
       const applied = this.bot.repos.kv.get<Record<string, { listId: string; at: number }>>(KV_APPLIED) ?? {};
       const users = new Set(Object.keys(applied).map((k) => k.split('|')[1]!));
@@ -776,7 +776,7 @@ export class PolicyService {
       }
     }
 
-    // Takedowns, die der Eintrag abdeckt (entsperrt und entfernt die eigene Takedown-Regel)
+    // Takedowns covered by the entry (unblocks them and removes the own takedown rule)
     for (const t of this.takedowns.list()) {
       if (!entryCovers(entry, t.kind, t.target)) continue;
       try {
@@ -788,7 +788,7 @@ export class PolicyService {
       }
     }
 
-    // Ein Raum, der über einen Server-Takedown gesperrt wurde
+    // A room that was blocked through a server takedown
     if (entry.kind === 'room' && (await this.takedowns.releaseRoom(entry.entity))) released.rooms++;
 
     if (released.takedowns || released.rooms || released.bans) {
@@ -799,7 +799,7 @@ export class PolicyService {
     return released;
   }
 
-  // Status fürs Dashboard
+  // Status for the dashboard
 
   private listInfo(roomId: MatrixId, own: boolean): PolicyListInfo {
     const room = this.bot.rooms.rooms.get(roomId);
@@ -836,11 +836,11 @@ export class PolicyService {
   async guildStatus(guildId: MatrixId): Promise<PolicyGuildStatus> {
     const deny = this.denyList();
     const s = this.bot.settings(guildId).policy;
-    // Ohne aktive Server-ACL ist nur der Zustand „nicht von uns verwaltet“ richtig
+    // Without an active server ACL, only the state "not managed by us" is correct
     const expected = s.enabled && s.serverAcl ? deny : [];
     const acl = buildAcl(this.homeserver, expected);
     const managed = new Set(this.bot.repos.kv.get<MatrixId[]>(KV_ACL) ?? []);
-    // Räume, in denen der Bot (noch) nicht ist, kann er weder lesen noch ändern
+    // Rooms the bot is not (yet) in can neither be read nor changed
     const joined = this.bot.cache.roomsOf(guildId).filter((id) => this.bot.rooms.rooms.has(id));
     const rooms = joined.map((id) => {
       const r = this.bot.rooms.rooms.get(id);

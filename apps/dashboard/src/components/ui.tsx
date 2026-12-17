@@ -151,7 +151,7 @@ export function TextArea(props: { value: string; onChange(v: string): void; plac
   );
 }
 
-// Zahlenfeld, das während der Eingabe auch leere Werte erlaubt und erst beim Verlassen korrigiert.
+// Number field that allows empty values while typing and only corrects them on blur.
 export function NumberInput({
   value,
   onChange,

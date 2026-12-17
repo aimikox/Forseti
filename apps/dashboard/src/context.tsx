@@ -28,7 +28,7 @@ export function GuildProvider({ guildId, reloadGuilds, children }: { guildId: st
 
   const refresh = useCallback(async () => {
     const next = await api.get<GuildMeta>(`/guilds/${enc(guildId)}/meta`);
-    // Unverändertes nicht ersetzen, sonst zeichnet sich die Seite grundlos neu
+    // Don't replace unchanged values, otherwise the page re-renders for no reason
     setMeta((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
   }, [guildId]);
 

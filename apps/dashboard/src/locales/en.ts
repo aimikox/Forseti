@@ -1,5 +1,5 @@
 export const en: Record<string, string> = {
-  // Navigation & Rahmen
+  // Navigation & frame
   Übersicht: 'Overview',
   Allgemein: 'General',
   Befehlsliste: 'Command list',
@@ -29,7 +29,7 @@ export const en: Record<string, string> = {
   oder: 'or',
   'Fehler {status}': 'Error {status}',
 
-  // Allgemeine Bausteine
+  // General building blocks
   'Lade …': 'Loading …',
   'Du hast ungespeicherte Änderungen.': 'You have unsaved changes.',
   Zurücksetzen: 'Reset',
@@ -111,7 +111,7 @@ export const en: Record<string, string> = {
   'Emoji wählen': 'Pick emoji',
   'Eigene Farbe': 'Custom color',
 
-  // Editor & Vorschau
+  // Editor & preview
   Neuling: 'Newbie',
   Argumente: 'arguments',
   Jemand: 'Someone',
@@ -123,11 +123,11 @@ export const en: Record<string, string> = {
   'Verfügbare Platzhalter': 'Available placeholders',
   '{user.name}, {server}, {memberCount} …': '{user.name}, {server}, {memberCount} …',
 
-  // Diagramme
+  // Charts
   'Als Tabelle anzeigen': 'Show as table',
   'Als Diagramm anzeigen': 'Show as chart',
 
-  // Anmeldung & Einrichtung
+  // Login & setup
   'Schritt {current} von {total}': 'Step {current} of {total}',
   'Forseti: Backup-Codes (je Code nur einmal nutzbar)': 'Forseti: backup codes (each code works only once)',
   'Erstellt: {date}': 'Created: {date}',
@@ -175,7 +175,7 @@ export const en: Record<string, string> = {
   'Kein Zugriff auf die App? Backup-Code verwenden': 'No access to the app? Use a backup code',
   Anmelden: 'Sign in',
 
-  // Konto & Sicherheit
+  // Account & security
   'Zugang zum Dashboard verwalten.': 'Manage access to the dashboard.',
   'Admin-Konto': 'Admin account',
   Angelegt: 'Created',
@@ -221,7 +221,7 @@ export const en: Record<string, string> = {
   'Neues 2FA-Gerät eingerichtet. Das alte funktioniert nicht mehr.': 'New 2FA device set up. The old one no longer works.',
   Sprache: 'Language',
 
-  // Übersicht
+  // Overview
   'Neue Mitglieder (7 Tage)': 'New members (7 days)',
   'Nachrichten (7 Tage)': 'Messages (7 days)',
   'Mod-Einträge (7 Tage)': 'Mod entries (7 days)',
@@ -266,7 +266,7 @@ export const en: Record<string, string> = {
   'Noch keine XP gesammelt': 'No XP collected yet',
   'Aktiviere das Level-System, damit Aktivität gezählt wird.': 'Enable the level system so activity is counted.',
 
-  // Allgemein
+  // General
   'Befehls-Präfix': 'Command prefix',
   Moderatoren: 'Moderators',
   'Befehle starten mit diesem Zeichen, z. B. {example}. Erwähnen des Bots funktioniert immer.':
@@ -274,10 +274,10 @@ export const en: Record<string, string> = {
   Protokoll: 'Logging',
   'Log-Raum': 'Log room',
 
-  // Befehlsliste
+  // Command list
   'Modul aus': 'Module off',
 
-  // Auto-Moderation
+  // Auto moderation
   'Filtert Spam, Beleidigungen und Links automatisch. Moderatoren werden nie gefiltert.':
     'Filters spam, insults and links automatically. Moderators are never filtered.',
   'Nur löschen': 'Delete only',
@@ -353,7 +353,7 @@ export const en: Record<string, string> = {
   'Der Bot schaut jede Stunde auf GitHub nach einer neuen Version und meldet sie mit @room im Log-Raum. Dafür muss oben ein Log-Raum gewählt sein.':
     'Every hour the bot checks GitHub for a new version and announces it with @room in the log room. This needs a log room chosen above.',
 
-  // Willkommen
+  // Welcome
   'Willkommen & Abschied': 'Welcome & goodbye',
   Willkommensnachricht: 'Welcome message',
   'Test senden': 'Send test',
@@ -390,7 +390,7 @@ export const en: Record<string, string> = {
   'Rahmen um das Profilbild': 'Ring around the profile picture',
   Textfarbe: 'Text color',
 
-  // Level & XP
+  // Levels & XP
   'XP-Vergabe': 'XP rewards',
   'XP Minimum': 'XP minimum',
   'XP Maximum': 'XP maximum',
@@ -407,7 +407,7 @@ export const en: Record<string, string> = {
   'Keine XP in diesen Räumen': 'No XP in these rooms',
   'Farbe der Rank-Card': 'Rank card color',
 
-  // Rangliste
+  // Leaderboard
   'Mitglieder in der Rangliste': 'Members on the leaderboard',
   'XP gesamt': 'Total XP',
   'Höchstes Level': 'Highest level',
@@ -479,7 +479,7 @@ export const en: Record<string, string> = {
   'Wenn aus, zählt die Reaktion des Autors auf seine eigene Nachricht nicht.':
     "If off, the author's reaction to their own message does not count.",
 
-  // Umfragen
+  // Polls
   'Schnelle Abstimmungen per Reaktion. Im Chat: {example}': 'Quick votes via reactions. In chat: {example}',
   'Frage | Option A | Option B': 'question | option A | option B',
   'Alle Mitglieder dürfen Umfragen starten': 'All members may start polls',
@@ -502,7 +502,7 @@ export const en: Record<string, string> = {
   Beendet: 'Ended',
   Läuft: 'Running',
 
-  // Gewinnspiele
+  // Giveaways
   'Mitglieder nehmen per Reaktion teil, Gewinner werden automatisch ausgelost. Im Chat: {example}':
     'Members join via reaction, winners are drawn automatically. In chat: {example}',
   Preis: 'Prize',
@@ -520,7 +520,7 @@ export const en: Record<string, string> = {
   'Jetzt auslosen': 'Draw now',
   'Neu auslosen': 'Reroll',
 
-  // Erinnerungen
+  // Reminders
   'Mitglieder lassen sich erinnern: {a} · {b} · {c}': 'Members can set reminders: {a} · {b} · {c}',
   'Pizza aus dem Ofen': 'pizza out of the oven',
   'Nr.': 'no.',
@@ -528,7 +528,7 @@ export const en: Record<string, string> = {
   'Offene Erinnerungen ({n})': 'Open reminders ({n})',
   'Keine offenen Erinnerungen': 'No open reminders',
 
-  // Eigene Befehle
+  // Custom commands
   '+ Neuer Befehl': '+ New command',
   'Noch keine eigenen Befehle': 'No custom commands yet',
   'Zum Beispiel': 'For example',
@@ -567,7 +567,7 @@ export const en: Record<string, string> = {
   'Nur in diesen Räumen': 'Only in these rooms',
   'Leer = überall.': 'Empty = everywhere.',
 
-  // Nachrichten senden
+  // Sending messages
   '(leer)': '(empty)',
   'Vorlage „{name}“ geladen': 'Template “{name}” loaded',
   'Vorlage „{name}“ gespeichert': 'Template “{name}” saved',
@@ -619,7 +619,7 @@ export const en: Record<string, string> = {
     'A template with this name already exists, it will be overwritten.',
   'z. B. Regeln, Ankündigung, Event': 'e.g. rules, announcement, event',
 
-  // Bild-Scanner
+  // Image scanner
   'Bild-Scanner': 'Image scanner',
   'Flag-Tags': 'Flag tags',
   'Diese Tags kennt das Modell nicht: {tags}': "The model doesn't know these tags: {tags}",
@@ -706,11 +706,11 @@ export const en: Record<string, string> = {
   'Leer = direkt im Space.': 'Empty = directly in the space.',
   raum: 'room',
 
-  // Verschiedenes
+  // Miscellaneous
   '{n} Mitglieder': '{n} members',
   'Power-Level': 'Power levels',
 
-  // Bild-Scanner: Alarm-Raum
+  // Image scanner: alert room
   'Prüft jedes Bild mit dem WD-Tagger. Bei einem Treffer pingt der Bot die Server-Admins im festen Alarm-Raum und löscht die Nachricht.':
     'Checks every image with the WD tagger. On a hit, the bot pings the server admins in the fixed alert room and deletes the message.',
   'Der Alarm-Raum ist nicht bereit und es gibt auch keinen Mod- oder Log-Raum. Treffer werden dann zwar gelöscht, aber niemand wird informiert.':
@@ -745,7 +745,7 @@ export const en: Record<string, string> = {
   'Matrix-IDs, die bei jedem Treffer gepingt werden. Leer = GUARD_ADMIN_IDS bzw. BOT_OWNER_IDS aus der .env.':
     'Matrix IDs pinged on every hit. Empty = GUARD_ADMIN_IDS or BOT_OWNER_IDS from the .env.',
 
-  // Inaktivität
+  // Inactivity
   Inaktivität: 'Inactivity',
   'Kickt Mitglieder, die lange nichts geschrieben, nichts geschickt und auf nichts reagiert haben.':
     'Kicks members who have not written, sent or reacted to anything for a long time.',
@@ -806,7 +806,7 @@ export const en: Record<string, string> = {
   'Wird gewarnt': 'Will be warned',
   'Wird gekickt': 'Will be kicked',
 
-  // Räume, Rechte, Nachrichten
+  // Rooms, permissions, messages
   Space: 'Space',
   'Räume & Rechte': 'Rooms & permissions',
   Highlights: 'Highlights',
@@ -1072,7 +1072,7 @@ export const en: Record<string, string> = {
   'Wer dem Space beitritt, bekommt automatisch Einladungen in diese Räume. Für öffentliche Räume oder solche mit Zutritt für Space-Mitglieder ist das nicht nötig.':
     'Anyone who joins the space is automatically invited to these rooms. Not needed for public rooms or rooms open to space members.',
 
-  // Moderation: Nachrichten löschen
+  // Moderation: deleting messages
   '{n} Nachrichten in {rooms} Räumen gelöscht': 'Deleted {n} messages in {rooms} rooms',
   'In {n} Räumen fehlt dem Bot das Recht zum Löschen oder der Verlauf ist nicht lesbar.':
     'In {n} rooms the bot lacks the permission to delete or cannot read the history.',
@@ -1081,7 +1081,7 @@ export const en: Record<string, string> = {
   'Alle Nachrichten von {user} in allen Räumen dieses Space löschen? Das lässt sich nicht rückgängig machen.':
     'Delete all messages of {user} in every room of this space? This cannot be undone.',
 
-  // Policy-Listen
+  // Policy lists
   'Policy-Listen': 'Policy lists',
   Server: 'Server',
   Takedown: 'Takedown',
@@ -1212,7 +1212,7 @@ export const en: Record<string, string> = {
     'Rooms and servers with a takedown rule are then blocked on your homeserver without asking. Rooms of your own spaces are exempt. Only turn this on if you fully trust the lists.',
   'Letzter Abgleich: {date} · {banned} gebannt · ACL in {rooms} Räumen': 'Last sync: {date} · {banned} banned · ACL in {rooms} rooms',
 
-  // Globale Seiten, Homeserver-Übersicht, Bot-Profil
+  // Global pages, homeserver overview, bot profile
   Homeserver: 'Homeserver',
   Global: 'Global',
   'alle Spaces': 'all spaces',

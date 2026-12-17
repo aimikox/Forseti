@@ -4,9 +4,9 @@ import { imageUrl, renderText, type TemplateVars } from '../core/format.js';
 import type { BotModule } from '../core/types.js';
 import type { ApiMessage, CreateMessageBody, MatrixId } from '../matrix/types.js';
 
-// Nachrichten aus dem Dashboard: formatierter Text und ein Bild, die in einen Raum gesendet und später
-// bearbeitet werden können. Das Bild ist ein eigenes Event, denn Matrix kennt keine Nachricht mit beidem,
-// die alle Clients anzeigen. Vorlagen und Verlauf liegen in der Datenbank (MessagesRepo).
+// Messages from the dashboard: formatted text and an image that are sent to a room and can be edited
+// later. The image is its own event, because Matrix has no message with both
+// that all clients display. Templates and history are stored in the database (MessagesRepo).
 
 export function spaceVars(bot: Bot, guildId: string, channelId: string): TemplateVars {
   const guild = bot.cache.guilds.get(guildId);
@@ -19,7 +19,7 @@ export function spaceVars(bot: Bot, guildId: string, channelId: string): Templat
   };
 }
 
-// Baut den Nachrichten-Body. null = nichts zu senden.
+// Builds the message body. null = nothing to send.
 export function buildMessage(msg: RoomMessage, vars: TemplateVars): CreateMessageBody | null {
   const content = renderText(msg.text, vars).trim().slice(0, MAX_MESSAGE);
   const image = imageUrl(msg.imageUrl, vars);
@@ -42,13 +42,13 @@ export async function sendRoomMessage(
   roomId: MatrixId,
   body: CreateMessageBody,
 ): Promise<{ messageId: MatrixId; imageEventId: MatrixId | null }> {
-  if (body.image) await bot.rest.loadImage(body.image); // Fehler melden, bevor der Text schon im Raum steht
+  if (body.image) await bot.rest.loadImage(body.image); // Report errors before the text is already in the room
   const sent = await bot.rest.sendMessage(roomId, body);
   return { messageId: sent.id, imageEventId: sent.companion_ids?.[0] ?? null };
 }
 
-// Bearbeitet eine gesendete Nachricht samt ihrem Bild: Das Bild wird je nachdem ersetzt, gelöscht oder neu
-// gesendet. `before` ist der bisherige Stand (falls bekannt), damit ein unverändertes Bild stehen bleibt.
+// Edits a sent message together with its image: depending on the case the image is replaced, deleted or sent
+// again. `before` is the previous state (if known), so an unchanged image stays in place.
 export async function editRoomMessage(
   bot: Bot,
   roomId: MatrixId,

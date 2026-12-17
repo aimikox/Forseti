@@ -53,7 +53,7 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
 
   await app.register(fastifyCookie);
 
-  // Bilder (Hintergrund der Willkommenskarte) kommen als rohe Bytes
+  // Images (welcome card background) come as raw bytes
   app.addContentTypeParser(
     ['image/png', 'image/jpeg', 'image/webp'],
     { parseAs: 'buffer', bodyLimit: 8 * 1024 * 1024 },
@@ -75,7 +75,7 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
     if (isApiRequest(req) && !reply.hasHeader('Cache-Control')) reply.header('Cache-Control', 'no-store');
   });
 
-  // Schutz für die API: Sitzung nötig, schreibende Anfragen brauchen den CSRF-Header
+  // API protection: a session is required, write requests need the CSRF header
   app.addHook('onRequest', async (req, reply) => {
     if (!isApiRequest(req)) return;
     if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers['x-requested-with'] !== 'matrix-dashboard') {
@@ -117,7 +117,7 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
     reply.clearCookie(PENDING_COOKIE, { path: '/api/auth' });
   };
 
-  // Auth (öffentlich)
+  // Auth (public)
 
   app.get('/api/health', async () => ({ ok: true }));
 
@@ -155,7 +155,7 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
     return { ok: true, usedBackupCode: res.usedBackupCode, backupCodesLeft: auth.account()?.backupCodesLeft ?? 0 };
   });
 
-  // Auth (angemeldet)
+  // Auth (signed in)
 
   app.post('/api/auth/logout', async (req, reply) => {
     auth.destroySession(req.cookies[SESSION_COOKIE]);
@@ -174,7 +174,7 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
       })
       .parse(req.body);
     await auth.changePassword(req.ip, body.currentPassword, body.newPassword, body.code);
-    startSession(req, reply); // alle anderen Sitzungen wurden beendet
+    startSession(req, reply); // all other sessions were ended
     return { ok: true };
   });
 

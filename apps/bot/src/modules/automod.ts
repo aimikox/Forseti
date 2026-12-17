@@ -38,7 +38,7 @@ function wordPattern(word: string, wholeWords: boolean): string {
   return head.join('[\\p{L}\\p{N}]{0,32}');
 }
 
-// Leetspeak & Akzente vereinheitlichen, damit Wortfilter schwerer zu umgehen sind.
+// Normalize leetspeak & accents so word filters are harder to get around.
 function normalize(text: string): string {
   return text
     .toLowerCase()
@@ -242,7 +242,7 @@ export function createAutomodModule(bot: Bot, moderation: ModerationService): Bo
 
       await bot.rest.deleteMessage(message.channel_id, message.id, `Auto-Mod: ${violation.reason}`).catch(() => undefined);
 
-      // Nicht darauf warten, damit die Strafe sofort greift
+      // Don't wait for it, so the sanction applies right away
       if (cfg.notifyInChannel) void notify(message.channel_id, userId, violation.reason);
 
       if (violation.action === 'delete') {

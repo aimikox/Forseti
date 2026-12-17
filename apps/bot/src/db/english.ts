@@ -8,7 +8,7 @@ const INACTIVE_DE =
   'seit {idle} Tagen nicht mehr aktiv.\n\nWenn du bleiben möchtest, schreib bis **{deadline}** eine Nachricht in einen der Räume oder reagiere auf eine. Sonst entferne ich dich automatisch.';
 const RULES_DE = 'Schön, dass du da bist. Lies dir bitte die Regeln durch und hab Spaß!';
 
-// Mitgelieferte deutsche Vorlage → englische. Wer sie angepasst hat, behält seinen Text.
+// Bundled German template → English one. Whoever changed it keeps their text.
 const DEFAULTS = new Map<string, string>([
   [`Willkommen in **{server}**, {user}! Du bist Mitglied Nr. {memberCount}. 🎉\n\n${RULES_DE}`, WELCOME],
   [`Willkommen auf **{server}**, {user}! Du bist Mitglied Nr. {memberCount}. 🎉\n\n### Willkommen, {user.name}!\n${RULES_DE}`, WELCOME],
@@ -39,7 +39,7 @@ export function migrateToEnglish(db: DatabaseSync): void {
       const data = JSON.stringify(JSON.parse(row.data, (_key, v: unknown) => (typeof v === 'string' ? (DEFAULTS.get(v) ?? v) : v)));
       if (data !== row.data) update.run(data, row.guild_id);
     } catch {
-      /* unlesbare Einstellungen ersetzt der Bot ohnehin durch Standardwerte */
+      /* the bot replaces unreadable settings with defaults anyway */
     }
   }
 }

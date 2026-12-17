@@ -54,7 +54,7 @@ export const api = {
   post: <T>(path: string, body?: unknown) => json<T>('POST', path, body ?? {}),
   put: <T>(path: string, body: unknown) => json<T>('PUT', path, body),
   del: <T>(path: string) => json<T>('DELETE', path),
-  // Datei als rohe Bytes hochladen.
+  // Upload a file as raw bytes.
   upload: async <T>(path: string, file: File) => parse<T>(await send('POST', path, file, file.type)),
   postForBlob: async (path: string, body: unknown): Promise<Blob> => {
     const res = await send('POST', path, JSON.stringify(body), 'application/json');

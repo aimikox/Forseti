@@ -48,7 +48,7 @@ describe('server ACL', () => {
     const next = buildAcl('home.org', ['a.org', 'b.org']);
     assert.ok(aclEquals({ allow: ['*'], deny: ['b.org', 'a.org'], allow_ip_literals: false }, next));
     assert.ok(!aclEquals({ allow: ['*'], deny: ['a.org'], allow_ip_literals: false }, next));
-    // Synapse behandelt ein fehlendes allow_ip_literals als true
+    // Synapse treats a missing allow_ip_literals as true
     assert.ok(!aclEquals({ allow: ['*'], deny: ['a.org', 'b.org'] }, next));
   });
 });

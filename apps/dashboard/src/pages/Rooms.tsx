@@ -70,7 +70,7 @@ export function RoomsPage() {
   return openId ? <RoomView key={openId} roomId={openId} onBack={() => setOpenId(null)} /> : <RoomList onOpen={setOpenId} />;
 }
 
-// Übersicht über alle Räume des Bots, nach Space gruppiert
+// Overview of all of the bot's rooms, grouped by space
 
 function RoomList({ onOpen }: { onOpen(id: string): void }) {
   const { meta, reloadMeta } = useGuild();
@@ -552,7 +552,7 @@ function CreateDialog({ spaces, onClose, onDone }: { spaces: RoomInfo[]; onClose
   );
 }
 
-// Einzelner Raum
+// Single room
 
 type Tab = 'members' | 'power' | 'settings';
 
@@ -733,7 +733,7 @@ function Members({ room, path, busy, run }: TabProps) {
       <div className="list">
         {list.slice(0, limit).map((m) => {
           const self = m.userId === meta?.botUserId;
-          // Synapse lässt niemanden ändern, der gleich viel oder mehr darf
+          // Synapse doesn't let anyone change someone who has the same or more power
           const locked = self || m.creator || m.power >= room.botPower || !room.canEdit;
           return (
             <div key={m.userId} className="list-item room-row">

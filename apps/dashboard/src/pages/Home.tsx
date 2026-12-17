@@ -29,7 +29,7 @@ const RANGES = [7, 30, 90] as const;
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
-// Wechselt in der Seitenleiste auf einen Space und öffnet dessen Übersicht
+// Switches to a space in the sidebar and opens its overview
 export const SELECT_GUILD_EVENT = 'forseti:select-guild';
 const openSpace = (id: string) => {
   window.dispatchEvent(new CustomEvent(SELECT_GUILD_EVENT, { detail: id }));
@@ -140,7 +140,7 @@ export function HomePage() {
                     <td>
                       <span className="home-space-name">
                         {s.iconUrl ? <img src={s.iconUrl} alt="" /> : <span className="guild-initial">{s.name[0] ?? '?'}</span>}
-                        {/* biome-ignore lint/a11y/useValidAnchor: echter Link, der vorher noch den Space auswählt */}
+                        {/* biome-ignore lint/a11y/useValidAnchor: a real link that selects the space first */}
                         <a
                           href="#/overview"
                           onClick={(e) => {

@@ -24,7 +24,7 @@ export interface CryptoStatus {
   enabled: boolean;
   deviceId: string | null;
   fingerprint: string | null;
-  // true = das Bot-Gerät ist per Cross-Signing bestätigt
+  // true = the bot device is verified via cross-signing
   crossSigned: boolean;
   error: string | null;
 }
@@ -66,7 +66,7 @@ export class CryptoEngine {
     try {
       this.machine.close();
     } catch {
-      /* schon geschlossen */
+      /* already closed */
     }
   }
 
@@ -78,7 +78,7 @@ export class CryptoEngine {
 
   // Sync
 
-  // Muss laufen, bevor die Räume derselben Sync-Antwort verarbeitet werden.
+  // Must run before the rooms of the same sync response are processed.
   async processSync(sync: SyncResponse): Promise<void> {
     await this.locked(async () => {
       const { UserId, DeviceLists } = this.sdk;
@@ -132,7 +132,7 @@ export class CryptoEngine {
     await this.machine.markRequestAsSent(req.id, req.type, JSON.stringify(res ?? {}));
   }
 
-  // Räume
+  // Rooms
 
   encrypt(roomId: MatrixId, type: string, content: Json, members: MatrixId[], encryption: Json, historyVisibility: string): Promise<Json> {
     return this.locked(async () => {
@@ -144,7 +144,7 @@ export class CryptoEngine {
       if (claim) await this.sendRequest(claim);
       const settings = new EncryptionSettings();
       settings.historyVisibility = (VISIBILITY[historyVisibility] ?? VISIBILITY.shared!) as never;
-      // Die Bibliothek rechnet in Mikrosekunden, Matrix in Millisekunden
+      // The library counts in microseconds, Matrix in milliseconds
       if (typeof encryption.rotation_period_ms === 'number')
         settings.rotationPeriod = BigInt(Math.round(encryption.rotation_period_ms)) * 1000n;
       if (typeof encryption.rotation_period_msgs === 'number')
@@ -162,7 +162,7 @@ export class CryptoEngine {
     return { ...event, type: clear.type ?? event.type, content: clear.content ?? {} };
   }
 
-  // Dateien
+  // Files
 
   encryptFile(data: Uint8Array): { data: Buffer; info: Omit<EncryptedFile, 'url'> } {
     const enc = this.sdk.Attachment.encrypt(new Uint8Array(data));
@@ -176,8 +176,8 @@ export class CryptoEngine {
 
   // Cross-Signing
 
-  // Bestätigt das Bot-Gerät mit der eigenen Cross-Signing-Identität. Nötig, weil aktuelle Clients
-  // unbestätigten Geräten keine Schlüssel mehr schicken. Braucht beim ersten Mal das Bot-Passwort.
+  // Verifies the bot device with its own cross-signing identity. Needed because current clients
+  // no longer send keys to unverified devices. Needs the bot password the first time.
   async ensureCrossSigning(password: string | null): Promise<void> {
     try {
       await this.locked(async () => {

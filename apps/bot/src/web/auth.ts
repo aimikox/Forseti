@@ -16,12 +16,12 @@ const LOCK_MS = 15 * 60_000;
 const PENDING_TTL = 5 * 60_000;
 const PENDING_MAX_ATTEMPTS = 5;
 const SETUP_TTL = 15 * 60_000;
-// Falsche 2FA-Codes über alle IPs hinweg: schützt den Code-Raum, falls jemand das Passwort kennt.
+// Wrong 2FA codes across all IPs: protects the code space in case someone knows the password.
 const GLOBAL_2FA_FAILURES = 20;
 const ISSUER = 'Forseti';
 
-// Schlüssel für die Fehlversuch-Sperre: IPv4 einzeln, IPv6 pro /64-Netz
-// (ein einzelner Anschluss bekommt meist ein ganzes /64 und könnte sonst beliebig viele Adressen nutzen).
+// Key for the failed-attempt lockout: IPv4 individually, IPv6 per /64 network
+// (a single connection usually gets a whole /64 and could otherwise use any number of addresses).
 export function lockKey(ip: string): string {
   const v4 = /^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
   if (v4) return v4[1]!;
@@ -36,7 +36,7 @@ export function lockKey(ip: string): string {
     .join(':')}::/64`;
 }
 
-// scrypt: N=2^15, r=8, p=1 (~32 MiB), Parameter stehen im Hash, damit sie später erhöht werden können
+// scrypt: N=2^15, r=8, p=1 (~32 MiB); the parameters are stored in the hash so they can be raised later
 const SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 
 export const USERNAME_RE = /^[a-zA-Z0-9._-]{3,32}$/;
@@ -95,7 +95,7 @@ export class AuthService {
     this.repos.sessions.purgeExpired();
   }
 
-  // Sperre bei Fehlversuchen
+  // Lockout on failed attempts
 
   lockedFor(ip: string): number {
     const f = this.failures.get(lockKey(ip));
@@ -130,7 +130,7 @@ export class AuthService {
     throw new HttpError(status, message);
   }
 
-  // Ersteinrichtung
+  // First-time setup
 
   needsSetup(): boolean {
     return !this.repos.admin.exists();
@@ -190,14 +190,14 @@ export class AuthService {
     return backupCodes;
   }
 
-  // Anmeldung
+  // Login
 
   async login(ip: string, username: string, password: string): Promise<string> {
     this.assertNotLocked(ip);
     const admin = this.repos.admin.get();
     if (!admin) throw new HttpError(409, 'There is no admin account yet. Please set one up first.');
     const userOk = safeEqual(username.trim().toLowerCase(), admin.username.toLowerCase());
-    // Passwort immer prüfen, damit die Antwortzeit nicht verrät, ob der Name stimmt
+    // Always check the password, so the response time doesn't reveal whether the name is right
     const passOk = await verifyPassword(password, admin.password_hash);
     if (!userOk || !passOk) await this.fail(ip, 'Wrong username or password.');
     const token = randomBytes(32).toString('base64url');
@@ -249,7 +249,7 @@ export class AuthService {
     return p;
   }
 
-  // Sitzungen
+  // Sessions
 
   createSession(ip: string): { id: string; maxAgeSeconds: number } {
     const id = randomBytes(32).toString('base64url');
@@ -278,7 +278,7 @@ export class AuthService {
     };
   }
 
-  // Konto ändern (nur angemeldet)
+  // Changing the account (signed in only)
 
   async changePassword(ip: string, current: string, next: string, code: string): Promise<void> {
     this.assertNotLocked(ip);
@@ -300,7 +300,7 @@ export class AuthService {
     return codes;
   }
 
-  // Neue Authenticator-App: erst mit Passwort + altem Code bestätigen, dann mit neuem Code abschließen.
+  // New authenticator app: first confirm with password + old code, then finish with the new code.
   async startTotpChange(ip: string, sessionId: string, password: string, code: string): Promise<TotpEnrollment> {
     this.assertNotLocked(ip);
     const admin = this.repos.admin.get()!;
@@ -324,7 +324,7 @@ export class AuthService {
   }
 }
 
-// Hilfsfunktionen
+// Helpers
 
 function validateCredentials(username: string, password: string): void {
   if (!USERNAME_RE.test(username.trim())) {

@@ -9,7 +9,7 @@ const log = createLogger('starboard');
 const IMAGE_RE = /\.(png|jpe?g|gif|webp)(\?|$)/i;
 
 export function createStarboardModule(bot: Bot): BotModule {
-  // Pro Nachricht nacheinander abarbeiten, damit keine doppelten Posts entstehen.
+  // Process one message at a time, so no duplicate posts are created.
   const locks = new Map<string, Promise<void>>();
 
   function withLock(key: string, fn: () => Promise<void>): Promise<void> {
@@ -60,7 +60,7 @@ export function createStarboardModule(bot: Bot): BotModule {
           const users = await bot.rest.getAllReactionUsers(e.channel_id, e.message_id, cfg.emoji, 1000);
           if (users.some((u) => u.id === msg.author.id)) stars--;
         } catch {
-          /* ignorieren */
+          /* ignore */
         }
       }
 

@@ -65,18 +65,18 @@ export function collectImages(msg: MessageCreateEvent): ImageSource[] {
   return out;
 }
 
-// Entfernt alte Einträge aus einer Zeitstempel-Map, damit sie nicht unbegrenzt wächst.
+// Removes old entries from a timestamp map so it doesn't grow without limit.
 function prune(map: Map<string, number>, max: number, maxAgeMs: number): void {
   if (map.size <= max) return;
   const cutoff = Date.now() - maxAgeMs;
   for (const [k, t] of map) if (t < cutoff) map.delete(k);
 }
 
-// Bild-Scanner: prüft Bilder mit dem WD-Tagger und reagiert auf Treffer mit
-// 1. Löschen der Nachricht (und auf Wunsch Sperren der Datei im Medienspeicher),
-// 2. einem Alarm im fest eingestellten Raum, der die Server-Admins anpingt, und
-// 3. Eintrag des SHA-256 in die Hash-Blockliste.
-// Bilder werden nur im Arbeitsspeicher verarbeitet und nie weitergeleitet.
+// Image scanner: checks images with the WD tagger and reacts to hits with
+// 1. deleting the message (and, if wanted, blocking the file in the media store),
+// 2. an alert in the configured room that pings the server admins, and
+// 3. adding the SHA-256 to the hash blocklist.
+// Images are only processed in memory and never forwarded.
 export class GuardService {
   private tagger: Tagger | null = null;
   private errorSeenAt = 0;
@@ -96,7 +96,7 @@ export class GuardService {
     void this.importLegacyFile();
   }
 
-  // Konfiguration
+  // Configuration
 
   get config(): GuardGlobalConfig {
     const stored = this.bot.repos.kv.get<Partial<GuardGlobalConfig>>(KV_CONFIG) ?? {};
@@ -107,12 +107,12 @@ export class GuardService {
   async saveConfig(cfg: GuardGlobalConfig): Promise<void> {
     this.bot.repos.kv.set(KV_CONFIG, cfg);
     this.sync();
-    // Eine gerade laufende Prüfung kennt den neuen Wert noch nicht
+    // A check that is already running doesn't know the new value yet
     await this.alertCheck;
     await this.checkAlertRoom();
   }
 
-  // Alarm-Raum
+  // Alert room
 
   private alertSetting(): { value: string; source: 'dashboard' | 'env' } | null {
     const { alertRoom } = this.config;
@@ -121,7 +121,7 @@ export class GuardService {
     return env ? { value: env, source: 'env' } : null;
   }
 
-  // Wer gepingt wird: Dashboard, sonst GUARD_ADMIN_IDS, sonst BOT_OWNER_IDS.
+  // Who gets pinged: dashboard, otherwise GUARD_ADMIN_IDS, otherwise BOT_OWNER_IDS.
   adminIds(): MatrixId[] {
     const { adminUserIds } = this.config;
     if (adminUserIds.length) return adminUserIds;
@@ -219,7 +219,7 @@ export class GuardService {
     if (res !== 'ok') throw new Error('The message could not be sent. Is the bot allowed to write there?');
   }
 
-  // Modell
+  // Model
 
   private activeGuildIds(): string[] {
     return [...this.bot.cache.guilds.keys()].filter((id) => this.bot.settings(id).guard.enabled);
@@ -262,7 +262,7 @@ export class GuardService {
     void tagger.start(redownload);
   }
 
-  // Hash-Blockliste
+  // Hash blocklist
 
   addHashes(hashes: string[], source: string, guildId: string | null = null): number {
     const clean = [...new Set(hashes.map((h) => h.toLowerCase()))].filter((h) => /^[a-f0-9]{64}$/.test(h));
@@ -333,14 +333,14 @@ export class GuardService {
     };
   }
 
-  // Welche Flag-Tags das geladene Modell nicht kennt (Tippfehler-Warnung im Dashboard).
+  // Which flag tags the loaded model doesn't know (typo warning in the dashboard).
   unknownTags(tags: string[]): string[] {
     const t = this.tagger;
     if (!t?.ready) return [];
     return tags.map(normalizeTag).filter((tag) => !t.knowsTag(tag));
   }
 
-  // Nachrichten
+  // Messages
 
   onRawMessage(msg: MessageCreateEvent): void {
     this.handle(msg).catch((err) => log.error(`Fehler bei Nachricht ${msg.id}:`, err));
@@ -381,8 +381,8 @@ export class GuardService {
     if (hits.length) await this.onHits(msg, target, hits);
   }
 
-  // Vorschaubilder von Links, geladen über den Homeserver. In verschlüsselten Räumen passiert das nicht,
-  // sonst erführe der Server, welche Links dort geteilt werden.
+  // Link preview images, loaded through the homeserver. This doesn't happen in encrypted rooms,
+  // otherwise the server would learn which links are shared there.
   private async linkImages(msg: MessageCreateEvent): Promise<ImageSource[]> {
     if (this.bot.rooms.rooms.get(msg.channel_id)?.encryption) return [];
     const links = [...new Set((msg.content.match(LINK_RE) ?? []).map((l) => l.replace(/[.,;:!?*_~]+$/, '')))].filter(
@@ -468,7 +468,7 @@ export class GuardService {
       } catch (err) {
         log.error('Datei konnte nicht gesperrt werden:', (err as Error).message);
         const status = err instanceof MatrixApiError ? err.status : 0;
-        // Synapse scheitert bei der Quarantäne manchmal intern; eigene Dateien lassen sich dann noch endgültig löschen
+        // Synapse sometimes fails internally on quarantine; own files can then still be deleted for good
         if (status >= 500 && parseMxc(mxc)?.server === own) {
           try {
             await this.bot.rest.deleteMedia(mxc);
@@ -508,7 +508,7 @@ export class GuardService {
     const files = hits.filter((h) => !h.source.link);
     const quarantined = s.quarantine && files.length ? await this.quarantine(files) : null;
 
-    // Das Bild selbst wird nie weitergeleitet, nur die Angaben dazu
+    // The image itself is never forwarded, only the details about it
     const guild = this.bot.cache.guilds.get(target.guildId);
     const where = target.dm
       ? 'direct message to the bot'

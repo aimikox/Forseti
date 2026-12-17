@@ -6,7 +6,7 @@ const log = createLogger('updates');
 
 export const UPDATE_REPO = 'aimikox/Forseti';
 const CHECK_MS = 60 * 60_000;
-// Die zuletzt gemeldete Version, damit jede Version nur einmal gemeldet wird, auch über Neustarts
+// The last announced version, so each version is only announced once, even across restarts
 const KV_NOTIFIED = 'updates.notified';
 
 export interface Release {
@@ -17,7 +17,7 @@ export interface Release {
 
 type Version = [number, number, number];
 
-// "v1.3.0" oder "1.3.0"; alles andere (Vorabversionen, "dev") wird nicht verglichen
+// "v1.3.0" or "1.3.0"; everything else (prereleases, "dev") is not compared
 export function parseVersion(tag: string): Version | null {
   const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(tag.trim());
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
@@ -33,7 +33,7 @@ export function isNewer(candidate: string, current: string): boolean {
   return false;
 }
 
-// Neuestes veröffentlichtes Release (ohne Entwürfe und Vorabversionen), null wenn es keins gibt
+// Latest published release (without drafts and prereleases), null if there is none
 export async function fetchLatestRelease(userAgent: string): Promise<Release | null> {
   const res = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, {
     headers: { Accept: 'application/vnd.github+json', 'User-Agent': userAgent, 'X-GitHub-Api-Version': '2022-11-28' },
@@ -66,7 +66,7 @@ export class UpdateChecker {
   async onTick(now: number): Promise<void> {
     const { updateNotify, logChannelId } = this.bot.repos.settings.globals().general;
     const enabled = updateNotify && logChannelId !== null;
-    // Gerade eingeschaltet: gleich prüfen, nicht erst zur nächsten vollen Stunde
+    // Just switched on: check right away, not only at the next full hour
     const justEnabled = enabled && !this.wasEnabled;
     this.wasEnabled = enabled;
     if (!enabled || !logChannelId || (!justEnabled && now < this.nextCheck)) return;

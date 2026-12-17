@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
         env:
-          # onnxruntime-node (Bild-Scanner): keine CUDA-Dateien nachladen
+          # onnxruntime-node (image scanner): don't download the CUDA files
           ONNXRUNTIME_NODE_INSTALL: skip
       - run: npm run typecheck
       - run: npm run build

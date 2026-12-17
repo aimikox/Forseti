@@ -57,13 +57,13 @@ import { StarboardPage } from './pages/Starboard';
 import { TicketsPage } from './pages/Tickets';
 import { WelcomePage } from './pages/Welcome';
 
-// Große, selten genutzte Seiten erst beim Öffnen laden (hält das Haupt-Bundle klein)
+// Load large, rarely used pages only when opened (keeps the main bundle small)
 const MessagesPage = lazy(() => import('./pages/Messages').then((m) => ({ default: m.MessagesPage })));
 const GuardPage = lazy(() => import('./pages/Guard').then((m) => ({ default: m.GuardPage })));
 const PolicyPage = lazy(() => import('./pages/Policy').then((m) => ({ default: m.PolicyPage })));
 
-// global = gilt für alle Spaces (braucht trotzdem einen Space für Raumliste und Einstellungen),
-// space = nur für den gewählten Space, standalone = ohne Space (Konto, Homeserver-Übersicht)
+// global = applies to all spaces (still needs a space for the room list and settings),
+// space = only for the selected space, standalone = without a space (account, homeserver overview)
 type Scope = 'global' | 'space' | 'standalone';
 
 interface NavItem {
@@ -373,7 +373,7 @@ function Shell({ onLogout }: { onLogout(): void }) {
   );
 }
 
-// Profil des Bots: Bild und Anzeigename gelten in allen Räumen
+// Bot profile: picture and display name apply in all rooms
 function BotProfileDialog({ user, onClose, onSaved }: { user: NonNullable<BotStatus['user']>; onClose(): void; onSaved(): void }) {
   const toast = useToast();
   const [name, setName] = useState(user.displayName ?? '');

@@ -9,14 +9,14 @@ import { userVars } from './welcome.js';
 
 const log = createLogger('tickets');
 
-// So viele Team-Mitglieder werden direkt eingeladen; Synapse begrenzt Einladungen pro Raum stark.
+// This many team members are invited directly; Synapse strictly limits invites per room.
 const MAX_SUPPORT_INVITES = 30;
 const FIRST_INVITES = 8;
 
 const PANEL_KEY = (guildId: string) => `ticket_panel:${guildId}`;
 
 export class TicketService {
-  // Nutzer, deren Ticket-Raum gerade angelegt wird (Doppelklick-Schutz)
+  // Users whose ticket room is being created right now (double-click protection)
   private readonly opening = new Set<string>();
   private readonly closing = new Set<string>();
 

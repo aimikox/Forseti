@@ -16,7 +16,7 @@ import { buildMessage, editRoomMessage, fromMessage, sendRoomMessage, spaceVars 
 import { HttpError } from '../errors.js';
 import type { RouteContext } from './context.js';
 
-// Tickets, Umfragen, Gewinnspiele, Erinnerungen, eigene Befehle und Nachrichten
+// Tickets, polls, giveaways, reminders, custom commands and messages
 export function registerCommunityRoutes({ app, bot, s, guildOf, idOf, notFound, assertRoom, friendly }: RouteContext): void {
   // Tickets
 
@@ -40,7 +40,7 @@ export function registerCommunityRoutes({ app, bot, s, guildOf, idOf, notFound, 
     return { ok: true };
   });
 
-  // Umfragen
+  // Polls
 
   app.get('/api/guilds/:guildId/polls', async (req) => bot.repos.polls.list(guildOf(req)));
 
@@ -75,7 +75,7 @@ export function registerCommunityRoutes({ app, bot, s, guildOf, idOf, notFound, 
     return { ok: true };
   });
 
-  // Gewinnspiele
+  // Giveaways
 
   app.get('/api/guilds/:guildId/giveaways', async (req) => bot.repos.giveaways.list(guildOf(req)));
 
@@ -121,7 +121,7 @@ export function registerCommunityRoutes({ app, bot, s, guildOf, idOf, notFound, 
     return { ok: true };
   });
 
-  // Erinnerungen
+  // Reminders
 
   app.get('/api/guilds/:guildId/reminders', async (req) => bot.repos.reminders.list(guildOf(req)));
 
@@ -131,7 +131,7 @@ export function registerCommunityRoutes({ app, bot, s, guildOf, idOf, notFound, 
     return { ok: true };
   });
 
-  // Eigene Befehle
+  // Custom commands
 
   const checkCommandNames = (guildId: string, names: string[], exceptId?: number) => {
     const before = exceptId ? bot.repos.customCommands.get(guildId, exceptId) : undefined;
@@ -178,7 +178,7 @@ export function registerCommunityRoutes({ app, bot, s, guildOf, idOf, notFound, 
     return { ok: true };
   });
 
-  // Nachrichten
+  // Messages
 
   app.get('/api/guilds/:guildId/messages/presets', async (req): Promise<MessagePreset[]> => bot.repos.messages.listPresets(guildOf(req)));
 
@@ -236,7 +236,7 @@ export function registerCommunityRoutes({ app, bot, s, guildOf, idOf, notFound, 
     return bot.repos.messages.saveSent(guildId, input.channelId, messageId, input.message, imageEventId);
   });
 
-  // Lädt eine vorhandene Nachricht ins Editor-Format (der gespeicherte Stand geht vor, damit Platzhalter erhalten bleiben).
+  // Loads an existing message into the editor format (the stored state takes precedence, so placeholders are kept).
   app.post('/api/guilds/:guildId/messages/fetch', async (req): Promise<FetchedMessage> => {
     const guildId = guildOf(req);
     const { channelId, messageId } = z.object({ channelId: roomId, messageId: eventId }).parse(req.body);

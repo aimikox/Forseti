@@ -12,20 +12,20 @@ const log = createLogger('policy');
 
 const KV_TAKEDOWNS = 'policy.takedowns';
 const MAX_TAKEDOWNS = 500;
-// Server-Takedowns: wie oft die Räume des Homeservers und das Raumverzeichnis des Servers geprüft werden
+// Server takedowns: how often the homeserver's rooms and the server's room directory are checked
 const SERVER_SCAN_MS = 30_000;
 const DIRECTORY_SCAN_MS = 6 * 60 * 60_000;
 const MAX_DIRECTORY_ROOMS = 2000;
 const MAX_SERVER_ROOMS = 5000;
 
-// Takedowns auf dem eigenen Homeserver: Räume sperren und leeren, bei Servern auch alle ihre Räume,
-// die der Homeserver kennt oder die im öffentlichen Raumverzeichnis des Servers stehen.
+// Takedowns on the own homeserver: block and empty rooms; for servers also all of their rooms
+// that the homeserver knows or that are listed in the server's public room directory.
 export class Takedowns {
   private lastServerScan = 0;
   private serverScanning: Promise<void> | null = null;
   private readonly directoryScans = new Map<string, number>();
   private readonly warnedOwnRooms = new Set<string>();
-  // Räume, die schon gesperrt waren, bevor ein Server-Takedown sie traf (werden beim Aufheben nicht entsperrt)
+  // Rooms that were already blocked before a server takedown hit them (not unblocked when lifting it)
   private readonly blockedBefore = new Set<MatrixId>();
 
   constructor(
@@ -41,7 +41,7 @@ export class Takedowns {
     this.bot.repos.kv.set(KV_TAKEDOWNS, list.slice(0, MAX_TAKEDOWNS));
   }
 
-  // Was würde ein Takedown treffen? Für die Rückfrage vor dem Ausführen. Freigegebenes lässt sich nicht sperren.
+  // What would a takedown hit? For the confirmation before running it. Released entries can't be blocked.
   async describe(target: string): Promise<{ kind: PolicyKind; id: string; name: string | null; local: number | null; ownRoom: boolean }> {
     const info = await this.inspect(target);
     const allowed = this.policy.allowedBy(info.kind, info.id);
@@ -94,13 +94,13 @@ export class Takedowns {
     if (previous?.rooms?.length) entry.rooms = previous.rooms;
     if (previous?.banRule) entry.banRule = true;
 
-    // 1. In die eigene Liste schreiben (nur bei manuellen Takedowns, Regeln aus fremden Listen gibt es schon)
+    // 1. Write to the own list (only for manual takedowns; rules from other lists already exist)
     if (source === 'manual') {
       const own = this.policy.ownId();
       if (own && this.bot.rooms.rooms.has(own)) {
         try {
           await this.policy.addRule({ kind: info.kind, entity: info.id, recommendation: 'takedown', reason });
-          // Server und Nutzer zusätzlich als Bann, damit auch Mjölnir (kennt keine Takedowns) sie übernimmt
+          // Servers and users also as a ban, so Mjölnir (which knows no takedowns) adopts them too
           if (info.kind !== 'room' && !entry.banRule && !this.policy.hasOwnRule(info.kind, info.id, 'ban')) {
             await this.policy.addRule({ kind: info.kind, entity: info.id, recommendation: 'ban', reason });
             entry.banRule = true;
@@ -111,7 +111,7 @@ export class Takedowns {
       } else problems.push('No own policy list, nothing was published.');
     }
 
-    // 2. Raum auf dem eigenen Homeserver sperren und leeren
+    // 2. Block and empty the room on the own homeserver
     if (info.kind === 'room') {
       if (!this.bot.config.matrix.synapseAdmin)
         problems.push('The bot is not a Synapse admin (SYNAPSE_ADMIN=true), the room was not blocked.');
@@ -119,12 +119,12 @@ export class Takedowns {
         try {
           const known = (await this.bot.rest.adminRoomDetails(info.id).catch(() => null)) !== null;
           if (!known || (await this.bot.rest.roomBlocked(info.id).catch(() => false))) {
-            // Kennt der Server den Raum nicht, reicht die Sperre; neue Beitritte sind damit unmöglich
+            // If the server doesn't know the room, blocking is enough; new joins are impossible then
             await this.bot.rest.setRoomBlocked(info.id, true);
             entry.state = 'done';
             if (known) problems.push('The room was already blocked.');
           } else {
-            // Sofort sperren, das Leeren und Löschen läuft bei Synapse im Hintergrund
+            // Block right away; emptying and deleting run in the background in Synapse
             await this.bot.rest.setRoomBlocked(info.id, true);
             entry.deleteId = await this.bot.rest.shutdownRoom(info.id);
             entry.state = entry.deleteId ? 'pending' : 'done';
@@ -135,7 +135,7 @@ export class Takedowns {
         }
       }
     } else if (info.kind === 'server') {
-      // 3. Räume dieses Servers auf dem eigenen Homeserver sperren (läuft im Hintergrund weiter)
+      // 3. Block this server's rooms on the own homeserver (keeps running in the background)
       if (!this.bot.config.matrix.synapseAdmin) {
         problems.push('The bot is not a Synapse admin (SYNAPSE_ADMIN=true), rooms of this server were not blocked on your homeserver.');
         entry.state = 'policy';
@@ -153,9 +153,9 @@ export class Takedowns {
     return entry;
   }
 
-  // Sperrt auf dem eigenen Homeserver alle Räume von Servern mit Takedown: die aus ihrem öffentlichen
-  // Raumverzeichnis (vorbeugend) und alle, die der Homeserver kennt und die dort erstellt wurden oder
-  // deren Alias bzw. Raum-ID dorthin zeigt. Lokale Mitglieder werden dabei entfernt.
+  // Blocks all rooms of servers with a takedown on the own homeserver: those from their public
+  // room directory (preventively) and all the homeserver knows that were created there or
+  // whose alias or room ID points there. Local members are removed in the process.
   async enforceServer(force = false): Promise<void> {
     if (!this.bot.config.matrix.synapseAdmin) return;
     if (this.serverScanning && !force) return;
@@ -172,7 +172,7 @@ export class Takedowns {
 
   private async scanServerRooms(entries: TakedownEntry[]): Promise<void> {
     const found = new Map<MatrixId, { entryId: string; local: number | null }>();
-    // Vorbeugend: öffentliches Raumverzeichnis des Servers
+    // Preventive: the server's public room directory
     for (const e of entries) {
       if (isGlob(e.target) || Date.now() - (this.directoryScans.get(e.target) ?? 0) < DIRECTORY_SCAN_MS) continue;
       this.directoryScans.set(e.target, Date.now());
@@ -183,12 +183,12 @@ export class Takedowns {
         log.info(`Raumverzeichnis von ${e.target} nicht abrufbar:`, (err as Error).message);
       }
     }
-    // Räume, die der eigene Homeserver kennt
+    // Rooms the own homeserver knows
     for (const r of await this.bot.rest.allServerRooms()) {
       const servers = [r.creator, r.canonical_alias, r.room_id.includes(':') ? r.room_id : null]
         .filter((x): x is string => !!x)
         .map(serverOf);
-      // Räume, die ein freigegebener Server erstellt hat oder die dorthin zeigen, bleiben offen
+      // Rooms created by a released server or pointing there stay open
       if (servers.some((s) => this.policy.whitelisted('server', s))) {
         found.delete(r.room_id);
         continue;
@@ -220,7 +220,7 @@ export class Takedowns {
           this.blockedBefore.add(roomId);
           continue;
         }
-        // Kennt der Server den Raum, wird er geleert und gelöscht; sonst reicht die Sperre
+        // If the server knows the room it is emptied and deleted; otherwise blocking is enough
         if (local !== null) await this.bot.rest.shutdownRoom(roomId);
         else await this.bot.rest.setRoomBlocked(roomId, true);
         added.set(entryId, [...(added.get(entryId) ?? []), roomId]);
@@ -230,7 +230,7 @@ export class Takedowns {
       }
     }
 
-    // Frisch lesen, damit gleichzeitige Änderungen (neuer Takedown, Aufheben) nicht verloren gehen
+    // Read fresh so concurrent changes (new takedown, lifting) don't get lost
     const list = this.list();
     let changed = false;
     for (const t of list) {
@@ -249,7 +249,7 @@ export class Takedowns {
   }
 
   async lift(id: string): Promise<TakedownEntry> {
-    // Ein laufender Server-Abgleich könnte sonst nach dem Aufheben noch Räume sperren
+    // Otherwise a running server reconciliation could still block rooms after lifting
     while (this.serverScanning) await this.serverScanning;
     const list = this.list();
     const entry = list.find((t) => t.id === id || t.target === id);
@@ -262,7 +262,7 @@ export class Takedowns {
       );
     }
     if (entry.kind === 'room' && this.bot.config.matrix.synapseAdmin) {
-      // Ein laufender Shutdown würde den Raum sonst danach wieder sperren
+      // Otherwise a running shutdown would block the room again afterwards
       for (let i = 0; entry.state === 'pending' && entry.deleteId && i < 30; i++) {
         const res = await this.bot.rest.shutdownStatus(entry.deleteId).catch(() => null);
         if (!res || res.status === 'complete' || res.status === 'failed') break;
@@ -274,13 +274,13 @@ export class Takedowns {
       await this.policy
         .removeEntity(entry.kind, entry.target, 'takedown')
         .catch((err) => log.warn('Takedown-Regel entfernen:', (err as Error).message));
-      // Die zusätzliche Bann-Regel nur entfernen, wenn Forseti sie selbst für den Takedown angelegt hat
+      // Only remove the extra ban rule if Forseti created it for the takedown itself
       if (entry.banRule)
         await this.policy
           .removeEntity(entry.kind, entry.target, 'ban')
           .catch((err) => log.warn('Bann-Regel entfernen:', (err as Error).message));
     }
-    // Ältere, gehashte Nutzer-Regeln heben beim Entfernen nichts auf (ohne Klartext kein Abgleich)
+    // Older, hashed user rules lift nothing when removed (no reconciliation without plain text)
     if (entry.kind === 'user' && !this.policy.match('user', entry.target)) await this.policy.liftAppliedBans(entry.target);
     this.save(this.list().filter((t) => t.id !== entry.id));
     log.info(`Takedown von ${entry.target} aufgehoben.`);
@@ -288,7 +288,7 @@ export class Takedowns {
   }
 
   async onTick(): Promise<void> {
-    // Nicht abwarten: bei vielen Räumen dauert das, und andere Module sollen nicht warten
+    // Don't wait: with many rooms this takes a while, and other modules shouldn't have to wait
     void this.enforceServer().catch((err) => log.warn('Server-Takedown:', (err as Error).message));
     const list = this.list();
     const pending = list.filter((t) => t.state === 'pending' && t.deleteId);
@@ -307,18 +307,18 @@ export class Takedowns {
     if (changed) this.save(list);
   }
 
-  // Wartet, bis ein laufender Server-Abgleich fertig ist (sonst könnte er gleich wieder sperren)
+  // Waits until a running server reconciliation is done (otherwise it could block again right away)
   async idle(): Promise<void> {
     while (this.serverScanning) await this.serverScanning;
   }
 
-  // Alle Server-Takedowns sofort neu prüfen, auch die Raumverzeichnisse
+  // Re-check all server takedowns right away, including the room directories
   rescan(): void {
     this.directoryScans.clear();
     void this.enforceServer(true).catch((err) => log.warn('Server-Takedown:', (err as Error).message));
   }
 
-  // Gibt einen Raum frei, der über einen Server-Takedown gesperrt wurde. true, wenn er entsperrt wurde.
+  // Releases a room that was blocked through a server takedown. true if it was unblocked.
   async releaseRoom(roomId: MatrixId): Promise<boolean> {
     const list = this.list();
     const hits = list.filter((t) => t.kind === 'server' && t.rooms?.includes(roomId));

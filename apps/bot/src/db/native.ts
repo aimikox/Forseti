@@ -1,10 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-// Migration 7, von Rollen und Embeds auf das, was Matrix wirklich kennt:
-// Power-Level, Raum-Einladungen, Nutzerlisten und formatierten Text.
+// Migration 7, from roles and embeds to what Matrix really knows:
+// power levels, room invites, user lists and formatted text.
 //
-// Frühere Einstellungen werden so weit wie möglich übersetzt. Die alten Tabellen `roles` und `role_members`
-// bleiben unbenutzt liegen, damit nichts verloren geht.
+// Earlier settings are carried over as far as possible. The old tables `roles` and `role_members`
+// stay unused, so nothing gets lost.
 
 type Obj = Record<string, unknown>;
 
@@ -75,7 +75,7 @@ export class RoleTranslator {
     );
   }
 
-  // Kleinstes Power-Level, das in der Liste stand (`pl:50`, `pl:100`); null = keins.
+  // Lowest power level that was in the list (`pl:50`, `pl:100`); null = none.
   levelOf(ids: unknown): number | null {
     const levels = list(ids).flatMap((id) => (/^pl:\d+$/.test(id) ? [Number(id.slice(3))] : []));
     return levels.length ? Math.min(100, ...levels) : null;

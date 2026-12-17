@@ -82,10 +82,10 @@ const daysText = (ms: number): string => {
   return n === 1 ? '1 day' : `${n} days`;
 };
 
-// Inaktivitäts-Tracker: Wer zu lange weder schreibt noch Medien schickt noch reagiert, wird verwarnt und dann gekickt.
+// Inactivity tracker: whoever neither writes, sends media nor reacts for too long is warned and then kicked.
 //
-// Der laufende Betrieb merkt sich nur den Zeitpunkt der letzten Aktivität. Weil der Bot zwischendurch aus gewesen
-// sein kann oder erst später dazukam, wird vor jeder Warnung und jedem Kick zusätzlich der Raumverlauf befragt.
+// Normal operation only remembers the time of the latest activity. Because the bot may have been off in between
+// or only joined later, the room history is also consulted before every warning and every kick.
 export class InactivityService {
   private readonly jobs = new Map<string, Job>();
   private readonly snapshots = new Map<string, Snapshot>();
@@ -107,7 +107,7 @@ export class InactivityService {
     return `inactivity.${what}:${guildId}`;
   }
 
-  // Mitglieder
+  // Members
 
   refresh(guildId: string): void {
     this.snapshots.delete(guildId);
@@ -125,7 +125,7 @@ export class InactivityService {
     return pending;
   }
 
-  // Alle, die im Space oder in einem seiner Räume sind. Schlägt ein Raum fehl, gibt es kein Ergebnis, lieber später als falsch.
+  // Everyone in the space or in one of its rooms. If one room fails there is no result: better late than wrong.
   private async loadMembers(guildId: string): Promise<Snapshot> {
     const me = this.bot.user?.id;
     const found = new Map<MatrixId, Member>();
@@ -136,7 +136,7 @@ export class InactivityService {
           const list = await this.bot.rest.joinedMembers(room);
           const state = this.bot.rooms.rooms.get(room);
           const ownJoin = list.find((m) => m.userId === me)?.ts ?? 0;
-          // Verlauf erst ab dem eigenen Beitritt lesbar: Was davor war, darf nicht als „inaktiv“ zählen
+          // History is only readable from the bot's own join on: what happened before must not count as "inactive"
           const blind =
             !!state &&
             !state.isSpace &&
@@ -159,7 +159,7 @@ export class InactivityService {
     return snapshot;
   }
 
-  // Prüft für viele Mitglieder nacheinander, wer nie entfernt wird.
+  // Checks for many members one after another who is never removed.
   private exemptCheck(guildId: string): (userId: MatrixId) => boolean {
     const cfg = this.bot.settings(guildId).inactivity;
     const patterns = cfg.exemptUserIds.map(userPattern);
@@ -176,7 +176,7 @@ export class InactivityService {
     return [...missing];
   }
 
-  // Prüfung
+  // Check
 
   private async verify(guildId: string, userId: MatrixId, cutoff: number): Promise<void> {
     let last = 0;
@@ -188,7 +188,7 @@ export class InactivityService {
     this.bot.repos.activity.verified(guildId, userId, last ? Math.min(last, Date.now()) : null);
   }
 
-  // Startet einen Lauf im Hintergrund. false = es läuft schon einer.
+  // Starts a run in the background. false = one is already running.
   start(guildId: string, act: boolean): boolean {
     if (this.jobs.has(guildId) || this.stopped) return false;
     const job: Job = { act, checked: 0, total: 0 };
@@ -295,7 +295,7 @@ export class InactivityService {
     const key = `${guildId}|${m.userId}`;
     const ok = !!text && (await this.bot.sendDm(m.userId, { boxes: [{ description: truncate(text, 4096), color: COLORS.warning }] }));
     if (!ok && text) {
-      // Kann an einem Limit des Homeservers liegen, erst nach mehreren Versuchen gilt das Konto als nicht erreichbar
+      // Can be caused by a homeserver limit; only after several attempts does the account count as unreachable
       const tries = (this.dmFailures.get(key) ?? 0) + 1;
       if (tries < DM_ATTEMPTS) {
         this.dmFailures.set(key, tries);
@@ -321,7 +321,7 @@ export class InactivityService {
     });
   }
 
-  // Betrieb & Dashboard
+  // Operation & dashboard
 
   tick(now: number): void {
     for (const guildId of this.bot.cache.guilds.keys()) {

@@ -79,8 +79,8 @@ export class ModerationService {
       return { ok: false, error };
     }
 
-    // Erst handeln, dann Bescheid geben: eine Direktnachricht braucht in Matrix keinen gemeinsamen Raum
-    // und das Anlegen des Raums würde die Strafe nur verzögern
+    // Act first, then notify: a direct message in Matrix doesn't need a shared room,
+    // and creating the room would only delay the sanction
     if (settings.general.dmOnPunish) {
       const verb = {
         warn: 'were warned',
@@ -174,7 +174,7 @@ export class ModerationService {
   }
 }
 
-// Befehle
+// Commands
 
 function parseTargetAndReason(ctx: CommandContext): { userId: string | null; reason: string } {
   const userId = parseUserId(ctx.args[0]) ?? ctx.message.mentions?.[0]?.id ?? null;
@@ -188,7 +188,7 @@ const fail = (text: string) => ({ boxes: [{ description: `❌ ${text}`, color: C
 const MAX_PURGE = 500;
 
 export function createModerationModule(bot: Bot, service: ModerationService): BotModule {
-  // Matrix kennt kein Sammel-Löschen, jede Nachricht wird einzeln entfernt.
+  // Matrix has no bulk delete, every message is removed one by one.
   async function deleteMessages(channelId: string, ids: string[]): Promise<number> {
     let deleted = 0;
     for (const id of ids) {
@@ -196,7 +196,7 @@ export function createModerationModule(bot: Bot, service: ModerationService): Bo
         await bot.rest.deleteMessage(channelId, id);
         deleted++;
       } catch (err) {
-        if (err instanceof MatrixApiError && err.status === 403) break; // keine Rechte, weitere Versuche sinnlos
+        if (err instanceof MatrixApiError && err.status === 403) break; // no permission, further attempts are pointless
       }
     }
     return deleted;

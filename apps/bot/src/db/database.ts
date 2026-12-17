@@ -7,10 +7,10 @@ import { migrateToNative } from './native.js';
 
 const log = createLogger('db');
 
-// Migrationen werden der Reihe nach ausgeführt; die erreichte Version steht in PRAGMA user_version.
-// Neue Migrationen nur unten anhängen, bestehende nie ändern.
+// Migrations run in order; the version reached is stored in PRAGMA user_version.
+// Only append new migrations at the end, never change existing ones.
 const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
-  /* 1 – Grundschema */ `
+  /* 1 – base schema */ `
   CREATE TABLE guild_settings (
     guild_id   TEXT PRIMARY KEY,
     data       TEXT NOT NULL,
@@ -135,7 +135,7 @@ const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
     ip         TEXT
   );
   `,
-  /* 2 – Admin-Konto mit 2FA, Statistik */ `
+  /* 2 – admin account with 2FA, statistics */ `
   CREATE TABLE admin_account (
     id             INTEGER PRIMARY KEY CHECK (id = 1),
     username       TEXT NOT NULL,
@@ -164,7 +164,7 @@ const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
   -- Alte Sitzungen (Login aus der .env) ungültig machen
   DELETE FROM sessions;
   `,
-  /* 3 – Embed-Sender: Vorlagen und gesendete Nachrichten */ `
+  /* 3 – embed sender: templates and sent messages */ `
   CREATE TABLE embed_presets (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id   TEXT NOT NULL,
@@ -186,7 +186,7 @@ const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
   );
   CREATE INDEX embed_messages_guild ON embed_messages (guild_id, updated_at);
   `,
-  /* 4 – Bild-Scanner: Hash-Blockliste (SHA-256 erkannter Dateien) */ `
+  /* 4 – image scanner: hash blocklist (SHA-256 of detected files) */ `
   CREATE TABLE guard_hashes (
     hash       TEXT PRIMARY KEY,
     source     TEXT NOT NULL,
@@ -195,7 +195,7 @@ const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
   );
   CREATE INDEX guard_hashes_created ON guard_hashes (created_at);
   `,
-  /* 5 – Matrix: vom Bot verwaltete Rollen, Stummschaltungen und Banns */ `
+  /* 5 – Matrix: roles, mutes and bans managed by the bot */ `
   CREATE TABLE roles (
     id         TEXT PRIMARY KEY,
     guild_id   TEXT NOT NULL,
@@ -223,7 +223,7 @@ const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
   );
   CREATE INDEX sanctions_until ON sanctions (until);
   `,
-  /* 6 – Inaktivitäts-Tracker: nur der Zeitpunkt der letzten Aktivität, keine Inhalte */ `
+  /* 6 – inactivity tracker: only the time of the latest activity, no content */ `
   CREATE TABLE member_activity (
     guild_id    TEXT NOT NULL,
     user_id     TEXT NOT NULL,
@@ -233,8 +233,8 @@ const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
     PRIMARY KEY (guild_id, user_id)
   ) WITHOUT ROWID;
   `,
-  /* 7 – Rollen und Embeds durch Power-Level, Einladungen und formatierten Text ersetzen */ migrateToNative,
-  /* 8 – Mitgelieferte Texte auf Englisch */ migrateToEnglish,
+  /* 7 – replace roles and embeds with power levels, invites and formatted text */ migrateToNative,
+  /* 8 – bundled texts in English */ migrateToEnglish,
 ];
 
 export class Database {

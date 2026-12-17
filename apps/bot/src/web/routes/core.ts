@@ -30,9 +30,9 @@ import type { RouteContext } from './context.js';
 
 const MEDIA_MAX_BYTES = 8 * 1024 * 1024;
 
-// Status, Spaces, Medien, Einstellungen, Homeserver-Übersicht, Bot-Profil, Willkommenskarte, Statistik und Level
+// Status, spaces, media, settings, homeserver overview, bot profile, welcome card, statistics and levels
 export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, summary }: RouteContext): void {
-  // Status & Spaces
+  // Status & spaces
 
   app.get(
     '/api/status',
@@ -98,8 +98,8 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     return { guild: summary(guildId), channels, moderators, synapseAdmin: bot.config.matrix.synapseAdmin, botUserId: bot.user?.id ?? '' };
   });
 
-  // Bilder aus Matrix (Profil- und Raumbilder) für das Dashboard: Synapse gibt Medien nur angemeldet heraus.
-  // Ausgeliefert werden nur echte Rasterbilder, nie HTML oder SVG.
+  // Images from Matrix (profile and room pictures) for the dashboard: Synapse only hands out media to signed-in users.
+  // Only real raster images are served, never HTML or SVG.
   app.get('/api/media/:server/:mediaId', async (req, reply) => {
     const { server, mediaId } = req.params as { server: string; mediaId: string };
     const res = await bot.rest.downloadMedia(`mxc://${server}/${mediaId}`, MEDIA_MAX_BYTES, 128).catch(() => null);
@@ -125,7 +125,7 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     };
   });
 
-  // Einstellungen
+  // Settings
 
   app.get('/api/guilds/:guildId/settings', async (req): Promise<GuildSettings> => bot.settings(guildOf(req)));
 
@@ -151,7 +151,7 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     return saved;
   });
 
-  // Ganzer Homeserver: alle Spaces des Bots zusammen
+  // Whole homeserver: all of the bot's spaces together
 
   const sevenDays = (guildId: string) => {
     const rows = bot.repos.stats.range(guildId, 7);
@@ -194,7 +194,7 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     };
   });
 
-  // Tageswerte aller Spaces zusammengezählt
+  // Daily values of all spaces added up
   app.get('/api/home/stats', async (req): Promise<DailyStat[]> => {
     const days = Math.min(90, Math.max(7, Number((req.query as { days?: string }).days) || 30));
     const out = new Map<string, DailyStat>();
@@ -217,7 +217,7 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     return [...out.values()];
   });
 
-  // Profil des Bots: Anzeigename und Profilbild (gelten in allen Räumen)
+  // Bot profile: display name and profile picture (apply in all rooms)
 
   const profileChanged = async () => {
     if (!bot.user) return;
@@ -237,7 +237,7 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     return { ok: true };
   });
 
-  // Rohe Bytes, Content-Type image/png|jpeg|webp
+  // Raw bytes, Content-Type image/png|jpeg|webp
   app.post('/api/bot/avatar', async (req) => {
     const userId = self();
     if (!Buffer.isBuffer(req.body)) throw new HttpError(415, 'Please send a PNG, JPEG or WebP image.');
@@ -268,8 +268,8 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     return { ok: true };
   });
 
-  // Vorschau der Willkommenskarte. Die (ungespeicherten) Karten-Einstellungen kommen per POST,
-  // damit die Vorschau schon beim Bearbeiten stimmt. Beispiel-Mitglied ist der Bot selbst.
+  // Welcome card preview. The (unsaved) card settings come via POST,
+  // so the preview is right while editing. The sample member is the bot itself.
   app.post('/api/guilds/:guildId/welcome/card-preview', async (req, reply) => {
     const guildId = guildOf(req);
     const card = welcomeCardSchema.parse(req.body);
@@ -291,7 +291,7 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     return reply.type('image/png').send(png);
   });
 
-  // Hintergrundbild hochladen (rohe Bytes, Content-Type image/png|jpeg|webp).
+  // Upload a background image (raw bytes, Content-Type image/png|jpeg|webp).
   app.post('/api/guilds/:guildId/uploads/background', async (req) => {
     const guildId = guildOf(req);
     if (!Buffer.isBuffer(req.body)) throw new HttpError(415, 'Please send a PNG, JPEG or WebP image.');
@@ -321,7 +321,7 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
       .send(data);
   });
 
-  // Statistik
+  // Statistics
 
   app.get('/api/guilds/:guildId/stats', async (req): Promise<DailyStat[]> => {
     const guildId = guildOf(req);
@@ -357,7 +357,7 @@ export function registerCoreRoutes({ app, bot, s, guildOf, notFound, userIdOf, s
     };
   });
 
-  // Level
+  // Levels
 
   app.get('/api/guilds/:guildId/leaderboard', async (req) => {
     const guildId = guildOf(req);

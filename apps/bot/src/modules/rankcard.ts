@@ -17,7 +17,7 @@ function compact(n: number): string {
   return String(n);
 }
 
-// Zeichnet eine Rank-Card als PNG. Gibt null zurück, wenn Canvas nicht verfügbar ist.
+// Draws a rank card as PNG. Returns null if canvas is not available.
 export async function renderRankCard(data: RankCardData): Promise<Buffer | null> {
   const mod = await loadCanvas();
   if (!mod) return null;

@@ -1,6 +1,6 @@
 import { parseMatrixTo } from '../../matrix/markup.js';
 
-// Fehler mit einem Text, den Chat und Dashboard so anzeigen können
+// Error with a text that chat and dashboard can show as is
 export class PolicyError extends Error {}
 
 export interface RoomRef {
@@ -8,7 +8,7 @@ export interface RoomRef {
   via: string[];
 }
 
-// Raum-ID, Alias, <#…> oder matrix.to-Link
+// Room ID, alias, <#…> or matrix.to link
 export function parseRoomRef(input: string | undefined): RoomRef | null {
   if (!input) return null;
   const raw = input.trim().replace(/^<#(.+)>$/, '$1');

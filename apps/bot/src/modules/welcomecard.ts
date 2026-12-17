@@ -11,7 +11,7 @@ const log = createLogger('welcomecard');
 export const CARD_W = 1100;
 export const CARD_H = 500;
 
-// Hochgeladene Bilder
+// Uploaded images
 
 export class UploadStore {
   readonly dir: string;
@@ -31,8 +31,8 @@ export class UploadStore {
     return readFile(p).catch(() => null);
   }
 
-  // Prüft das Bild (Format per Magic Bytes, maximale Pixelzahl), schneidet es auf das Kartenformat zu
-  // und speichert es neu kodiert als JPEG. Dabei gehen auch eingebettete Metadaten (EXIF/GPS) verloren.
+  // Checks the image (format via magic bytes, maximum pixel count), crops it to the card format
+  // and stores it re-encoded as JPEG. Embedded metadata (EXIF/GPS) is lost in the process too.
   async saveBackground(data: Buffer): Promise<string> {
     const info = probeImage(data);
     if (!info || info.type === 'gif') throw new Error('Only PNG, JPEG or WebP are allowed.');
@@ -80,7 +80,7 @@ function drawCover(ctx: DrawCtx, img: unknown, iw: number, ih: number, w: number
   ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, w, h);
 }
 
-// Karte zeichnen
+// Drawing the card
 
 export interface WelcomeCardData {
   username: string;
@@ -106,7 +106,7 @@ export async function renderWelcomeCard(cfg: WelcomeCardConfig, data: WelcomeCar
         drawCover(ctx, img, img.width, img.height, CARD_W, CARD_H);
         drewImage = true;
       } catch {
-        /* Fallback unten */
+        /* fallback below */
       }
     }
   }

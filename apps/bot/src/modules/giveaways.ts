@@ -74,7 +74,7 @@ export class GiveawayService {
     } catch (err) {
       log.warn(`Auslosung für Gewinnspiel #${g.id} fehlgeschlagen:`, (err as Error).message);
     }
-    // Vorzeitig beendet: die tatsächliche Endzeit anzeigen
+    // Ended early: show the actual end time
     const endsAt = Math.min(g.endsAt, Date.now());
     this.bot.repos.giveaways.finish(g.id, winners, endsAt);
     const ended = { ...g, ended: true, winners, endsAt };

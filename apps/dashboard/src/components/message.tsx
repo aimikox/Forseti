@@ -34,7 +34,7 @@ export function applyVars(text: string, vars: Record<string, string>): string {
   });
 }
 
-// Markdown (so, wie der Bot es in Matrix-HTML übersetzt)
+// Markdown (the way the bot translates it into Matrix HTML)
 
 type Resolve = (kind: '@' | '#', id: string) => string;
 
@@ -174,7 +174,7 @@ function renderInline(text: string, resolve: Resolve): ReactNode[] {
   return out;
 }
 
-// Vorschau
+// Preview
 
 function imageSrc(link: string): string | null {
   const url = link.trim();
@@ -369,7 +369,7 @@ export function PlaceholderHelp({
   extra = [],
   items,
 }: {
-  extra?: [string, string][] /** Ersetzt die Standardliste */;
+  extra?: [string, string][] /** Replaces the default list */;
   items?: [string, string][];
 }) {
   const base: [string, string][] = items ?? [

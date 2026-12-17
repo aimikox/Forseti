@@ -3,9 +3,9 @@ import { request as httpRequest, type IncomingMessage } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { BlockList, isIP } from 'node:net';
 
-// Lädt fremde Bild-Links (z. B. aus Nachrichten des Dashboards). Weil Platzhalter wie {args} Nutzereingaben enthalten können,
-// sind private und lokale Adressen gesperrt, sonst könnte der Bot als Sprungbrett ins interne Netz dienen.
-// Geprüft wird die Adresse, mit der wirklich verbunden wird (kein zweites DNS-Nachschlagen dazwischen).
+// Loads external image links (e.g. from dashboard messages). Because placeholders like {args} can contain user input,
+// private and local addresses are blocked, otherwise the bot could serve as a stepping stone into the internal network.
+// The address that is actually connected to is checked (no second DNS lookup in between).
 const blocked = new BlockList();
 for (const [net, prefix] of [
   ['0.0.0.0', 8],
@@ -80,7 +80,7 @@ function open(url: URL, timeoutMs: number): Promise<IncomingMessage> {
   });
 }
 
-// Lädt eine öffentliche http(s)-Adresse. null bei Fehler, zu großer Datei oder gesperrtem Ziel.
+// Loads a public http(s) address. null on error, a file that is too large or a blocked target.
 export async function fetchPublic(
   link: string,
   maxBytes: number,

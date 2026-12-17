@@ -17,10 +17,10 @@ export interface PowerLevels {
 export interface RoomState {
   id: MatrixId;
   isSpace: boolean;
-  // `type` aus m.room.create (z. B. m.space, m.policy)
+  // `type` from m.room.create (e.g. m.space, m.policy)
   roomType: string | null;
   serverAcl: Json | null;
-  // Direktnachricht (steht so in der Einladung), gilt schon, bevor `m.direct` gespeichert ist
+  // Direct message (says so in the invite), applies even before `m.direct` is stored
   direct: boolean;
   name: string | null;
   alias: string | null;
@@ -29,7 +29,7 @@ export interface RoomState {
   avatar: string | null;
   createdAt: number | null;
   creator: MatrixId | null;
-  // Ab Raumversion 12 haben Ersteller unbegrenzte Rechte und stehen nicht mehr in den Power-Levels.
+  // From room version 12 on, creators have unlimited power and are no longer listed in the power levels.
   privilegedCreators: MatrixId[];
   version: string;
   power: PowerLevels | null;
@@ -42,7 +42,7 @@ export interface RoomState {
   joinedCount: number;
 }
 
-// Rechte von Erstellern ab Raumversion 12; als Zahl darstellbar (JSON kennt kein Infinity).
+// Power of creators from room version 12 on; representable as a number (JSON has no Infinity).
 export const UNLIMITED_POWER = 999;
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v : null);
@@ -53,7 +53,7 @@ const num = (v: unknown): number | undefined => {
 
 export class RoomStore {
   readonly rooms = new Map<MatrixId, RoomState>();
-  // true, wenn sich etwas geändert hat, das die Liste der Spaces und Räume betrifft
+  // true if something changed that affects the list of spaces and rooms
   dirty = false;
 
   ensure(id: MatrixId): RoomState {
@@ -89,7 +89,7 @@ export class RoomStore {
     return r;
   }
 
-  // Räume, deren Mitgliederzahl noch fehlt (Synapse schickt sie nur bei Änderungen).
+  // Rooms whose member count is still missing (Synapse only sends it on changes).
   uncounted(): RoomState[] {
     return [...this.rooms.values()].filter((r) => !r.joinedCount && !r.direct);
   }
@@ -212,7 +212,7 @@ export class RoomStore {
     const isChild = new Set<MatrixId>();
     for (const r of this.rooms.values()) if (r.isSpace) for (const id of r.children.keys()) if (id !== r.id) isChild.add(id);
 
-    // Feste Reihenfolge, sonst könnte der zuständige Space eines Raums nach einem Neustart ein anderer sein
+    // Fixed order, otherwise the space responsible for a room could be a different one after a restart
     const spaces = [...this.rooms.values()]
       .filter((r) => r.isSpace)
       .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0) || (a.id < b.id ? -1 : 1));

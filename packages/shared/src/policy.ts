@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { userId } from './settings.js';
 
-// Policy-Listen nach MSC2313, kompatibel mit Draupnir und Mjölnir
+// Policy lists according to MSC2313, compatible with Draupnir and Mjölnir
 
 export const POLICY_KINDS = ['user', 'room', 'server'] as const;
 export type PolicyKind = (typeof POLICY_KINDS)[number];
@@ -9,17 +9,17 @@ export type PolicyKind = (typeof POLICY_KINDS)[number];
 export const POLICY_RECOMMENDATIONS = ['ban', 'takedown', 'allow'] as const;
 export type PolicyRecommendation = (typeof POLICY_RECOMMENDATIONS)[number];
 
-// Raum-ID, Alias oder matrix.to-Link
+// Room ID, alias or matrix.to link
 export const ROOM_REF_RE = /^(?:![^\s<>"]+|#[^\s:<>"]+:[^\s<>"]+|https:\/\/matrix\.to\/#\/[^\s<>"]+)$/;
 const roomRef = z.string().trim().max(500).regex(ROOM_REF_RE, 'Enter a room ID (!…), an alias (#name:server.tld) or a matrix.to link');
 
 export const policyGlobalSchema = z.object({
-  // Diese Konten dürfen Policy- und Takedown-Befehle benutzen (zusätzlich zu BOT_OWNER_IDS)
+  // These accounts may use policy and takedown commands (in addition to BOT_OWNER_IDS)
   adminUserIds: z.array(userId).max(20),
-  // Takedown-Regeln für Räume aus abonnierten Listen auf dem eigenen Homeserver umsetzen
+  // Apply room takedown rules from subscribed lists on the own homeserver
   applyRoomTakedowns: z.boolean(),
-  // Eigene Raum-Takedowns nur als SHA-256 veröffentlichen, damit die Liste keine Wegweiser zu illegalen Inhalten enthält.
-  // Server und Nutzer stehen immer im Klartext drin, sonst könnten Draupnir und Mjölnir sie nicht übernehmen.
+  // Publish own room takedowns only as SHA-256, so the list contains no signposts to illegal content.
+  // Servers and users are always in plain text, otherwise Draupnir and Mjölnir couldn't adopt them.
   hashTakedowns: z.boolean(),
 });
 export type PolicyGlobalConfig = z.infer<typeof policyGlobalSchema>;
@@ -28,7 +28,7 @@ export const defaultPolicyGlobal = (): PolicyGlobalConfig => ({ adminUserIds: []
 
 export const policyCreateSchema = z.object({
   name: z.string().trim().min(1, 'Please enter a name.').max(255),
-  // Lokaler Teil des Alias (#…:server), leer = ohne Alias
+  // Local part of the alias (#…:server), empty = no alias
   alias: z
     .string()
     .trim()
@@ -44,7 +44,7 @@ export type PolicyCreate = z.infer<typeof policyCreateSchema>;
 
 export const policyRuleInputSchema = z.object({
   kind: z.enum(POLICY_KINDS),
-  // Matrix-ID, Raum-ID/Alias oder Servername; * und ? als Platzhalter erlaubt
+  // Matrix ID, room ID/alias or server name; * and ? allowed as wildcards
   entity: z.string().trim().min(1, 'Please enter an entity.').max(500),
   recommendation: z.enum(['ban', 'takedown', 'allow']),
   reason: z.string().trim().max(500),
@@ -58,7 +58,7 @@ export const takedownInputSchema = z.object({
   reason: z.string().trim().max(500),
 });
 
-// Whitelist: lokal (nicht veröffentlicht), wird vor allen Bann-, ACL- und Takedown-Regeln geprüft
+// Whitelist: local (not published), checked before all ban, ACL and takedown rules
 export const whitelistInputSchema = z.object({
   entity: z.string().trim().min(1, 'Please enter an entity.').max(500),
   note: z.string().trim().max(500),
@@ -67,7 +67,7 @@ export const whitelistRemoveSchema = z.object({ entity: z.string().trim().min(1,
 
 export interface WhitelistEntry {
   kind: PolicyKind;
-  // Raum-ID (Aliase werden beim Eintragen aufgelöst), Matrix-ID oder Servername; * und ? bei Nutzern und Servern
+  // Room ID (aliases are resolved when added), Matrix ID or server name; * and ? for users and servers
   entity: string;
   name: string | null;
   note: string;
@@ -75,7 +75,7 @@ export interface WhitelistEntry {
   at: number;
 }
 
-// Was beim Eintragen rückwirkend freigegeben wurde
+// What was retroactively released when the entry was added
 export interface WhitelistRelease {
   takedowns: number;
   rooms: number;
@@ -88,7 +88,7 @@ export interface PolicyRuleInfo {
   stateKey: string;
   kind: PolicyKind;
   recommendation: PolicyRecommendation | 'unknown';
-  // null = nur als Hash veröffentlicht
+  // null = only published as a hash
   entity: string | null;
   hash: string | null;
   reason: string;
@@ -103,7 +103,7 @@ export interface PolicyListInfo {
   shortcode: string | null;
   own: boolean;
   joined: boolean;
-  // Der Bot darf in die Liste schreiben
+  // The bot may write to the list
   canWrite: boolean;
   rules: { user: number; room: number; server: number };
   error: string | null;
@@ -115,19 +115,19 @@ export interface TakedownEntry {
   target: string;
   name: string | null;
   reason: string;
-  // 'manual' = per Befehl/Dashboard, sonst Raum-ID der Liste
+  // 'manual' = via command/dashboard, otherwise the room ID of the list
   source: string;
   by: string;
   at: number;
-  // Synapse-Löschauftrag
+  // Synapse delete job
   deleteId: string | null;
   state: 'done' | 'pending' | 'failed' | 'policy';
   error: string | null;
-  // Server-Takedown: Räume dieses Servers, die der Bot auf dem eigenen Homeserver gesperrt hat
+  // Server takedown: rooms of this server that the bot blocked on the own homeserver
   rooms?: string[];
-  // Server/Nutzer: Forseti hat zusätzlich eine m.ban-Regel veröffentlicht (Mjölnir kennt keine Takedowns), die beim Aufheben mit entfernt wird
+  // Server/user: Forseti also published an m.ban rule (Mjölnir knows no takedowns), which is removed too when lifting
   banRule?: boolean;
-  // Nur in der Status-Antwort: Anzahl statt der ganzen Liste
+  // Only in the status response: count instead of the whole list
   roomCount?: number;
 }
 
@@ -144,10 +144,10 @@ export interface PolicyStatus {
 }
 
 export interface PolicyGuildStatus {
-  // Server, die gerade per ACL ausgesperrt würden
+  // Servers that would currently be locked out via ACL
   deny: string[];
   rooms: { id: string; name: string; denied: number; inSync: boolean; canEdit: boolean }[];
-  // Mitglieder, die eine Regel trifft (noch nicht gebannt)
+  // Members hit by a rule (not banned yet)
   matches: { userId: string; reason: string; list: string }[];
 }
 

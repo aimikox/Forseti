@@ -12,7 +12,7 @@ import type {
 } from '../matrix/types.js';
 import type { Bot } from './bot.js';
 
-// admin = BOT_OWNER_IDS und die Bot-Admins aus dem Dashboard (Policy-Listen, Takedowns)
+// admin = BOT_OWNER_IDS and the bot admins from the dashboard (policy lists, takedowns)
 export type PermissionLevel = 'everyone' | 'mod' | 'admin';
 
 export interface CommandContext {
@@ -52,7 +52,7 @@ export interface MessageEventContext {
 export interface BotModule {
   readonly name: string;
   commands?: Command[];
-  // true zurückgeben, um die weitere Verarbeitung (Befehle, XP) zu stoppen
+  // Return true to stop further processing (commands, XP)
   onMessage?(ctx: MessageEventContext): Promise<boolean | undefined>;
   onRawMessage?(message: MessageCreateEvent, update: boolean): void;
   onActivity?(guildId: string, userId: string, at: number): void;
@@ -64,10 +64,10 @@ export interface BotModule {
   onReactionRemove?(e: ReactionEvent & { guild_id: string }): Promise<void>;
   onTick?(now: number): Promise<void>;
   onReady?(): Promise<void>;
-  // Zustands-Event in irgendeinem Raum des Bots (außer Mitgliedschaften)
+  // State event in any room of the bot (except memberships)
   onRoomState?(roomId: string, ev: MatrixEvent): void;
   onRoomLeave?(roomId: string): void;
-  // Jemand ist einem Raum eines Space beigetreten (oder eingeladen/klopft an). true = wurde bestraft, nicht weiter begrüßen.
+  // Someone joined a room of a space (or was invited / knocks). true = was sanctioned, don't welcome.
   onMembership?(guildId: string, roomId: string, userId: string, membership: string): Promise<boolean>;
 }
 

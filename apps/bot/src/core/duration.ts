@@ -10,7 +10,7 @@ const UNITS: Record<string, number> = {
   w: 604_800_000,
 };
 
-// Wandelt "1h30m", "10m", "2d" oder "1w" in Millisekunden um. Gibt null zurück, wenn ungültig.
+// Turns "1h30m", "10m", "2d" or "1w" into milliseconds. Returns null if invalid.
 export function parseDuration(input: string | undefined): number | null {
   if (!input) return null;
   const re = /(\d+)\s*(sek|min|std|s|m|h|d|t|w)/gi;
@@ -18,7 +18,7 @@ export function parseDuration(input: string | undefined): number | null {
   let consumed = 0;
   for (const match of input.matchAll(re)) {
     total += Number(match[1]) * (UNITS[match[2]!.toLowerCase()] ?? 0);
-    // Leerzeichen zwischen Zahl und Einheit nicht mitzählen, sonst passt der Vergleich unten nie
+    // Don't count spaces between number and unit, otherwise the comparison below never matches
     consumed += match[0].replace(/\s+/g, '').length;
   }
   if (consumed !== input.replace(/\s+/g, '').length || total <= 0) return null;

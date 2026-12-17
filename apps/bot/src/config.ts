@@ -53,10 +53,10 @@ export interface AppConfig {
   };
 }
 
-// TRUST_PROXY: `false` (Standard), `true` = genau ein Reverse-Proxy davor, eine Zahl = so viele Proxys,
-// oder eine kommagetrennte Liste vertrauenswürdiger Proxy-Adressen/-Netze.
-// Wichtig: niemals allen X-Forwarded-For-Einträgen vertrauen, sonst kann jeder Client seine IP fälschen
-// und so die Login-Sperre umgehen.
+// TRUST_PROXY: `false` (default), `true` = exactly one reverse proxy in front, a number = that many proxies,
+// or a comma-separated list of trusted proxy addresses/networks.
+// Important: never trust every X-Forwarded-For entry, otherwise any client can fake its IP
+// and get around the login lockout.
 function envTrustProxy(): false | number | string[] {
   const v = process.env.TRUST_PROXY?.trim().toLowerCase();
   if (!v || ['0', 'false', 'no', 'nein', 'off'].includes(v)) return false;
@@ -73,7 +73,7 @@ function envInt(name: string, fallback: number, min: number, max: number): numbe
 
 const USER_ID = /^@[^\s:]+:\S+$/;
 
-// Liste von Matrix-IDs; Tippfehler sollen beim Start auffallen und nicht erst, wenn niemand gepingt wird.
+// List of Matrix IDs; typos should show up at startup, not only when nobody gets pinged.
 function envUserIds(name: string): string[] {
   const ids = envList(name);
   for (const id of ids) if (!USER_ID.test(id)) throw new Error(`${name}: „${id}“ ist keine Matrix-ID (Format @name:server.tld).`);

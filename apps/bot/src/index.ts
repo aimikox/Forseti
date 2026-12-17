@@ -47,7 +47,7 @@ async function main(): Promise<void> {
   };
 
   bot
-    // Zuerst, damit gesperrte Konten gebannt werden, bevor andere Module sie begrüßen
+    // First, so blocked accounts are banned before other modules welcome them
     .use(createPolicyModule(bot, services.policy, services.moderation))
     .use(createAutomodModule(bot, services.moderation))
     .use(createGeneralModule(bot))
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
     .use(createGuardModule(services.guard))
     .use(createUpdatesModule(bot));
 
-  // Dashboard zuerst starten, damit es auch erreichbar ist, wenn der Homeserver gerade nicht antwortet.
+  // Start the dashboard first, so it is reachable even when the homeserver is not answering.
   const web = await startWebServer(bot, services);
   bot.start().catch((err) => log.error('Bot-Start fehlgeschlagen:', err));
 

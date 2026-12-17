@@ -1,9 +1,9 @@
-// Setzt das Dashboard-Admin-Konto zurück (z. B. wenn Passwort UND 2FA-Gerät UND Backup-Codes verloren sind).
-// Danach erscheint im Dashboard wieder die Ersteinrichtung; der neue Einrichtungscode steht im Log.
-// Bot-Einstellungen, Level usw. bleiben erhalten.
+// Resets the dashboard admin account (e.g. when the password AND the 2FA device AND the backup codes are lost).
+// The dashboard then shows the first-time setup again; the new setup code is in the log.
+// Bot settings, levels etc. are kept.
 //
 // Docker:  docker compose exec bot node apps/bot/scripts/reset-admin.mjs --yes
-// Lokal:   node apps/bot/scripts/reset-admin.mjs --yes
+// Local:   node apps/bot/scripts/reset-admin.mjs --yes
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';

@@ -42,8 +42,8 @@ export interface ImageInfo {
   height: number;
 }
 
-// Erkennt das Format an den Magic Bytes und liest die Abmessungen aus dem Header,
-// ohne das Bild zu dekodieren (Schutz vor „Dekompressionsbomben“).
+// Detects the format from the magic bytes and reads the dimensions from the header
+// without decoding the image (protection against "decompression bombs").
 export function probeImage(buf: Buffer): ImageInfo | null {
   if (buf.length < 24) return null;
   // PNG
@@ -68,7 +68,7 @@ export function probeImage(buf: Buffer): ImageInfo | null {
     }
     return null;
   }
-  // JPEG: SOF-Marker suchen
+  // JPEG: look for the SOF marker
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
     let i = 2;
     while (i + 9 < buf.length) {

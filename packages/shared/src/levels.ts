@@ -12,7 +12,7 @@ export function levelFromXp(totalXp: number): { level: number; levelXp: number; 
   return { level, levelXp: remaining, levelXpNeeded: xpToNextLevel(level) };
 }
 
-// Gesamt-XP, die für das Erreichen von `level` nötig ist.
+// Total XP needed to reach `level`.
 export function totalXpForLevel(level: number): number {
   let total = 0;
   for (let l = 0; l < level; l++) total += xpToNextLevel(l);

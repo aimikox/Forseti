@@ -18,7 +18,7 @@ function memoryKv(): KvRepo {
   } as unknown as KvRepo;
 }
 
-// Nur was PolicyService für Regeln, Whitelist und die Takedown-Prüfung braucht; kein Netzwerk
+// Only what PolicyService needs for rules, whitelist and the takedown check; no network
 function fakeBot(): Bot {
   const kv = memoryKv();
   kv.set('policy.own', LIST);

@@ -10,13 +10,13 @@ const MAX_PER_ROOM = 5000;
 
 export interface RedactOptions {
   limitPerRoom?: number;
-  // nur in diesem Raum statt im ganzen Space
+  // only in this room instead of the whole space
   roomId?: MatrixId;
   reason?: string;
 }
 
-// Löscht die Nachrichten eines Nutzers in allen Räumen eines Space (oder in einem Raum).
-// Fehlt in einem Raum das Recht, geht es mit dem nächsten weiter.
+// Deletes a user's messages in all rooms of a space (or in one room).
+// If the permission is missing in a room, it continues with the next one.
 export async function redactUser(bot: Bot, guildId: MatrixId, userId: MatrixId, opts: RedactOptions = {}): Promise<RedactResult> {
   const rooms = opts.roomId ? [opts.roomId] : bot.cache.roomsOf(guildId).filter((id) => !bot.rooms.rooms.get(id)?.isSpace);
   const limit = Math.min(opts.limitPerRoom || MAX_PER_ROOM, MAX_PER_ROOM);
