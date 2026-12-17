@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createLogger } from '../logger.js';
-import { MatrixApiError, path, type MatrixHttp } from './http.js';
+import { MatrixApiError, type MatrixHttp, path } from './http.js';
 import type { EncryptedFile, Json, MatrixEvent, MatrixId, SyncResponse } from './types.js';
 
 const log = createLogger('crypto');
@@ -117,7 +117,10 @@ export class CryptoEngine {
         res = await this.http.post('/_matrix/client/v3/keys/claim', body, { retry: true, timeoutMs: 60_000 });
         break;
       case RequestType.ToDevice:
-        res = await this.http.put(path`/_matrix/client/v3/sendToDevice/${req.eventType!}/${req.txnId ?? req.id}`, body.messages ? body : { messages: body });
+        res = await this.http.put(
+          path`/_matrix/client/v3/sendToDevice/${req.eventType!}/${req.txnId ?? req.id}`,
+          body.messages ? body : { messages: body },
+        );
         break;
       case RequestType.SignatureUpload:
         res = await this.http.post('/_matrix/client/v3/keys/signatures/upload', body.signed_keys ?? body, { retry: true });
@@ -142,10 +145,13 @@ export class CryptoEngine {
       const settings = new EncryptionSettings();
       settings.historyVisibility = (VISIBILITY[historyVisibility] ?? VISIBILITY.shared!) as never;
       // Die Bibliothek rechnet in Mikrosekunden, Matrix in Millisekunden
-      if (typeof encryption.rotation_period_ms === 'number') settings.rotationPeriod = BigInt(Math.round(encryption.rotation_period_ms)) * 1000n;
-      if (typeof encryption.rotation_period_msgs === 'number') settings.rotationPeriodMessages = BigInt(Math.round(encryption.rotation_period_msgs));
+      if (typeof encryption.rotation_period_ms === 'number')
+        settings.rotationPeriod = BigInt(Math.round(encryption.rotation_period_ms)) * 1000n;
+      if (typeof encryption.rotation_period_msgs === 'number')
+        settings.rotationPeriodMessages = BigInt(Math.round(encryption.rotation_period_msgs));
       const room = new RoomId(roomId);
-      for (const req of (await this.machine.shareRoomKey(room, users, settings)) as unknown as OutgoingRequest[]) await this.sendRequest(req);
+      for (const req of (await this.machine.shareRoomKey(room, users, settings)) as unknown as OutgoingRequest[])
+        await this.sendRequest(req);
       return JSON.parse(await this.machine.encryptRoomEvent(room, type, JSON.stringify(content))) as Json;
     });
   }
@@ -209,7 +215,8 @@ export class CryptoEngine {
     try {
       await this.http.post(url, keys);
     } catch (err) {
-      const session = err instanceof MatrixApiError && err.status === 401 ? (err.body as { session?: string } | undefined)?.session : undefined;
+      const session =
+        err instanceof MatrixApiError && err.status === 401 ? (err.body as { session?: string } | undefined)?.session : undefined;
       if (!session || !password) throw err;
       await this.http.post(url, {
         ...keys,

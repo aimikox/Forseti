@@ -4,7 +4,23 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { ChannelSelect, EmojiInput, useRoomName } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Empty, Field, Grid, NumberInput, PageHeader, SaveBar, Select, TextArea, TextInput, Toggle, formatDate, relative } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Empty,
+  Field,
+  formatDate,
+  Grid,
+  NumberInput,
+  PageHeader,
+  relative,
+  SaveBar,
+  Select,
+  TextArea,
+  TextInput,
+  Toggle,
+} from '../components/ui';
 import { useGuild, useSection } from '../context';
 import { t } from '../i18n';
 
@@ -73,9 +89,19 @@ export function GiveawaysPage() {
     <>
       <PageHeader
         title={t('Gewinnspiele')}
-        description={t('Mitglieder nehmen per Reaktion teil, Gewinner werden automatisch ausgelost. Im Chat: {example}', { example: `${p}giveaway 1d 1 ${t('Preis')}` })}
+        description={t('Mitglieder nehmen per Reaktion teil, Gewinner werden automatisch ausgelost. Im Chat: {example}', {
+          example: `${p}giveaway 1d 1 ${t('Preis')}`,
+        })}
         icon={PartyPopper}
-        actions={module.draft && <Toggle checked={module.draft.enabled} onChange={(enabled) => module.update({ enabled })} label={module.draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+        actions={
+          module.draft && (
+            <Toggle
+              checked={module.draft.enabled}
+              onChange={(enabled) => module.update({ enabled })}
+              label={module.draft.enabled ? t('Aktiv') : t('Inaktiv')}
+            />
+          )
+        }
       />
       {module.draft && (
         <Card>
@@ -124,7 +150,8 @@ export function GiveawaysPage() {
                 <div className="list-main">
                   <strong>{g.prize}</strong>
                   <div className="muted small">
-                    {roomName(g.channelId)} · {t('{n} Gewinner', { n: g.winnerCount })} · {g.ended ? t('endete {when}', { when: formatDate(g.endsAt) }) : t('endet {when}', { when: relative(g.endsAt) })}
+                    {roomName(g.channelId)} · {t('{n} Gewinner', { n: g.winnerCount })} ·{' '}
+                    {g.ended ? t('endete {when}', { when: formatDate(g.endsAt) }) : t('endet {when}', { when: relative(g.endsAt) })}
                   </div>
                   {g.ended && (
                     <div className="small">

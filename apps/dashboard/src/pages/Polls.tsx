@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { ChannelSelect } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Empty, Field, Grid, NumberInput, PageHeader, SaveBar, TextInput, Toggle, relative } from '../components/ui';
+import { Badge, Button, Card, Empty, Field, Grid, NumberInput, PageHeader, relative, SaveBar, TextInput, Toggle } from '../components/ui';
 import { useGuild, useSection } from '../context';
 import { t } from '../i18n';
 
@@ -58,9 +58,19 @@ export function PollsPage() {
     <>
       <PageHeader
         title={t('Umfragen')}
-        description={t('Schnelle Abstimmungen per Reaktion. Im Chat: {example}', { example: `${settings?.general.prefix}poll 1h ${t('Frage | Option A | Option B')}` })}
+        description={t('Schnelle Abstimmungen per Reaktion. Im Chat: {example}', {
+          example: `${settings?.general.prefix}poll 1h ${t('Frage | Option A | Option B')}`,
+        })}
         icon={Vote}
-        actions={module.draft && <Toggle checked={module.draft.enabled} onChange={(enabled) => module.update({ enabled })} label={module.draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+        actions={
+          module.draft && (
+            <Toggle
+              checked={module.draft.enabled}
+              onChange={(enabled) => module.update({ enabled })}
+              label={module.draft.enabled ? t('Aktiv') : t('Inaktiv')}
+            />
+          )
+        }
       />
       {module.draft && (
         <Card>
@@ -89,7 +99,13 @@ export function PollsPage() {
           {options.map((o, i) => (
             <div key={i} className="row-inline">
               <span className="option-num">{NUMBERS[i]}</span>
-              <input className="input" value={o} maxLength={100} placeholder={t('Option {n}', { n: i + 1 })} onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))} />
+              <input
+                className="input"
+                value={o}
+                maxLength={100}
+                placeholder={t('Option {n}', { n: i + 1 })}
+                onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))}
+              />
               {options.length > 2 && (
                 <Button small variant="ghost" onClick={() => setOptions(options.filter((_, j) => j !== i))}>
                   ✕
@@ -122,7 +138,12 @@ export function PollsPage() {
                   <div className="list-main">
                     <strong>{p.question}</strong>
                     <div className="muted small">
-                      #{channelName(p.channelId)} · {p.ended ? t('beendet · {n} Stimmen', { n: total }) : p.endsAt ? t('endet {when}', { when: relative(p.endsAt) }) : t('ohne Zeitlimit')}
+                      #{channelName(p.channelId)} ·{' '}
+                      {p.ended
+                        ? t('beendet · {n} Stimmen', { n: total })
+                        : p.endsAt
+                          ? t('endet {when}', { when: relative(p.endsAt) })
+                          : t('ohne Zeitlimit')}
                     </div>
                     {p.results && (
                       <div className="poll-results">

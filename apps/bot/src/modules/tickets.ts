@@ -2,9 +2,9 @@ import type { Ticket } from '@forseti/shared';
 import type { Bot } from '../core/bot.js';
 import { COLORS, emojiMatches, imageUrl, mention, parseUserId, renderTemplate, renderText } from '../core/format.js';
 import type { BotModule, Command, CommandContext } from '../core/types.js';
+import { createLogger } from '../logger.js';
 import { MatrixApiError } from '../matrix/rest.js';
 import type { ApiMessage } from '../matrix/types.js';
-import { createLogger } from '../logger.js';
 import { userVars } from './welcome.js';
 
 const log = createLogger('tickets');
@@ -47,7 +47,11 @@ export class TicketService {
     const content = renderText(cfg.panelText, vars).trim() || `React with ${cfg.panelEmoji.trim()} to open a ticket.`;
     const old = this.panelMessage(guildId);
     if (old) await this.bot.rest.deleteMessage(old.channelId, old.messageId).catch(() => undefined);
-    const msg = await this.bot.rest.sendMessage(cfg.panelChannelId, { content, image: imageUrl(cfg.panelImageUrl, vars), msgtype: 'm.text' });
+    const msg = await this.bot.rest.sendMessage(cfg.panelChannelId, {
+      content,
+      image: imageUrl(cfg.panelImageUrl, vars),
+      msgtype: 'm.text',
+    });
     await this.bot.rest.addReaction(cfg.panelChannelId, msg.id, cfg.panelEmoji.trim());
     this.savePanel(guildId, cfg.panelChannelId, msg.id);
     return msg;
@@ -107,7 +111,9 @@ export class TicketService {
     this.bot.refreshGuilds();
     void (async () => {
       for (const u of support.slice(FIRST_INVITES)) {
-        await this.bot.rest.invite(channelId, u).catch((err) => log.warn(`Einladung von ${u} ins Ticket fehlgeschlagen:`, (err as Error).message));
+        await this.bot.rest
+          .invite(channelId, u)
+          .catch((err) => log.warn(`Einladung von ${u} ins Ticket fehlgeschlagen:`, (err as Error).message));
       }
     })();
     const vars = {
@@ -130,7 +136,7 @@ export class TicketService {
 
   async close(channelId: string, closedBy: string): Promise<boolean> {
     const ticket = this.bot.repos.tickets.byChannel(channelId);
-    if (!ticket || ticket.status !== 'open' || this.closing.has(channelId)) return false;
+    if (ticket?.status !== 'open' || this.closing.has(channelId)) return false;
     this.closing.add(channelId);
     try {
       await this.finish(ticket, closedBy);
@@ -214,7 +220,11 @@ export function createTicketsModule(bot: Bot, service: TicketService): BotModule
       module: 'tickets',
       async run(ctx) {
         const res = await service.open(ctx.guildId, ctx.author.id, ctx.channelId);
-        await ctx.reply(res.error ? fail(res.error) : { boxes: [{ description: `🎫 Your ticket: ${mention.channel(res.channelId!)}`, color: COLORS.success }] });
+        await ctx.reply(
+          res.error
+            ? fail(res.error)
+            : { boxes: [{ description: `🎫 Your ticket: ${mention.channel(res.channelId!)}`, color: COLORS.success }] },
+        );
       },
     },
     {
@@ -247,7 +257,8 @@ export function createTicketsModule(bot: Bot, service: TicketService): BotModule
         const userId = parseUserId(ctx.args[0]);
         if (!userId) return void (await ctx.reply(fail('Please name a member.')));
         const current = await bot.rest.membership(ctx.channelId, userId);
-        if (current?.membership === 'join' || current?.membership === 'invite') return void (await ctx.reply(fail('This member is already here.')));
+        if (current?.membership === 'join' || current?.membership === 'invite')
+          return void (await ctx.reply(fail('This member is already here.')));
         await bot.rest.invite(ctx.channelId, userId);
         await ctx.reply({ boxes: [{ description: `✅ ${mention.user(userId)} was invited.`, color: COLORS.success }] });
       },

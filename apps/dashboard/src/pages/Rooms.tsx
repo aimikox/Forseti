@@ -1,10 +1,37 @@
-import { POWER_ACTIONS, USER_ID_RE, type GuildSummary, type PowerAction, type RoomCreate, type RoomDetail, type RoomInfo, type RoomMember, type RoomUpdate, type ServerRoom } from '@forseti/shared';
+import {
+  type GuildSummary,
+  POWER_ACTIONS,
+  type PowerAction,
+  type RoomCreate,
+  type RoomDetail,
+  type RoomInfo,
+  type RoomMember,
+  type RoomUpdate,
+  type ServerRoom,
+  USER_ID_RE,
+} from '@forseti/shared';
 import { AlertTriangle, ArrowLeft, DoorOpen, Hash, KeyRound, Layers, Lock, LogIn, Plus, Search, Settings2, UserPlus } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { api, enc } from '../api';
-import { PowerSelect, UserListInput, powerLabel } from '../components/pickers';
+import { PowerSelect, powerLabel, UserListInput } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Confirm, Empty, Field, Grid, Loading, Modal, PageHeader, Select, Tabs, TextArea, TextInput, Toggle } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Confirm,
+  Empty,
+  Field,
+  Grid,
+  Loading,
+  Modal,
+  PageHeader,
+  Select,
+  Tabs,
+  TextArea,
+  TextInput,
+  Toggle,
+} from '../components/ui';
 import { useGuild } from '../context';
 import { t } from '../i18n';
 
@@ -19,12 +46,20 @@ const JOIN_LABEL: Record<string, string> = {
 
 const ACTION_LABEL: Record<PowerAction, { label: string; hint?: string; short: string }> = {
   users_default: { label: t('Standard-Level neuer Mitglieder'), short: t('Standard') },
-  events_default: { label: t('Nachrichten senden'), hint: t('Höher als 0 = nur ausgewählte Mitglieder dürfen schreiben.'), short: t('schreiben') },
+  events_default: {
+    label: t('Nachrichten senden'),
+    hint: t('Höher als 0 = nur ausgewählte Mitglieder dürfen schreiben.'),
+    short: t('schreiben'),
+  },
   invite: { label: t('Mitglieder einladen'), short: t('einladen') },
   redact: { label: t('Nachrichten anderer löschen'), short: t('Nachrichten löschen') },
   kick: { label: t('Mitglieder kicken'), short: t('kicken') },
   ban: { label: t('Mitglieder bannen'), short: t('bannen') },
-  state_default: { label: t('Raum-Einstellungen ändern'), hint: t('Name, Thema, Bild und Ähnliches, wenn dafür nichts Eigenes festgelegt ist.'), short: t('Einstellungen ändern') },
+  state_default: {
+    label: t('Raum-Einstellungen ändern'),
+    hint: t('Name, Thema, Bild und Ähnliches, wenn dafür nichts Eigenes festgelegt ist.'),
+    short: t('Einstellungen ändern'),
+  },
   'notifications.room': { label: t('Alle mit @room benachrichtigen'), short: '@room' },
 };
 
@@ -83,7 +118,10 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
     const inSpace = (r: RoomInfo, id: string) => r.id === id || r.settingsFrom === id || r.settingsOptions.includes(id);
     const inAny = (r: RoomInfo) => guilds.some((g) => inSpace(r, g.id));
     return {
-      spaces: guilds.map((g) => ({ guild: g, rooms: joined.filter((r) => inSpace(r, g.id)).sort((a, b) => Number(b.id === g.id) - Number(a.id === g.id)) })),
+      spaces: guilds.map((g) => ({
+        guild: g,
+        rooms: joined.filter((r) => inSpace(r, g.id)).sort((a, b) => Number(b.id === g.id) - Number(a.id === g.id)),
+      })),
       missing: (rooms ?? []).filter((r) => !r.joined).sort(byName),
       others: joined.filter((r) => !inAny(r) && !r.isDirect),
       direct: joined.filter((r) => !inAny(r) && r.isDirect),
@@ -94,7 +132,13 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
   const row = (r: RoomInfo, home: string | null = null) => (
     <RoomRow key={r.id} room={r} home={home} settingsFromName={r.settingsOptions.length > 1 ? guildName(r.settingsFrom) : null}>
       {r.missing.length > 0 && admin && (
-        <Button small variant="secondary" loading={busy === r.id} onClick={() => void takeAdmin(r.id)} title={t('Über die Synapse-Admin-API')}>
+        <Button
+          small
+          variant="secondary"
+          loading={busy === r.id}
+          onClick={() => void takeAdmin(r.id)}
+          title={t('Über die Synapse-Admin-API')}
+        >
           <KeyRound size={14} /> {t('Admin-Rechte holen')}
         </Button>
       )}
@@ -108,7 +152,9 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
     <>
       <PageHeader
         title={t('Räume & Rechte')}
-        description={t('Alle Räume und Spaces, in denen der Bot ist, nach Space sortiert. Rechte vergibst du hier als Power-Level, genau wie in Element.')}
+        description={t(
+          'Alle Räume und Spaces, in denen der Bot ist, nach Space sortiert. Rechte vergibst du hier als Power-Level, genau wie in Element.',
+        )}
         icon={Layers}
         actions={
           <>
@@ -130,13 +176,22 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
       ) : (
         <>
           {groups.spaces.map(({ guild, rooms: list }) => (
-            <Card key={guild.id} title={guild.name} description={guild.isSpace ? t('{n} Räume', { n: list.filter((r) => !r.isSpace).length }) : t('Einzelner Raum ohne Space')}>
+            <Card
+              key={guild.id}
+              title={guild.name}
+              description={guild.isSpace ? t('{n} Räume', { n: list.filter((r) => !r.isSpace).length }) : t('Einzelner Raum ohne Space')}
+            >
               <div className="list">{list.map((r) => row(r, guild.id))}</div>
             </Card>
           ))}
 
           {groups.missing.length > 0 && (
-            <Card title={t('Hier fehlt der Bot')} description={t('Diese Räume stehen in einem deiner Spaces, aber der Bot ist nicht Mitglied. Dort antwortet er nicht und moderiert nicht.')}>
+            <Card
+              title={t('Hier fehlt der Bot')}
+              description={t(
+                'Diese Räume stehen in einem deiner Spaces, aber der Bot ist nicht Mitglied. Dort antwortet er nicht und moderiert nicht.',
+              )}
+            >
               <div className="list">
                 {groups.missing.map((r) => (
                   <RoomRow key={r.id} room={r}>
@@ -144,7 +199,13 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
                       <LogIn size={14} /> {t('Beitreten')}
                     </Button>
                     {admin && (
-                      <Button small variant="ghost" loading={busy === r.id} onClick={() => void takeAdmin(r.id)} title={t('Über die Synapse-Admin-API')}>
+                      <Button
+                        small
+                        variant="ghost"
+                        loading={busy === r.id}
+                        onClick={() => void takeAdmin(r.id)}
+                        title={t('Über die Synapse-Admin-API')}
+                      >
                         <KeyRound size={14} /> {t('Als Admin beitreten')}
                       </Button>
                     )}
@@ -196,12 +257,24 @@ function RoomList({ onOpen }: { onOpen(id: string): void }) {
   );
 }
 
-function RoomRow({ room: r, home = null, settingsFromName = null, children }: { room: RoomInfo; home?: string | null; settingsFromName?: string | null; children?: ReactNode }) {
+function RoomRow({
+  room: r,
+  home = null,
+  settingsFromName = null,
+  children,
+}: {
+  room: RoomInfo;
+  home?: string | null;
+  settingsFromName?: string | null;
+  children?: ReactNode;
+}) {
   const { meta } = useGuild();
   const primaryElsewhere = home !== null && r.settingsOptions.length > 1 && r.settingsFrom !== home;
   return (
     <div className="list-item room-row">
-      <span className="room-icon">{r.avatarUrl ? <img src={r.avatarUrl} alt="" /> : r.isSpace ? <Layers size={18} /> : <Hash size={18} />}</span>
+      <span className="room-icon">
+        {r.avatarUrl ? <img src={r.avatarUrl} alt="" /> : r.isSpace ? <Layers size={18} /> : <Hash size={18} />}
+      </span>
       <div className="list-main">
         <strong>{r.name}</strong>
         {r.alias && <span className="muted small"> {r.alias}</span>}
@@ -216,23 +289,44 @@ function RoomRow({ room: r, home = null, settingsFromName = null, children }: { 
           <span className="muted small">{t('{n} Mitglieder', { n: r.members })}</span>
           {r.joined && <span className="muted small">{t('Bot: {power}', { power: powerLabel(r.botPower) })}</span>}
         </div>
-        {r.joined && !r.isDirect && r.missing.length > 0 && <div className="small text-warning">{t('Der Bot darf hier nicht: {list}', { list: r.missing.map((a) => ACTION_LABEL[a].short).join(', ') })}</div>}
-        {primaryElsewhere && (
-          <div className="muted small">{t('Liegt in mehreren Spaces. Es gelten die Space-Einstellungen von „{space}“; unter „Verwalten“ kannst du das ändern.', { space: settingsFromName ?? '?' })}</div>
+        {r.joined && !r.isDirect && r.missing.length > 0 && (
+          <div className="small text-warning">
+            {t('Der Bot darf hier nicht: {list}', { list: r.missing.map((a) => ACTION_LABEL[a].short).join(', ') })}
+          </div>
         )}
-        {!r.joined && !meta?.synapseAdmin && r.joinRule !== 'public' && <div className="muted small">{t('Klappt „Beitreten“ nicht, lade den Bot im Raum ein.')}</div>}
+        {primaryElsewhere && (
+          <div className="muted small">
+            {t('Liegt in mehreren Spaces. Es gelten die Space-Einstellungen von „{space}“; unter „Verwalten“ kannst du das ändern.', {
+              space: settingsFromName ?? '?',
+            })}
+          </div>
+        )}
+        {!r.joined && !meta?.synapseAdmin && r.joinRule !== 'public' && (
+          <div className="muted small">{t('Klappt „Beitreten“ nicht, lade den Bot im Raum ein.')}</div>
+        )}
       </div>
       <div className="row-actions">{children}</div>
     </div>
   );
 }
 
-function ServerRooms({ busy, onTake, onJoin, reload }: { busy: string | null; onTake(id: string): Promise<void>; onJoin(id: string): Promise<void>; reload: unknown }) {
+function ServerRooms({
+  busy,
+  onTake,
+  onJoin,
+  reload,
+}: {
+  busy: string | null;
+  onTake(id: string): Promise<void>;
+  onJoin(id: string): Promise<void>;
+  reload: unknown;
+}) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState<string | null>(null);
   const [result, setResult] = useState<{ rooms: ServerRoom[]; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reload ist der Auslöser zum Neuladen von außen
   useEffect(() => {
     if (query === null) return;
     let stale = false;
@@ -250,7 +344,12 @@ function ServerRooms({ busy, onTake, onJoin, reload }: { busy: string | null; on
   }, [query, reload]);
 
   return (
-    <Card title={t('Räume auf dem Homeserver')} description={t('Nur für Synapse-Admins: Räume, in denen der Bot noch nicht ist. „Als Admin beitreten“ gibt ihm gleich volle Rechte, wenn dort jemand von deinem Homeserver Admin ist.')}>
+    <Card
+      title={t('Räume auf dem Homeserver')}
+      description={t(
+        'Nur für Synapse-Admins: Räume, in denen der Bot noch nicht ist. „Als Admin beitreten“ gibt ihm gleich volle Rechte, wenn dort jemand von deinem Homeserver Admin ist.',
+      )}
+    >
       <form
         className="load-row"
         onSubmit={(e) => {
@@ -258,42 +357,53 @@ function ServerRooms({ busy, onTake, onJoin, reload }: { busy: string | null; on
           setQuery(search.trim());
         }}
       >
-        <input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Name oder Adresse, leer = alle')} aria-label={t('Raum suchen')} />
+        <input
+          className="input"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t('Name oder Adresse, leer = alle')}
+          aria-label={t('Raum suchen')}
+        />
         <Button type="submit" small variant="secondary">
           <Search size={15} /> {t('Suchen')}
         </Button>
       </form>
       {error && <div className="alert alert-error mt">{error}</div>}
-      {result && !error && (
-        <>
-          {result.rooms.length === 0 ? (
-            <p className="muted small mt">{t('Keine Räume gefunden, in denen der Bot nicht schon ist.')}</p>
-          ) : (
-            <div className="list">
-              {result.rooms.map((r) => (
-                <div key={r.id} className="list-item">
-                  <div className="list-main">
-                    <strong>{r.name}</strong>
-                    <div className="muted small">
-                      {[r.alias, r.isSpace ? t('Space') : null, t('{n} Mitglieder', { n: r.members }), r.joinRule ? (JOIN_LABEL[r.joinRule] ?? r.joinRule) : null].filter(Boolean).join(' · ')}
-                    </div>
-                  </div>
-                  <div className="row-actions">
-                    {r.joinRule === 'public' && (
-                      <Button small variant="secondary" loading={busy === r.id} onClick={() => void onJoin(r.id)}>
-                        <LogIn size={14} /> {t('Beitreten')}
-                      </Button>
-                    )}
-                    <Button small variant="ghost" loading={busy === r.id} onClick={() => void onTake(r.id)}>
-                      <KeyRound size={14} /> {t('Als Admin beitreten')}
-                    </Button>
+      {result &&
+        !error &&
+        (result.rooms.length === 0 ? (
+          <p className="muted small mt">{t('Keine Räume gefunden, in denen der Bot nicht schon ist.')}</p>
+        ) : (
+          <div className="list">
+            {result.rooms.map((r) => (
+              <div key={r.id} className="list-item">
+                <div className="list-main">
+                  <strong>{r.name}</strong>
+                  <div className="muted small">
+                    {[
+                      r.alias,
+                      r.isSpace ? t('Space') : null,
+                      t('{n} Mitglieder', { n: r.members }),
+                      r.joinRule ? (JOIN_LABEL[r.joinRule] ?? r.joinRule) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
+                <div className="row-actions">
+                  {r.joinRule === 'public' && (
+                    <Button small variant="secondary" loading={busy === r.id} onClick={() => void onJoin(r.id)}>
+                      <LogIn size={14} /> {t('Beitreten')}
+                    </Button>
+                  )}
+                  <Button small variant="ghost" loading={busy === r.id} onClick={() => void onTake(r.id)}>
+                    <KeyRound size={14} /> {t('Als Admin beitreten')}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
     </Card>
   );
 }
@@ -334,7 +444,15 @@ function CreateDialog({ spaces, onClose, onDone }: { spaces: RoomInfo[]; onClose
   const { guildId, meta } = useGuild();
   const toast = useToast();
   const home = meta?.guild.isSpace ? guildId : null;
-  const [draft, setDraft] = useState<RoomCreate>({ name: '', topic: '', isSpace: false, access: home ? 'space' : 'invite', encrypted: false, parentId: home, adminUserIds: [] });
+  const [draft, setDraft] = useState<RoomCreate>({
+    name: '',
+    topic: '',
+    isSpace: false,
+    access: home ? 'space' : 'invite',
+    encrypted: false,
+    parentId: home,
+    adminUserIds: [],
+  });
   const [saving, setSaving] = useState(false);
   const set = (patch: Partial<RoomCreate>) => setDraft((d) => ({ ...d, ...patch }));
 
@@ -386,7 +504,16 @@ function CreateDialog({ spaces, onClose, onDone }: { spaces: RoomInfo[]; onClose
           <TextInput value={draft.topic} onChange={(topic) => set({ topic })} maxLength={4000} />
         </Field>
         <Field label={t('In diesen Space eintragen')}>
-          <select className="input select" value={draft.parentId ?? ''} onChange={(e) => set({ parentId: e.target.value || null, ...(e.target.value ? {} : draft.access === 'space' ? { access: 'invite' as const } : {}) })}>
+          <select
+            className="input select"
+            value={draft.parentId ?? ''}
+            onChange={(e) =>
+              set({
+                parentId: e.target.value || null,
+                ...(e.target.value ? {} : draft.access === 'space' ? { access: 'invite' as const } : {}),
+              })
+            }
+          >
             <option value="">{t('— kein Space —')}</option>
             {spaces.map((s) => (
               <option key={s.id} value={s.id}>
@@ -406,10 +533,20 @@ function CreateDialog({ spaces, onClose, onDone }: { spaces: RoomInfo[]; onClose
             ]}
           />
         </Field>
-        <Field label={t('Administratoren')} hint={t('Werden eingeladen und bekommen Power-Level 100. Trag dich hier selbst ein, sonst ist nur der Bot Admin.')}>
+        <Field
+          label={t('Administratoren')}
+          hint={t('Werden eingeladen und bekommen Power-Level 100. Trag dich hier selbst ein, sonst ist nur der Bot Admin.')}
+        >
           <UserListInput values={draft.adminUserIds} onChange={(adminUserIds) => set({ adminUserIds })} max={20} />
         </Field>
-        {!draft.isSpace && <Toggle checked={draft.encrypted} onChange={(encrypted) => set({ encrypted })} label={t('Verschlüsseln')} description={t('Lässt sich später nicht wieder abschalten.')} />}
+        {!draft.isSpace && (
+          <Toggle
+            checked={draft.encrypted}
+            onChange={(encrypted) => set({ encrypted })}
+            label={t('Verschlüsseln')}
+            description={t('Lässt sich später nicht wieder abschalten.')}
+          />
+        )}
       </form>
     </Modal>
   );
@@ -487,10 +624,18 @@ function RoomView({ roomId, onBack }: { roomId: string; onBack(): void }) {
       {room.missing.length > 0 && !room.isDirect && (
         <div className="alert alert-warning row between wrap gap">
           <span>
-            {t('Der Bot hat hier {power} und darf nicht: {list}. Gib ihm in Element Power-Level 100.', { power: powerLabel(room.botPower), list: room.missing.map((a) => ACTION_LABEL[a].short).join(', ') })}
+            {t('Der Bot hat hier {power} und darf nicht: {list}. Gib ihm in Element Power-Level 100.', {
+              power: powerLabel(room.botPower),
+              list: room.missing.map((a) => ACTION_LABEL[a].short).join(', '),
+            })}
           </span>
           {room.synapseAdmin && (
-            <Button small variant="secondary" loading={busy} onClick={() => void run(() => api.post(`${path}/take-admin`), t('Der Bot hat jetzt Admin-Rechte'))}>
+            <Button
+              small
+              variant="secondary"
+              loading={busy}
+              onClick={() => void run(() => api.post(`${path}/take-admin`), t('Der Bot hat jetzt Admin-Rechte'))}
+            >
               <KeyRound size={14} /> {t('Admin-Rechte holen')}
             </Button>
           )}
@@ -507,7 +652,17 @@ function RoomView({ roomId, onBack }: { roomId: string; onBack(): void }) {
       />
       {tab === 'members' && <Members room={room} path={path} busy={busy} run={run} />}
       {tab === 'power' && <Power key={JSON.stringify(room.power)} room={room} path={path} busy={busy} run={run} />}
-      {tab === 'settings' && <RoomSettings key={`${room.name}|${room.topic}|${room.joinRule}|${room.historyVisibility}`} room={room} all={all} path={path} busy={busy} run={run} onLeave={leave} />}
+      {tab === 'settings' && (
+        <RoomSettings
+          key={`${room.name}|${room.topic}|${room.joinRule}|${room.historyVisibility}`}
+          room={room}
+          all={all}
+          path={path}
+          busy={busy}
+          run={run}
+          onLeave={leave}
+        />
+      )}
     </>
   );
 }
@@ -530,27 +685,51 @@ function Members({ room, path, busy, run }: TabProps) {
 
   const q = query.trim().toLowerCase();
   const list = room.memberList.filter((m) => !q || m.username.toLowerCase().includes(q) || m.userId.toLowerCase().includes(q));
-  const act = (m: RoomMember, action: 'invite' | 'kick' | 'ban' | 'unban', done: string) => run(() => api.post(`${path}/members`, { userId: m.userId, action }), done);
+  const act = (m: RoomMember, action: 'invite' | 'kick' | 'ban' | 'unban', done: string) =>
+    run(() => api.post(`${path}/members`, { userId: m.userId, action }), done);
 
   const submitInvite = async (e: FormEvent) => {
     e.preventDefault();
     const id = invite.trim();
     if (!USER_ID_RE.test(id)) return toast.error(t('Bitte eine gültige Matrix-ID eingeben (@name:server.tld).'));
-    if (await run(() => api.post(`${path}/members`, { userId: id, action: 'invite' }), t('{name} wurde eingeladen', { name: id }))) setInvite('');
+    if (await run(() => api.post(`${path}/members`, { userId: id, action: 'invite' }), t('{name} wurde eingeladen', { name: id })))
+      setInvite('');
   };
 
   return (
-    <Card title={t('Mitglieder')} description={t('Wer ab Power-Level {level} im Space steht, gilt für den Bot als Moderator. Den Wert stellst du unter „Allgemein“ ein.', { level: settings?.general.modLevel ?? 50 })}>
+    <Card
+      title={t('Mitglieder')}
+      description={t(
+        'Wer ab Power-Level {level} im Space steht, gilt für den Bot als Moderator. Den Wert stellst du unter „Allgemein“ ein.',
+        { level: settings?.general.modLevel ?? 50 },
+      )}
+    >
       <form className="load-row" onSubmit={submitInvite}>
-        <input className="input" value={invite} onChange={(e) => setInvite(e.target.value)} placeholder="@name:server.tld" aria-label={t('Matrix-ID')} />
+        <input
+          className="input"
+          value={invite}
+          onChange={(e) => setInvite(e.target.value)}
+          placeholder="@name:server.tld"
+          aria-label={t('Matrix-ID')}
+        />
         <Button type="submit" small loading={busy} disabled={!invite.trim()}>
           <UserPlus size={15} /> {t('Einladen')}
         </Button>
       </form>
       <div className="load-row mt">
-        <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Mitglied suchen …')} aria-label={t('Mitglied suchen …')} />
+        <input
+          className="input"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('Mitglied suchen …')}
+          aria-label={t('Mitglied suchen …')}
+        />
       </div>
-      {room.truncated && <p className="muted small">{t('Der Raum hat mehr Mitglieder, als hier stehen. Gezeigt werden die mit den meisten Rechten zuerst.')}</p>}
+      {room.truncated && (
+        <p className="muted small">
+          {t('Der Raum hat mehr Mitglieder, als hier stehen. Gezeigt werden die mit den meisten Rechten zuerst.')}
+        </p>
+      )}
       <div className="list">
         {list.slice(0, limit).map((m) => {
           const self = m.userId === meta?.botUserId;
@@ -558,7 +737,9 @@ function Members({ room, path, busy, run }: TabProps) {
           const locked = self || m.creator || m.power >= room.botPower || !room.canEdit;
           return (
             <div key={m.userId} className="list-item room-row">
-              <span className="room-icon round">{m.avatarUrl ? <img src={m.avatarUrl} alt="" /> : (m.username[0] ?? '?').toUpperCase()}</span>
+              <span className="room-icon round">
+                {m.avatarUrl ? <img src={m.avatarUrl} alt="" /> : (m.username[0] ?? '?').toUpperCase()}
+              </span>
               <div className="list-main">
                 <strong>{m.username}</strong> {self && <Badge tone="accent">{t('Der Bot')}</Badge>}
                 {m.membership === 'invite' && <Badge>{t('Eingeladen')}</Badge>}
@@ -572,14 +753,25 @@ function Members({ room, path, busy, run }: TabProps) {
                     type="button"
                     className="btn btn-secondary btn-sm"
                     disabled={locked}
-                    title={m.creator ? t('Ersteller haben unbegrenzte Rechte') : locked && !self ? t('Der Bot kann nur Mitglieder ändern, die weniger Rechte haben als er.') : t('Rechte ändern')}
+                    title={
+                      m.creator
+                        ? t('Ersteller haben unbegrenzte Rechte')
+                        : locked && !self
+                          ? t('Der Bot kann nur Mitglieder ändern, die weniger Rechte haben als er.')
+                          : t('Rechte ändern')
+                    }
                     onClick={() => setLevel({ member: m, power: Math.max(0, Math.min(m.power, 100)) })}
                   >
                     {powerLabel(m.power)}
                   </button>
                 )}
                 {m.membership === 'knock' && (
-                  <Button small variant="success" disabled={busy} onClick={() => void act(m, 'invite', t('{name} wurde eingeladen', { name: m.username }))}>
+                  <Button
+                    small
+                    variant="success"
+                    disabled={busy}
+                    onClick={() => void act(m, 'invite', t('{name} wurde eingeladen', { name: m.username }))}
+                  >
                     {t('Annehmen')}
                   </Button>
                 )}
@@ -594,7 +786,12 @@ function Members({ room, path, busy, run }: TabProps) {
                   </>
                 )}
                 {m.membership === 'ban' && (
-                  <Button small variant="ghost" disabled={busy} onClick={() => void act(m, 'unban', t('{name} wurde entbannt', { name: m.username }))}>
+                  <Button
+                    small
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => void act(m, 'unban', t('{name} wurde entbannt', { name: m.username }))}
+                  >
                     {t('Entbannen')}
                   </Button>
                 )}
@@ -613,14 +810,26 @@ function Members({ room, path, busy, run }: TabProps) {
         <Confirm
           text={
             confirm.action === 'ban'
-              ? t('{name} aus „{room}“ bannen? Das gilt nur für diesen Raum. Für alle Räume nimm die Seite „Moderation“.', { name: confirm.member.username, room: room.name })
-              : t('{name} aus „{room}“ entfernen? Das gilt nur für diesen Raum. Für alle Räume nimm die Seite „Moderation“.', { name: confirm.member.username, room: room.name })
+              ? t('{name} aus „{room}“ bannen? Das gilt nur für diesen Raum. Für alle Räume nimm die Seite „Moderation“.', {
+                  name: confirm.member.username,
+                  room: room.name,
+                })
+              : t('{name} aus „{room}“ entfernen? Das gilt nur für diesen Raum. Für alle Räume nimm die Seite „Moderation“.', {
+                  name: confirm.member.username,
+                  room: room.name,
+                })
           }
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
             const { member, action } = confirm;
             setConfirm(null);
-            void act(member, action, action === 'ban' ? t('{name} wurde gebannt', { name: member.username }) : t('{name} wurde gekickt', { name: member.username }));
+            void act(
+              member,
+              action,
+              action === 'ban'
+                ? t('{name} wurde gebannt', { name: member.username })
+                : t('{name} wurde gekickt', { name: member.username }),
+            );
           }}
         />
       )}
@@ -635,7 +844,8 @@ function Members({ room, path, busy, run }: TabProps) {
                   variant="ghost"
                   loading={busy}
                   onClick={async () => {
-                    if (await run(() => api.put(`${path}/power/${enc(level.member.userId)}`, { power: null }), t('Rechte geändert'))) setLevel(null);
+                    if (await run(() => api.put(`${path}/power/${enc(level.member.userId)}`, { power: null }), t('Rechte geändert')))
+                      setLevel(null);
                   }}
                 >
                   {t('Auf Standard zurücksetzen')}
@@ -644,7 +854,8 @@ function Members({ room, path, busy, run }: TabProps) {
               <Button
                 loading={busy}
                 onClick={async () => {
-                  if (await run(() => api.put(`${path}/power/${enc(level.member.userId)}`, { power: level.power }), t('Rechte geändert'))) setLevel(null);
+                  if (await run(() => api.put(`${path}/power/${enc(level.member.userId)}`, { power: level.power }), t('Rechte geändert')))
+                    setLevel(null);
                 }}
               >
                 {t('Speichern')}
@@ -652,10 +863,21 @@ function Members({ room, path, busy, run }: TabProps) {
             </>
           }
         >
-          <Field label={t('Power-Level')} hint={room.isSpace ? t('Gilt für den Space selbst. In den einzelnen Räumen hat jeder eigene Rechte.') : t('Gilt nur in diesem Raum. Was ab welchem Level erlaubt ist, steht im Reiter „Rechte“.')}>
+          <Field
+            label={t('Power-Level')}
+            hint={
+              room.isSpace
+                ? t('Gilt für den Space selbst. In den einzelnen Räumen hat jeder eigene Rechte.')
+                : t('Gilt nur in diesem Raum. Was ab welchem Level erlaubt ist, steht im Reiter „Rechte“.')
+            }
+          >
             <PowerSelect value={level.power} onChange={(power) => setLevel({ ...level, power })} />
           </Field>
-          {level.power >= room.botPower && <div className="alert alert-warning">{t('Danach kann der Bot dieses Mitglied nicht mehr ändern, weil es gleich viele Rechte hat wie er.')}</div>}
+          {level.power >= room.botPower && (
+            <div className="alert alert-warning">
+              {t('Danach kann der Bot dieses Mitglied nicht mehr ändern, weil es gleich viele Rechte hat wie er.')}
+            </div>
+          )}
         </Modal>
       )}
     </Card>
@@ -665,18 +887,32 @@ function Members({ room, path, busy, run }: TabProps) {
 function Power({ room, path, busy, run }: TabProps) {
   const [draft, setDraft] = useState(room.power);
   const changed = POWER_ACTIONS.filter((a) => draft[a] !== room.power[a]);
-  const actions = room.isSpace ? POWER_ACTIONS.filter((a) => !['events_default', 'redact', 'notifications.room'].includes(a)) : POWER_ACTIONS;
+  const actions = room.isSpace
+    ? POWER_ACTIONS.filter((a) => !['events_default', 'redact', 'notifications.room'].includes(a))
+    : POWER_ACTIONS;
   return (
     <Card title={t('Wer darf was?')} description={t('Nötiges Power-Level je Aktion. 0 = alle, 50 = Moderatoren, 100 = Administratoren.')}>
       <Grid>
         {actions.map((a) => (
           <Field key={a} label={ACTION_LABEL[a].label} hint={ACTION_LABEL[a].hint}>
-            <PowerSelect value={draft[a]} disabled={!room.canEdit} label={ACTION_LABEL[a].label} zeroLabel={a === 'users_default' ? undefined : t('Alle (0)')} onChange={(v) => setDraft((d) => ({ ...d, [a]: v }))} />
+            <PowerSelect
+              value={draft[a]}
+              disabled={!room.canEdit}
+              label={ACTION_LABEL[a].label}
+              zeroLabel={a === 'users_default' ? undefined : t('Alle (0)')}
+              onChange={(v) => setDraft((d) => ({ ...d, [a]: v }))}
+            />
           </Field>
         ))}
       </Grid>
       {!room.canEdit && <p className="muted small">{t('Zum Ändern braucht der Bot hier mehr Rechte.')}</p>}
-      <Button disabled={!changed.length} loading={busy} onClick={() => void run(() => api.put(`${path}/power`, Object.fromEntries(changed.map((a) => [a, draft[a]]))), t('Rechte geändert'))}>
+      <Button
+        disabled={!changed.length}
+        loading={busy}
+        onClick={() =>
+          void run(() => api.put(`${path}/power`, Object.fromEntries(changed.map((a) => [a, draft[a]]))), t('Rechte geändert'))
+        }
+      >
         {t('Rechte speichern')}
       </Button>
     </Card>
@@ -732,13 +968,24 @@ function RoomSettings({ room, all, path, busy, run, onLeave }: TabProps & { all:
           </Field>
         </Grid>
         {!room.canEdit && <p className="muted small">{t('Zum Ändern braucht der Bot hier mehr Rechte.')}</p>}
-        <Button disabled={!dirty || !room.canEdit || !name.trim()} loading={busy} onClick={() => void run(() => api.put(`${path}/settings`, patch), t('Gespeichert'))}>
+        <Button
+          disabled={!dirty || !room.canEdit || !name.trim()}
+          loading={busy}
+          onClick={() => void run(() => api.put(`${path}/settings`, patch), t('Gespeichert'))}
+        >
           {t('Speichern')}
         </Button>
       </Card>
 
       {!room.isSpace && (
-        <Card title={t('Verschlüsselung')} description={room.encrypted ? t('Dieser Raum ist Ende-zu-Ende-verschlüsselt. Matrix kann das nicht rückgängig machen.') : t('Dieser Raum ist nicht verschlüsselt.')}>
+        <Card
+          title={t('Verschlüsselung')}
+          description={
+            room.encrypted
+              ? t('Dieser Raum ist Ende-zu-Ende-verschlüsselt. Matrix kann das nicht rückgängig machen.')
+              : t('Dieser Raum ist nicht verschlüsselt.')
+          }
+        >
           {!room.encrypted && (
             <Button small variant="secondary" disabled={!room.canEdit || busy} onClick={() => setConfirm('encrypt')}>
               <Lock size={14} /> {t('Verschlüsselung einschalten')}
@@ -749,8 +996,18 @@ function RoomSettings({ room, all, path, busy, run, onLeave }: TabProps & { all:
 
       <Card title={t('Spaces')} description={t('In welchen Spaces der Raum eingetragen ist.')}>
         {room.settingsOptions.length > 1 && (
-          <Field label={t('Einstellungen kommen von')} hint={t('Der Raum liegt in mehreren Spaces. Hier legst du fest, welche Einstellungen gelten (Auto-Moderation, Level, Scanner …). Eigene Befehle aller Spaces funktionieren trotzdem.')}>
-            <select className="input select" value={room.settingsFrom ?? ''} disabled={busy} onChange={(e) => void run(() => api.put(`${path}/settings-from`, { guildId: e.target.value }), t('Gespeichert'))}>
+          <Field
+            label={t('Einstellungen kommen von')}
+            hint={t(
+              'Der Raum liegt in mehreren Spaces. Hier legst du fest, welche Einstellungen gelten (Auto-Moderation, Level, Scanner …). Eigene Befehle aller Spaces funktionieren trotzdem.',
+            )}
+          >
+            <select
+              className="input select"
+              value={room.settingsFrom ?? ''}
+              disabled={busy}
+              onChange={(e) => void run(() => api.put(`${path}/settings-from`, { guildId: e.target.value }), t('Gespeichert'))}
+            >
               {room.settingsOptions.map((id) => (
                 <option key={id} value={id}>
                   {nameOf(id)}
@@ -768,7 +1025,12 @@ function RoomSettings({ room, all, path, busy, run, onLeave }: TabProps & { all:
                 <div className="list-main">
                   <strong>{nameOf(id)}</strong>
                 </div>
-                <Button small variant="ghost" disabled={busy} onClick={() => void run(() => api.del(`/rooms/${enc(id)}/children/${enc(room.id)}`), t('Aus dem Space entfernt'))}>
+                <Button
+                  small
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => void run(() => api.del(`/rooms/${enc(id)}/children/${enc(room.id)}`), t('Aus dem Space entfernt'))}
+                >
                   {t('Herausnehmen')}
                 </Button>
               </div>
@@ -790,7 +1052,8 @@ function RoomSettings({ room, all, path, busy, run, onLeave }: TabProps & { all:
               variant="secondary"
               disabled={!addTo || busy}
               onClick={async () => {
-                if (await run(() => api.put(`/rooms/${enc(addTo)}/children/${enc(room.id)}`, {}), t('In den Space eingetragen'))) setAddTo('');
+                if (await run(() => api.put(`/rooms/${enc(addTo)}/children/${enc(room.id)}`, {}), t('In den Space eingetragen')))
+                  setAddTo('');
               }}
             >
               {t('Eintragen')}
@@ -799,7 +1062,12 @@ function RoomSettings({ room, all, path, busy, run, onLeave }: TabProps & { all:
         )}
       </Card>
 
-      <Card title={t('Raum verlassen')} description={t('Der Bot tritt aus und moderiert hier nicht mehr. Zurück kommt er nur mit einer Einladung oder über „Raum beitreten“.')}>
+      <Card
+        title={t('Raum verlassen')}
+        description={t(
+          'Der Bot tritt aus und moderiert hier nicht mehr. Zurück kommt er nur mit einer Einladung oder über „Raum beitreten“.',
+        )}
+      >
         <Button small variant="danger" disabled={busy} onClick={() => setConfirm('leave')}>
           <DoorOpen size={14} /> {t('Bot austreten lassen')}
         </Button>
@@ -807,7 +1075,10 @@ function RoomSettings({ room, all, path, busy, run, onLeave }: TabProps & { all:
 
       {confirm === 'encrypt' && (
         <Confirm
-          text={t('Verschlüsselung in „{name}“ einschalten? Das lässt sich nicht rückgängig machen. Neue Mitglieder sehen ältere Nachrichten dann meist nicht.', { name: room.name })}
+          text={t(
+            'Verschlüsselung in „{name}“ einschalten? Das lässt sich nicht rückgängig machen. Neue Mitglieder sehen ältere Nachrichten dann meist nicht.',
+            { name: room.name },
+          )}
           confirmLabel={t('Einschalten')}
           onCancel={() => setConfirm(null)}
           onConfirm={() => {

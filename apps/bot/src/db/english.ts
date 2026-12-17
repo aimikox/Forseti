@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-const WELCOME = 'Welcome to **{server}**, {user}! You are member no. {memberCount}. 🎉\n\nGreat to have you here. Please read the rules and have fun!';
+const WELCOME =
+  'Welcome to **{server}**, {user}! You are member no. {memberCount}. 🎉\n\nGreat to have you here. Please read the rules and have fun!';
 const INACTIVE =
   'Hello {user.name}, you have not been active in **{server}** for {idle} days.\n\nIf you want to stay, send a message in one of the rooms or react to one by **{deadline}**. Otherwise I will remove you automatically.';
 const INACTIVE_DE =

@@ -10,8 +10,17 @@ import { matrixTo, type NameResolver } from '../matrix/markup.js';
 import { localpart, RestClient, serverOf } from '../matrix/rest.js';
 import { RoomStore } from '../matrix/rooms.js';
 import { discoverHomeserver, login } from '../matrix/session.js';
-import { SyncLoop, type InviteInfo, type MemberChange, type SyncHandlers } from '../matrix/sync.js';
-import type { MessageBox, ApiMessage, ApiUser, CreateMessageBody, FileUpload, MatrixEvent, MatrixId, MessageCreateEvent } from '../matrix/types.js';
+import { type InviteInfo, type MemberChange, type SyncHandlers, SyncLoop } from '../matrix/sync.js';
+import type {
+  ApiMessage,
+  ApiUser,
+  CreateMessageBody,
+  FileUpload,
+  MatrixEvent,
+  MatrixId,
+  MessageBox,
+  MessageCreateEvent,
+} from '../matrix/types.js';
 import { COLORS, splitArgs } from './format.js';
 import { RoomAdmin } from './roomadmin.js';
 import { Sanctions } from './sanctions.js';
@@ -249,7 +258,6 @@ export class Bot implements SyncHandlers {
     return [`The bot lacks admin rights (power level 100) in: ${names.join(', ')}${weak.length > 8 ? ' …' : ''}`];
   }
 
-
   async send(channelId: string, content: string | CreateMessageBody, files?: FileUpload[]): Promise<ApiMessage | undefined> {
     const body: CreateMessageBody = typeof content === 'string' ? { content } : content;
     body.allowed_mentions ??= { parse: ['users'] };
@@ -419,12 +427,14 @@ export class Bot implements SyncHandlers {
     if (!guilds.length) return;
     const joined = c.membership === 'join' && c.previous !== 'join';
     const left = c.previous === 'join' && (c.membership === 'leave' || c.membership === 'ban');
-    if (c.previous === 'ban' && c.membership !== 'ban' && c.sender !== this.user?.id) for (const g of guilds) this.sanctions.forgetBan(g, c.userId);
+    if (c.previous === 'ban' && c.membership !== 'ban' && c.sender !== this.user?.id)
+      for (const g of guilds) this.sanctions.forgetBan(g, c.userId);
     if (joined) for (const g of guilds) if (await this.sanctions.enforceOnJoin(g, c.roomId, c.userId)) return;
     if (['join', 'invite', 'knock'].includes(c.membership) && c.previous !== c.membership && c.previous !== 'join') {
       for (const g of guilds) {
         for (const m of this.modules) {
-          if (await m.onMembership?.(g, c.roomId, c.userId, c.membership).catch((err) => log.error(`onMembership in ${m.name}:`, err))) return;
+          if (await m.onMembership?.(g, c.roomId, c.userId, c.membership).catch((err) => log.error(`onMembership in ${m.name}:`, err)))
+            return;
         }
       }
     }
@@ -432,7 +442,12 @@ export class Bot implements SyncHandlers {
     if (!this.cache.guilds.has(guildId)) return;
 
     const count = this.cache.guilds.get(guildId)?.memberCount ?? 0;
-    const user: ApiUser = { id: c.userId, username: localpart(c.userId), global_name: c.displayname ?? localpart(c.userId), avatar: c.avatar };
+    const user: ApiUser = {
+      id: c.userId,
+      username: localpart(c.userId),
+      global_name: c.displayname ?? localpart(c.userId),
+      avatar: c.avatar,
+    };
     if (joined) {
       this.repos.stats.join(guildId, count);
       this.rememberUser(user);
@@ -498,7 +513,9 @@ export class Bot implements SyncHandlers {
     const guildId = this.cache.channelGuild.get(r.roomId);
     if (!guildId || r.userId === this.user?.id) return;
     const e = { guild_id: guildId, channel_id: r.roomId, message_id: r.eventId, user_id: r.userId, emoji: { name: r.key } };
-    void (added ? this.forEachModule('onReactionAdd', (m) => m.onReactionAdd?.(e)) : this.forEachModule('onReactionRemove', (m) => m.onReactionRemove?.(e)));
+    void (added
+      ? this.forEachModule('onReactionAdd', (m) => m.onReactionAdd?.(e))
+      : this.forEachModule('onReactionRemove', (m) => m.onReactionRemove?.(e)));
   }
 
   private async forEachModule(hook: string, fn: (m: BotModule) => Promise<unknown> | undefined): Promise<void> {
@@ -537,13 +554,24 @@ export class Bot implements SyncHandlers {
   }
 
   private async handleOutside(message: MessageCreateEvent): Promise<void> {
-    const candidates = [...this.cache.guilds.keys()].filter((g) => this.commandBody(message.content, this.settings(g).general.prefix) !== null);
+    const candidates = [...this.cache.guilds.keys()].filter(
+      (g) => this.commandBody(message.content, this.settings(g).general.prefix) !== null,
+    );
     for (const guildId of candidates) {
       const member = await this.rest.membership(guildId, message.author.id).catch(() => null);
       if (member?.membership !== 'join' && !this.isOwner(message.author.id)) continue;
-      return this.handleCommand({ message, guildId, settings: this.settings(guildId), isMod: this.isMod(guildId, message.author.id), outside: true });
+      return this.handleCommand({
+        message,
+        guildId,
+        settings: this.settings(guildId),
+        isMod: this.isMod(guildId, message.author.id),
+        outside: true,
+      });
     }
-    if (candidates.length) log.info(`Befehl von ${message.author.id} in „${this.rooms.name(message.channel_id)}“ ignoriert: Der Absender ist in keinem Space des Bots.`);
+    if (candidates.length)
+      log.info(
+        `Befehl von ${message.author.id} in „${this.rooms.name(message.channel_id)}“ ignoriert: Der Absender ist in keinem Space des Bots.`,
+      );
   }
 
   // Text nach Präfix oder Bot-Erwähnung; null = kein Befehl.
@@ -621,7 +649,11 @@ export class Bot implements SyncHandlers {
   private findCustomCommand(ectx: MessageEventContext, name: string): CustomCommand | undefined {
     const active = (g: string) => this.settings(g).customCommands.enabled;
     const own = this.cache.guildsOf(ectx.message.channel_id);
-    return this.repos.customCommands.resolve((own.length ? own : [ectx.guildId]).filter(active), [...this.cache.guilds.keys()].filter(active), name);
+    return this.repos.customCommands.resolve(
+      (own.length ? own : [ectx.guildId]).filter(active),
+      [...this.cache.guilds.keys()].filter(active),
+      name,
+    );
   }
 
   // Schreibt ins Log, warum ein Befehl keine Antwort bekommt, sonst sieht das aus wie ein hängender Bot.

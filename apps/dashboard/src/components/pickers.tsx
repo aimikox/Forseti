@@ -1,5 +1,5 @@
-import { USER_ID_RE, type ChannelInfo } from '@forseti/shared';
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { type ChannelInfo, USER_ID_RE } from '@forseti/shared';
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useGuild } from '../context';
 import { t } from '../i18n';
 import { useToast } from './Toast';
@@ -161,6 +161,7 @@ function MultiPicker<T extends { id: string; name: string }>({
 
   return (
     <div className="multi" ref={ref}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: das Eingabefeld darin ist per Tastatur erreichbar */}
       <div className="multi-box" onClick={() => setOpen(true)}>
         {selected.map((item) => (
           <span key={item.id} className="chip">
@@ -212,10 +213,23 @@ function MultiPicker<T extends { id: string; name: string }>({
   );
 }
 
-export function ChannelMultiSelect({ values, onChange, placeholder = t('Räume wählen …'), max }: { values: string[]; onChange(v: string[]): void; placeholder?: string; max?: number }) {
+export function ChannelMultiSelect({
+  values,
+  onChange,
+  placeholder = t('Räume wählen …'),
+  max,
+}: {
+  values: string[];
+  onChange(v: string[]): void;
+  placeholder?: string;
+  max?: number;
+}) {
   const groups = useRoomGroups();
   const outside = useOutsideLabel();
-  const rooms = useMemo(() => groups.flatMap((g) => g.rooms.map((r) => ({ id: r.id, name: r.name, group: g.name, label: roomLabel(r.name) }))), [groups]);
+  const rooms = useMemo(
+    () => groups.flatMap((g) => g.rooms.map((r) => ({ id: r.id, name: r.name, group: g.name, label: roomLabel(r.name) }))),
+    [groups],
+  );
   return (
     <MultiPicker
       items={rooms}
@@ -245,7 +259,17 @@ function toUserId(raw: string): string {
 }
 
 // Liste von Matrix-IDs. Ungültiges wird abgelehnt, bevor der Server es beim Speichern tut.
-export function UserListInput({ values, onChange, max = 50, pattern = USER_ID_RE }: { values: string[]; onChange(v: string[]): void; max?: number; pattern?: RegExp }) {
+export function UserListInput({
+  values,
+  onChange,
+  max = 50,
+  pattern = USER_ID_RE,
+}: {
+  values: string[];
+  onChange(v: string[]): void;
+  max?: number;
+  pattern?: RegExp;
+}) {
   const toast = useToast();
   return (
     <TagInput
@@ -272,7 +296,19 @@ export function powerLabel(level: number): string {
 
 const CUSTOM = 'custom';
 
-export function PowerSelect({ value, onChange, disabled, label, zeroLabel }: { value: number; onChange(v: number): void; disabled?: boolean; label?: string; /** Anzeige für 0, z. B. „Alle“ */ zeroLabel?: string }) {
+export function PowerSelect({
+  value,
+  onChange,
+  disabled,
+  label,
+  zeroLabel,
+}: {
+  value: number;
+  onChange(v: number): void;
+  disabled?: boolean;
+  label?: string /** Anzeige für 0, z. B. „Alle“ */;
+  zeroLabel?: string;
+}) {
   const presets = [0, 50, 100];
   const [custom, setCustom] = useState(false);
   const free = custom || !presets.includes(value);
@@ -302,7 +338,48 @@ export function PowerSelect({ value, onChange, disabled, label, zeroLabel }: { v
   );
 }
 
-const COMMON_EMOJIS = ['⭐', '🎉', '🎫', '🔒', '✅', '❌', '👍', '👎', '❤️', '🔥', '😂', '🎮', '🎵', '📢', '📌', '🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '⬛', '⬜', '🔴', '🟢', '🔵', '🟣', '1️⃣', '2️⃣', '3️⃣', '🇩🇪', '🇬🇧', '♂️', '♀️', '⚧️', '🐱', '🐶', '🌙', '☀️', '💎'];
+const COMMON_EMOJIS = [
+  '⭐',
+  '🎉',
+  '🎫',
+  '🔒',
+  '✅',
+  '❌',
+  '👍',
+  '👎',
+  '❤️',
+  '🔥',
+  '😂',
+  '🎮',
+  '🎵',
+  '📢',
+  '📌',
+  '🟥',
+  '🟧',
+  '🟨',
+  '🟩',
+  '🟦',
+  '🟪',
+  '⬛',
+  '⬜',
+  '🔴',
+  '🟢',
+  '🔵',
+  '🟣',
+  '1️⃣',
+  '2️⃣',
+  '3️⃣',
+  '🇩🇪',
+  '🇬🇧',
+  '♂️',
+  '♀️',
+  '⚧️',
+  '🐱',
+  '🐶',
+  '🌙',
+  '☀️',
+  '💎',
+];
 
 export function EmojiInput({ value, onChange }: { value: string; onChange(v: string): void }) {
   const [open, setOpen] = useState(false);

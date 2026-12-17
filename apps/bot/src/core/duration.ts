@@ -18,7 +18,8 @@ export function parseDuration(input: string | undefined): number | null {
   let consumed = 0;
   for (const match of input.matchAll(re)) {
     total += Number(match[1]) * (UNITS[match[2]!.toLowerCase()] ?? 0);
-    consumed += match[0].length;
+    // Leerzeichen zwischen Zahl und Einheit nicht mitzählen, sonst passt der Vergleich unten nie
+    consumed += match[0].replace(/\s+/g, '').length;
   }
   if (consumed !== input.replace(/\s+/g, '').length || total <= 0) return null;
   return total;

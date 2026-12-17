@@ -1,6 +1,6 @@
 import { MAX_MESSAGE } from '@forseti/shared';
-import { AtSign, Bold, Code, Heading, Italic, Link2, List, ListOrdered, Minus, Quote, Strikethrough, type LucideIcon } from 'lucide-react';
-import { Fragment, useRef, type ReactNode } from 'react';
+import { AtSign, Bold, Code, Heading, Italic, Link2, List, ListOrdered, type LucideIcon, Minus, Quote, Strikethrough } from 'lucide-react';
+import { Fragment, type ReactNode, useRef } from 'react';
 import { useGuild } from '../context';
 import { fmtTime, t } from '../i18n';
 import { roomLabel, useRoomGroups } from './pickers';
@@ -140,14 +140,34 @@ function renderInline(text: string, resolve: Resolve): ReactNode[] {
           {link ? link[1] : tok}
         </a>,
       );
-    else if (tok.startsWith('<t:')) out.push(<span key={key} className="md-time">{t('in 1 Stunde')}</span>);
-    else if (tok.startsWith('<')) out.push(<span key={key} className="md-mention">{resolve(tok[1] as '@' | '#', tok.slice(2, -1))}</span>);
+    else if (tok.startsWith('<t:'))
+      out.push(
+        <span key={key} className="md-time">
+          {t('in 1 Stunde')}
+        </span>,
+      );
+    else if (tok.startsWith('<'))
+      out.push(
+        <span key={key} className="md-mention">
+          {resolve(tok[1] as '@' | '#', tok.slice(2, -1))}
+        </span>,
+      );
     else if (tok.startsWith('**')) out.push(<strong key={key}>{inner(2)}</strong>);
     else if (tok.startsWith('__')) out.push(<u key={key}>{inner(2)}</u>);
     else if (tok.startsWith('~~')) out.push(<s key={key}>{inner(2)}</s>);
-    else if (tok.startsWith('||')) out.push(<span key={key} className="md-spoiler">{inner(2)}</span>);
+    else if (tok.startsWith('||'))
+      out.push(
+        <span key={key} className="md-spoiler">
+          {inner(2)}
+        </span>,
+      );
     else if (tok.startsWith('*') || tok.startsWith('_')) out.push(<em key={key}>{inner(1)}</em>);
-    else out.push(<span key={key} className="md-mention">{tok.replace(/^(@[^:]+):.+$/, '$1')}</span>);
+    else
+      out.push(
+        <span key={key} className="md-mention">
+          {tok.replace(/^(@[^:]+):.+$/, '$1')}
+        </span>,
+      );
     last = m.index + tok.length;
   }
   if (last < text.length) out.push(text.slice(last));
@@ -290,11 +310,23 @@ export function MessageEditor({
         <div className="msg-editor">
           <div className="msg-tools" role="toolbar" aria-label={t('Formatierung')}>
             {TOOLS.map((tool) => (
-              <button key={tool.label} type="button" className="icon-btn" title={tool.label} aria-label={tool.label} onClick={() => apply(tool)}>
+              <button
+                key={tool.label}
+                type="button"
+                className="icon-btn"
+                title={tool.label}
+                aria-label={tool.label}
+                onClick={() => apply(tool)}
+              >
                 <tool.icon size={16} />
               </button>
             ))}
-            <select className="input select mention-insert" value="" aria-label={t('Raum verlinken …')} onChange={(e) => e.target.value && apply({ insert: `<#${e.target.value}>` })}>
+            <select
+              className="input select mention-insert"
+              value=""
+              aria-label={t('Raum verlinken …')}
+              onChange={(e) => e.target.value && apply({ insert: `<#${e.target.value}>` })}
+            >
               <option value="">{t('Raum verlinken …')}</option>
               {groups.map((g) => (
                 <optgroup key={g.key} label={g.name}>
@@ -308,7 +340,16 @@ export function MessageEditor({
             </select>
           </div>
           <div className="textarea-wrap">
-            <textarea ref={ref} className="input textarea" value={text} rows={rows} maxLength={maxLength} placeholder={placeholder} aria-label={label} onChange={(e) => onText(e.target.value)} />
+            <textarea
+              ref={ref}
+              className="input textarea"
+              value={text}
+              rows={rows}
+              maxLength={maxLength}
+              placeholder={placeholder}
+              aria-label={label}
+              onChange={(e) => onText(e.target.value)}
+            />
             <span className={`counter ${text.length > maxLength * 0.9 ? 'warn' : ''}`}>
               {text.length}/{maxLength}
             </span>
@@ -324,7 +365,13 @@ export function MessageEditor({
   );
 }
 
-export function PlaceholderHelp({ extra = [], items }: { extra?: [string, string][]; /** Ersetzt die Standardliste */ items?: [string, string][] }) {
+export function PlaceholderHelp({
+  extra = [],
+  items,
+}: {
+  extra?: [string, string][] /** Ersetzt die Standardliste */;
+  items?: [string, string][];
+}) {
   const base: [string, string][] = items ?? [
     ['{user}', t('Erwähnung des Mitglieds')],
     ['{user.name}', t('Anzeigename')],

@@ -4,8 +4,8 @@ import type { Bot } from '../core/bot.js';
 import { formatDuration, parseDuration, relativeTimestamp } from '../core/duration.js';
 import { COLORS, mention, parseMessageId, plural } from '../core/format.js';
 import type { BotModule, Command } from '../core/types.js';
-import type { MessageBox } from '../matrix/types.js';
 import { createLogger } from '../logger.js';
+import type { MessageBox } from '../matrix/types.js';
 
 const log = createLogger('giveaways');
 
@@ -31,7 +31,10 @@ export class GiveawayService {
     ];
     return {
       title: `🎉 ${g.prize}`,
-      description: lines.filter((l, i) => l !== '' || i === 1).join('\n').trim(),
+      description: lines
+        .filter((l, i) => l !== '' || i === 1)
+        .join('\n')
+        .trim(),
       color: g.ended ? 0x7f8c8d : COLORS.gold,
       footer: { text: g.ended ? 'Giveaway ended' : 'Giveaway running' },
       timestamp: new Date(g.endsAt).toISOString(),
@@ -143,7 +146,8 @@ export function createGiveawaysModule(bot: Bot, service: GiveawayService): BotMo
       async run(ctx) {
         const id = parseMessageId(ctx.args[0]) ?? ctx.message.message_reference?.message_id;
         const g = id ? bot.repos.giveaways.byMessage(id) : undefined;
-        if (!g || g.guildId !== ctx.guildId || g.ended) return void (await ctx.reply('No running giveaway found. Reply to the giveaway or give the link to the message.'));
+        if (!g || g.guildId !== ctx.guildId || g.ended)
+          return void (await ctx.reply('No running giveaway found. Reply to the giveaway or give the link to the message.'));
         await service.end(g);
       },
     },
@@ -157,7 +161,8 @@ export function createGiveawaysModule(bot: Bot, service: GiveawayService): BotMo
       async run(ctx) {
         const id = parseMessageId(ctx.args[0]) ?? ctx.message.message_reference?.message_id;
         const g = id ? bot.repos.giveaways.byMessage(id) : undefined;
-        if (!g || g.guildId !== ctx.guildId || !g.ended) return void (await ctx.reply('No ended giveaway found. Reply to the giveaway or give the link to the message.'));
+        if (!g || g.guildId !== ctx.guildId || !g.ended)
+          return void (await ctx.reply('No ended giveaway found. Reply to the giveaway or give the link to the message.'));
         const winners = await service.reroll(g, Math.max(1, Math.min(20, Number(ctx.args[parseMessageId(ctx.args[0]) ? 1 : 0]) || 1)));
         if (!winners.length) await ctx.reply('There are no more entries to draw from.');
       },

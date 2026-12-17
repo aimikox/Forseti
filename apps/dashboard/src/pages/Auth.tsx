@@ -1,6 +1,6 @@
 import type { TotpEnrollment } from '@forseti/shared';
 import { Check, Copy, Download, KeyRound, ShieldCheck, Smartphone } from 'lucide-react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import { api } from '../api';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { Button } from '../components/ui';
@@ -27,7 +27,7 @@ function AuthShell({
       <div className="login-card">
         <img src="/logo-192.png" alt="" className="login-logo" width={96} height={96} />
         {step && (
-          <div className="steps-dots" aria-label={t('Schritt {current} von {total}', step)}>
+          <div className="steps-dots" role="img" aria-label={t('Schritt {current} von {total}', step)}>
             {Array.from({ length: step.total }, (_, i) => (
               <span key={i} className={i < step.current ? 'done' : ''} />
             ))}
@@ -74,7 +74,12 @@ export function BackupCodes({ codes }: { codes: string[] }) {
     setTimeout(() => setCopied(false), 2000);
   };
   const download = () => {
-    const blob = new Blob([`${t('Forseti: Backup-Codes (je Code nur einmal nutzbar)')}\n${t('Erstellt: {date}', { date: new Date().toLocaleString(locale) })}\n\n${text}\n`], { type: 'text/plain' });
+    const blob = new Blob(
+      [
+        `${t('Forseti: Backup-Codes (je Code nur einmal nutzbar)')}\n${t('Erstellt: {date}', { date: new Date().toLocaleString(locale) })}\n\n${text}\n`,
+      ],
+      { type: 'text/plain' },
+    );
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -110,7 +115,12 @@ export function TotpSetup({ enrollment }: { enrollment: TotpEnrollment }) {
   return (
     <div className="totp-setup">
       <div className="qr">
-        <img src={`data:image/svg+xml;utf8,${encodeURIComponent(enrollment.qrSvg)}`} alt={t('QR-Code für die Authenticator-App')} width={200} height={200} />
+        <img
+          src={`data:image/svg+xml;utf8,${encodeURIComponent(enrollment.qrSvg)}`}
+          alt={t('QR-Code für die Authenticator-App')}
+          width={200}
+          height={200}
+        />
       </div>
       <ol className="steps small">
         <li>{t('Öffne eine Authenticator-App (z. B. Aegis, 2FAS, Google Authenticator, 1Password, Bitwarden).')}</li>
@@ -175,27 +185,63 @@ export function SetupPage({ onDone }: { onDone(): void }) {
 
   if (step === 1) {
     return (
-      <AuthShell title={t('Willkommen!')} subtitle={t('Lege dein Admin-Konto für das Dashboard an.')} step={{ current: 1, total: 3 }} languageSwitch>
+      <AuthShell
+        title={t('Willkommen!')}
+        subtitle={t('Lege dein Admin-Konto für das Dashboard an.')}
+        step={{ current: 1, total: 3 }}
+        languageSwitch
+      >
         <form className="stack" onSubmit={submitAccount}>
           <label className="field">
             <span className="field-label">{t('Einrichtungscode')}</span>
-            <input className="input mono" value={setupCode} onChange={(e) => setSetupCode(e.target.value.toUpperCase())} placeholder="XXXX-XXXX-XXXX" autoFocus required />
+            <input
+              className="input mono"
+              value={setupCode}
+              onChange={(e) => setSetupCode(e.target.value.toUpperCase())}
+              placeholder="XXXX-XXXX-XXXX"
+              autoFocus
+              required
+            />
             <span className="field-hint">
               {t('Steht im Log des Containers:')} <code>docker compose logs bot</code>
             </span>
           </label>
           <label className="field">
             <span className="field-label">{t('Benutzername')}</span>
-            <input className="input" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={32} pattern="[a-zA-Z0-9._\-]+" required />
+            <input
+              className="input"
+              autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              minLength={3}
+              maxLength={32}
+              pattern="[a-zA-Z0-9._\-]+"
+              required
+            />
           </label>
           <label className="field">
             <span className="field-label">{t('Passwort')}</span>
-            <input className="input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={PASSWORD_MIN} required />
+            <input
+              className="input"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={PASSWORD_MIN}
+              required
+            />
             <PasswordMeter value={password} />
           </label>
           <label className="field">
             <span className="field-label">{t('Passwort wiederholen')}</span>
-            <input className="input" type="password" autoComplete="new-password" value={password2} onChange={(e) => setPassword2(e.target.value)} required />
+            <input
+              className="input"
+              type="password"
+              autoComplete="new-password"
+              value={password2}
+              onChange={(e) => setPassword2(e.target.value)}
+              required
+            />
           </label>
           <ErrorBox error={error} />
           <Button type="submit" loading={busy}>
@@ -208,9 +254,14 @@ export function SetupPage({ onDone }: { onDone(): void }) {
 
   if (step === 2 && enrollment) {
     return (
-      <AuthShell title={t('Zwei-Faktor-Anmeldung')} subtitle={t('2FA ist Pflicht und schützt das Dashboard, selbst wenn dein Passwort bekannt wird.')} step={{ current: 2, total: 3 }}>
+      <AuthShell
+        title={t('Zwei-Faktor-Anmeldung')}
+        subtitle={t('2FA ist Pflicht und schützt das Dashboard, selbst wenn dein Passwort bekannt wird.')}
+        step={{ current: 2, total: 3 }}
+      >
         <form className="stack" onSubmit={submitCode}>
           <TotpSetup enrollment={enrollment} />
+          {/* biome-ignore lint/a11y/noLabelWithoutControl: CodeInput rendert das Eingabefeld */}
           <label className="field">
             <span className="field-label">{t('Code aus der App')}</span>
             <CodeInput value={code} onChange={setCode} />
@@ -226,7 +277,11 @@ export function SetupPage({ onDone }: { onDone(): void }) {
   }
 
   return (
-    <AuthShell title={t('Backup-Codes sichern')} subtitle={t('Falls du dein Handy verlierst, kommst du mit diesen Codes noch rein. Jeder Code funktioniert nur einmal.')} step={{ current: 3, total: 3 }}>
+    <AuthShell
+      title={t('Backup-Codes sichern')}
+      subtitle={t('Falls du dein Handy verlierst, kommst du mit diesen Codes noch rein. Jeder Code funktioniert nur einmal.')}
+      step={{ current: 3, total: 3 }}
+    >
       <div className="stack">
         <BackupCodes codes={backupCodes} />
         <label className="check-row">
@@ -297,22 +352,47 @@ export function LoginPage({ onLogin }: { onLogin(info: { usedBackupCode: boolean
   };
 
   return (
-    <AuthShell title={t('Forseti')} subtitle={step === 1 ? t('Admin-Dashboard') : useBackup ? t('Gib einen deiner Backup-Codes ein.') : t('Gib den Code aus deiner Authenticator-App ein.')} languageSwitch={step === 1}>
+    <AuthShell
+      title={t('Forseti')}
+      subtitle={
+        step === 1
+          ? t('Admin-Dashboard')
+          : useBackup
+            ? t('Gib einen deiner Backup-Codes ein.')
+            : t('Gib den Code aus deiner Authenticator-App ein.')
+      }
+      languageSwitch={step === 1}
+    >
       <form className="stack" onSubmit={submit}>
         {step === 1 ? (
           <>
             <label className="field">
               <span className="field-label">{t('Benutzername')}</span>
-              <input className="input" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus required />
+              <input
+                className="input"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoFocus
+                required
+              />
             </label>
             <label className="field">
               <span className="field-label">{t('Passwort')}</span>
-              <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <input
+                className="input"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
             </label>
           </>
         ) : (
           <>
             <div className="auth-factor">{useBackup ? <KeyRound size={28} /> : <Smartphone size={28} />}</div>
+            {/* biome-ignore lint/a11y/noLabelWithoutControl: CodeInput rendert das Eingabefeld */}
             <label className="field">
               <span className="field-label">{useBackup ? t('Backup-Code') : t('Bestätigungscode')}</span>
               <CodeInput key={String(useBackup)} value={code} onChange={setCode} backup={useBackup} />

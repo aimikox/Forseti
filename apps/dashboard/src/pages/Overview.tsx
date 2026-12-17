@@ -1,10 +1,32 @@
 import type { DailyStat, GuildOverview, Infraction } from '@forseti/shared';
-import { AlarmClock, Check, Gift, Hand, Hourglass, LayoutDashboard, type LucideIcon, MessageSquare, PartyPopper, Puzzle, Shield, ShieldAlert, Smile, Star, Table2, Ticket, TrendingUp, Trophy, UserPlus, Users, Vote } from 'lucide-react';
+import {
+  AlarmClock,
+  Check,
+  Gift,
+  Hand,
+  Hourglass,
+  LayoutDashboard,
+  type LucideIcon,
+  MessageSquare,
+  PartyPopper,
+  Puzzle,
+  Shield,
+  ShieldAlert,
+  Smile,
+  Star,
+  Table2,
+  Ticket,
+  TrendingUp,
+  Trophy,
+  UserPlus,
+  Users,
+  Vote,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { BarChart, ChartTable, LineChart } from '../components/Charts';
 import { Icon } from '../components/Icon';
-import { Badge, Card, Empty, Loading, PageHeader, StatCard, formatNumber, relative } from '../components/ui';
+import { Badge, Card, Empty, formatNumber, Loading, PageHeader, relative, StatCard } from '../components/ui';
 import { useGuild } from '../context';
 import { t } from '../i18n';
 
@@ -53,8 +75,14 @@ export function OverviewPage() {
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
-    api.get<GuildOverview>(`/guilds/${enc(guildId)}/overview`).then(setData).catch(() => undefined);
-    api.get<DailyStat[]>(`/guilds/${enc(guildId)}/stats?days=14`).then(setTrend).catch(() => undefined);
+    api
+      .get<GuildOverview>(`/guilds/${enc(guildId)}/overview`)
+      .then(setData)
+      .catch(() => undefined);
+    api
+      .get<DailyStat[]>(`/guilds/${enc(guildId)}/stats?days=14`)
+      .then(setTrend)
+      .catch(() => undefined);
     api
       .get<{ items: AuditItem[] }>(`/guilds/${enc(guildId)}/infractions?page=1`)
       .then((r) => setAudit(r.items.slice(0, 6)))
@@ -88,18 +116,40 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title={meta?.guild.name ?? t('Übersicht')} description={t('Alles Wichtige zu deinem Space auf einen Blick.')} icon={LayoutDashboard} />
+      <PageHeader
+        title={meta?.guild.name ?? t('Übersicht')}
+        description={t('Alles Wichtige zu deinem Space auf einen Blick.')}
+        icon={LayoutDashboard}
+      />
 
       <div className="stats">
         <StatCard icon={Users} label={t('Mitglieder')} value={formatNumber(data.memberCount)} delta={memberDelta} />
-        <StatCard icon={MessageSquare} label={t('Nachrichten (7 Tage)')} value={formatNumber(sum(last7.map((d) => d.messages)))} delta={msgDelta} tone="info" />
-        <StatCard icon={UserPlus} label={t('Neue Mitglieder (7 Tage)')} value={formatNumber(sum(last7.map((d) => d.joins)))} delta={joinDelta} tone="success" />
+        <StatCard
+          icon={MessageSquare}
+          label={t('Nachrichten (7 Tage)')}
+          value={formatNumber(sum(last7.map((d) => d.messages)))}
+          delta={msgDelta}
+          tone="info"
+        />
+        <StatCard
+          icon={UserPlus}
+          label={t('Neue Mitglieder (7 Tage)')}
+          value={formatNumber(sum(last7.map((d) => d.joins)))}
+          delta={joinDelta}
+          tone="success"
+        />
         <StatCard icon={ShieldAlert} label={t('Mod-Einträge (7 Tage)')} value={data.infractions7d} tone="danger" />
       </div>
 
       <div className="filter-row" role="group" aria-label={t('Zeitraum')}>
         {RANGES.map((r) => (
-          <button key={r} className={`seg ${range === r ? 'active' : ''}`} onClick={() => setRange(r)} aria-pressed={range === r}>
+          <button
+            type="button"
+            key={r}
+            className={`seg ${range === r ? 'active' : ''}`}
+            onClick={() => setRange(r)}
+            aria-pressed={range === r}
+          >
             {range === r && <Check size={14} strokeWidth={3} />}
             {t('Letzte {n} Tage', { n: r })}
           </button>
@@ -117,7 +167,12 @@ export function OverviewPage() {
               {t('Der Bot erfasst die Mitgliederzahl ab jetzt täglich. Schau in ein paar Tagen wieder vorbei.')}
             </Empty>
           ) : memberView === 'chart' ? (
-            <LineChart data={memberSeries} color={MEMBER_COLOR} unit={t('Mitglieder')} ariaLabel={t('Mitgliederzahl der letzten {n} Tage. Pfeiltasten zeigen einzelne Tage.', { n: range })} />
+            <LineChart
+              data={memberSeries}
+              color={MEMBER_COLOR}
+              unit={t('Mitglieder')}
+              ariaLabel={t('Mitgliederzahl der letzten {n} Tage. Pfeiltasten zeigen einzelne Tage.', { n: range })}
+            />
           ) : (
             <ChartTable data={memberSeries} unit={t('Mitglieder')} />
           )}
@@ -133,7 +188,12 @@ export function OverviewPage() {
               {t('Sobald in den Räumen geschrieben wird, erscheint hier die Aktivität.')}
             </Empty>
           ) : msgView === 'chart' ? (
-            <BarChart data={msgSeries} color={MESSAGE_COLOR} unit={t('Nachrichten')} ariaLabel={t('Nachrichten pro Tag, letzte {n} Tage. Pfeiltasten zeigen einzelne Tage.', { n: range })} />
+            <BarChart
+              data={msgSeries}
+              color={MESSAGE_COLOR}
+              unit={t('Nachrichten')}
+              ariaLabel={t('Nachrichten pro Tag, letzte {n} Tage. Pfeiltasten zeigen einzelne Tage.', { n: range })}
+            />
           ) : (
             <ChartTable data={msgSeries} unit={t('Nachrichten')} />
           )}
@@ -141,7 +201,14 @@ export function OverviewPage() {
       </div>
 
       <div className="grid grid-3-1">
-        <Card title={t('Letzte Moderations-Einträge')} actions={<a href="#/moderation" className="link small">{t('Alle anzeigen')}</a>}>
+        <Card
+          title={t('Letzte Moderations-Einträge')}
+          actions={
+            <a href="#/moderation" className="link small">
+              {t('Alle anzeigen')}
+            </a>
+          }
+        >
           {!audit ? (
             <Loading />
           ) : audit.length === 0 ? (
@@ -211,7 +278,15 @@ export function OverviewPage() {
           </div>
         </Card>
 
-        <Card title={t('Top-Mitglieder')} description={t('Nach gesammelter XP')} actions={<a href="#/leveling" className="link small">{t('Rangliste')}</a>}>
+        <Card
+          title={t('Top-Mitglieder')}
+          description={t('Nach gesammelter XP')}
+          actions={
+            <a href="#/leveling" className="link small">
+              {t('Rangliste')}
+            </a>
+          }
+        >
           {data.topMembers.length === 0 ? (
             <Empty icon={Trophy} title={t('Noch keine XP gesammelt')}>
               {t('Aktiviere das Level-System, damit Aktivität gezählt wird.')}
@@ -223,7 +298,9 @@ export function OverviewPage() {
                   <span className={`rank rank-${m.rank}`}>{m.rank}</span>
                   {m.avatarUrl ? <img src={m.avatarUrl} alt="" /> : <span className="avatar-fallback">{m.username[0]}</span>}
                   <span className="leader-name">{m.username}</span>
-                  <span className="muted small">{t('Level')} {m.level}</span>
+                  <span className="muted small">
+                    {t('Level')} {m.level}
+                  </span>
                 </div>
               ))}
             </div>
@@ -236,7 +313,13 @@ export function OverviewPage() {
 
 export function ViewToggle({ view, onChange }: { view: 'chart' | 'table'; onChange(v: 'chart' | 'table'): void }) {
   return (
-    <button className="icon-btn" onClick={() => onChange(view === 'chart' ? 'table' : 'chart')} title={view === 'chart' ? t('Als Tabelle anzeigen') : t('Als Diagramm anzeigen')} aria-label={view === 'chart' ? t('Als Tabelle anzeigen') : t('Als Diagramm anzeigen')}>
+    <button
+      type="button"
+      className="icon-btn"
+      onClick={() => onChange(view === 'chart' ? 'table' : 'chart')}
+      title={view === 'chart' ? t('Als Tabelle anzeigen') : t('Als Diagramm anzeigen')}
+      aria-label={view === 'chart' ? t('Als Tabelle anzeigen') : t('Als Diagramm anzeigen')}
+    >
       {view === 'chart' ? <Table2 size={16} /> : <TrendingUp size={16} />}
     </button>
   );

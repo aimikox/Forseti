@@ -15,7 +15,10 @@ export const imageLink = z
   .string()
   .trim()
   .max(2048)
-  .refine((s) => s === '' || /^(?:https?|mxc):\/\/\S+$/i.test(s) || /^\{[\w.]+\}$/.test(s), 'Only links starting with http://, https:// or mxc://');
+  .refine(
+    (s) => s === '' || /^(?:https?|mxc):\/\/\S+$/i.test(s) || /^\{[\w.]+\}$/.test(s),
+    'Only links starting with http://, https:// or mxc://',
+  );
 const optionalRoom = roomId.nullable();
 const roomList = z.array(roomId).max(50);
 const userList = z.array(userId).max(50);
@@ -43,6 +46,8 @@ export const generalSchema = z.object({
   modUserIds: userList,
   logChannelId: optionalRoom,
   dmOnPunish: z.boolean(),
+  // Stündlich auf GitHub nach einer neuen Version schauen und sie im Log-Raum melden
+  updateNotify: z.boolean(),
 });
 
 export const automodSchema = z.object({
@@ -199,7 +204,12 @@ export const guardSchema = z.object({
         .string()
         .max(100)
         .transform(normalizeTag)
-        .pipe(z.string().min(1, 'Enter at least one tag').regex(/^[^\s,]+$/, 'Enter tags without spaces or commas')),
+        .pipe(
+          z
+            .string()
+            .min(1, 'Enter at least one tag')
+            .regex(/^[^\s,]+$/, 'Enter tags without spaces or commas'),
+        ),
     )
     .min(1, 'Enter at least one tag')
     .max(50),
@@ -266,7 +276,7 @@ export const isGlobalSection = (s: string): s is GlobalSection => (GLOBAL_SECTIO
 export const ACCENT = 0x6c5ce7;
 
 export const defaultSettings = (): GuildSettings => ({
-  general: { prefix: '!', modLevel: 50, modUserIds: [], logChannelId: null, dmOnPunish: true },
+  general: { prefix: '!', modLevel: 50, modUserIds: [], logChannelId: null, dmOnPunish: true, updateNotify: true },
   automod: {
     enabled: false,
     exemptLevel: 0,

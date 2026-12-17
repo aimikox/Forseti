@@ -13,7 +13,9 @@ export function StarboardPage() {
         title={t('Highlights')}
         description={t('Beliebte Nachrichten landen automatisch in einem Highlight-Raum.')}
         icon={Star}
-        actions={<Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+        actions={
+          <Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />
+        }
       />
       <Card title={t('Einstellungen')}>
         <Grid>

@@ -54,7 +54,9 @@ export function createGeneralModule(bot: Bot): BotModule {
             .filter((g) => g !== ctx.guildId && bot.settings(g).customCommands.enabled)
             .flatMap((g) => bot.repos.customCommands.list(g).filter((c) => c.everywhere));
           const names = [...own, ...elsewhere]
-            .filter((c) => c.enabled && (!c.modOnly || bot.isMod(c.guildId, ctx.author.id)) && bot.hasLevel(c.guildId, ctx.author.id, c.minPower))
+            .filter(
+              (c) => c.enabled && (!c.modOnly || bot.isMod(c.guildId, ctx.author.id)) && bot.hasLevel(c.guildId, ctx.author.id, c.minPower),
+            )
             .map((c) => `\`${p}${c.name}\``);
           if (names.length) fields.push({ name: 'Custom commands', value: [...new Set(names)].join(' ') });
         }
@@ -80,7 +82,9 @@ export function createGeneralModule(bot: Bot): BotModule {
         const msg = await ctx.reply('🏓 Pong!');
         if (msg) {
           await bot.rest
-            .editMessage(ctx.channelId, msg.id, { content: `🏓 Pong! API: ${Date.now() - start} ms · Uptime: ${formatDuration(Date.now() - bot.startedAt)}` })
+            .editMessage(ctx.channelId, msg.id, {
+              content: `🏓 Pong! API: ${Date.now() - start} ms · Uptime: ${formatDuration(Date.now() - bot.startedAt)}`,
+            })
             .catch(() => undefined);
         }
       },

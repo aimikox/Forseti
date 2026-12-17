@@ -24,7 +24,7 @@ async function send(method: string, path: string, body?: BodyInit, contentType?:
   if (contentType) headers['Content-Type'] = contentType;
   const res = await fetch(`/api${path}`, { method, headers, body, credentials: 'same-origin' });
   if (res.status === 401 && !path.startsWith('/auth/')) {
-    unauthorizedListeners.forEach((fn) => fn());
+    for (const fn of unauthorizedListeners) fn();
   }
   return res;
 }
@@ -45,7 +45,9 @@ async function parse<T>(res: Response): Promise<T> {
 }
 
 const json = <T>(method: string, path: string, body?: unknown) =>
-  send(method, path, body !== undefined ? JSON.stringify(body) : undefined, body !== undefined ? 'application/json' : undefined).then((r) => parse<T>(r));
+  send(method, path, body !== undefined ? JSON.stringify(body) : undefined, body !== undefined ? 'application/json' : undefined).then((r) =>
+    parse<T>(r),
+  );
 
 export const api = {
   get: <T>(path: string) => json<T>('GET', path),

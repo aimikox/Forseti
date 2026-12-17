@@ -53,7 +53,7 @@ export interface BotModule {
   readonly name: string;
   commands?: Command[];
   // true zurückgeben, um die weitere Verarbeitung (Befehle, XP) zu stoppen
-  onMessage?(ctx: MessageEventContext): Promise<boolean | void>;
+  onMessage?(ctx: MessageEventContext): Promise<boolean | undefined>;
   onRawMessage?(message: MessageCreateEvent, update: boolean): void;
   onActivity?(guildId: string, userId: string, at: number): void;
   afterMessage?(ctx: MessageEventContext): Promise<void>;

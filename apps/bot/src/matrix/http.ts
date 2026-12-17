@@ -134,7 +134,14 @@ export class MatrixHttp {
         await sleep(1000 * 2 ** attempt);
         continue;
       }
-      throw new MatrixApiError(res.status, data.errcode ?? 'M_UNKNOWN', data.error ?? (text.slice(0, 200) || res.statusText), method, p, data);
+      throw new MatrixApiError(
+        res.status,
+        data.errcode ?? 'M_UNKNOWN',
+        data.error ?? (text.slice(0, 200) || res.statusText),
+        method,
+        p,
+        data,
+      );
     }
   }
 }

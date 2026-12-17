@@ -1,8 +1,8 @@
 import type { Bot } from '../core/bot.js';
 import { imageUrl, renderTemplate, renderText, type TemplateVars } from '../core/format.js';
 import type { BotModule } from '../core/types.js';
-import type { ApiUser, CreateMessageBody, FileUpload } from '../matrix/types.js';
 import { createLogger } from '../logger.js';
+import type { ApiUser, CreateMessageBody, FileUpload } from '../matrix/types.js';
 import { renderWelcomeCard, type UploadStore } from './welcomecard.js';
 
 const log = createLogger('welcome');
@@ -57,7 +57,12 @@ export async function buildWelcomeMessage(
   const cfg = bot.settings(guildId).welcome;
   const vars = userVars(bot, guildId, user);
   const text = `${prefix}${renderText(cfg.message, vars)}`.trim();
-  const body: CreateMessageBody = { content: text || undefined, image: imageUrl(cfg.imageUrl, vars), msgtype: 'm.text', allowed_mentions: { users: [user.id] } };
+  const body: CreateMessageBody = {
+    content: text || undefined,
+    image: imageUrl(cfg.imageUrl, vars),
+    msgtype: 'm.text',
+    allowed_mentions: { users: [user.id] },
+  };
   const files: FileUpload[] = [];
   const card = await welcomeCardFor(bot, uploads, guildId, user);
   if (card) files.push({ name: 'welcome.png', data: card, contentType: 'image/png' });
@@ -76,7 +81,8 @@ export function createWelcomeModule(bot: Bot, uploads: UploadStore): BotModule {
         const { body, files } = await buildWelcomeMessage(bot, uploads, e.guild_id, e.user);
         if (body.content || body.image || files.length) await bot.send(cfg.channelId, body, files);
       }
-      if (cfg.inviteRoomIds.length) await bot.roomAdmin.invite(cfg.inviteRoomIds, e.user.id, `Welcome to ${bot.cache.guilds.get(e.guild_id)?.name ?? ''}`.trim());
+      if (cfg.inviteRoomIds.length)
+        await bot.roomAdmin.invite(cfg.inviteRoomIds, e.user.id, `Welcome to ${bot.cache.guilds.get(e.guild_id)?.name ?? ''}`.trim());
 
       if (cfg.dmEnabled && cfg.dmMessage.trim()) {
         await bot.sendDm(e.user.id, renderText(cfg.dmMessage, userVars(bot, e.guild_id, e.user)));

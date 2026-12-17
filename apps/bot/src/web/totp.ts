@@ -1,6 +1,5 @@
 import { createHash, createHmac, randomBytes, randomInt } from 'node:crypto';
 
-
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const STEP_SECONDS = 30;
 const DIGITS = 6;
@@ -94,7 +93,9 @@ export function normalizeBackupCode(code: string): string {
 }
 
 export function hashBackupCode(code: string): string {
-  return createHash('sha256').update(`matrix-bot-backup:${normalizeBackupCode(code)}`).digest('hex');
+  return createHash('sha256')
+    .update(`matrix-bot-backup:${normalizeBackupCode(code)}`)
+    .digest('hex');
 }
 
 function constantEqual(a: string, b: string): boolean {

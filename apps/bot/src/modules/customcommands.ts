@@ -1,4 +1,4 @@
-import { MAX_MESSAGE, type CustomCommand } from '@forseti/shared';
+import { type CustomCommand, MAX_MESSAGE } from '@forseti/shared';
 import type { Bot } from '../core/bot.js';
 import { imageUrl, renderText, type TemplateVars } from '../core/format.js';
 import type { BotModule, CommandContext } from '../core/types.js';
@@ -46,7 +46,7 @@ export function createCustomCommandsModule(bot: Bot): BotModule {
       uses: cmd.uses,
       prefix: ctx.prefix,
     };
-    ctx.args.slice(0, 9).forEach((a, i) => (vars[`args.${i + 1}`] = a));
+    for (const [i, a] of ctx.args.slice(0, 9).entries()) vars[`args.${i + 1}`] = a;
 
     if (!cmd.deleteTrigger) {
       for (const emoji of cmd.reactions) {

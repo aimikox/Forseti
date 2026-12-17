@@ -50,7 +50,12 @@ interface Verdict {
   kickAt: number;
 }
 
-export function judge(cfg: Config, memberSince: number, row: Pick<ActivityRow, 'last_active' | 'warned_at'> | undefined, now: number): Verdict {
+export function judge(
+  cfg: Config,
+  memberSince: number,
+  row: Pick<ActivityRow, 'last_active' | 'warned_at'> | undefined,
+  now: number,
+): Verdict {
   const since = Math.max(memberSince, row?.last_active ?? 0);
   const limit = cfg.days * DAY;
   if (!cfg.warn) return { step: now >= since + limit ? 'kick' : 'active', since, warnedAt: null, kickAt: since + limit };
@@ -63,7 +68,13 @@ export function judge(cfg: Config, memberSince: number, row: Pick<ActivityRow, '
 }
 
 export function userPattern(pattern: string): RegExp {
-  return new RegExp(`^${pattern.split(/\*+/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`, 'i');
+  return new RegExp(
+    `^${pattern
+      .split(/\*+/)
+      .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('.*')}$`,
+    'i',
+  );
 }
 
 const daysText = (ms: number): string => {
@@ -126,7 +137,11 @@ export class InactivityService {
           const state = this.bot.rooms.rooms.get(room);
           const ownJoin = list.find((m) => m.userId === me)?.ts ?? 0;
           // Verlauf erst ab dem eigenen Beitritt lesbar: Was davor war, darf nicht als „inaktiv“ zählen
-          const blind = !!state && !state.isSpace && ['joined', 'invited'].includes(state.historyVisibility) && (state.createdAt ?? 0) < ownJoin - 60_000;
+          const blind =
+            !!state &&
+            !state.isSpace &&
+            ['joined', 'invited'].includes(state.historyVisibility) &&
+            (state.createdAt ?? 0) < ownJoin - 60_000;
           for (const m of list) {
             if (m.userId === me) continue;
             const since = Math.max(m.ts, blind ? ownJoin : 0);
@@ -258,7 +273,14 @@ export class InactivityService {
     if (warned.length || unreachable.length || kicked) {
       log.info(`${this.bot.rooms.name(guildId)}: ${warned.length + unreachable.length} Inaktive vorgewarnt, ${kicked}.`);
     }
-    return { at: Date.now(), act: job.act, checked: job.checked, warned: warned.length + unreachable.length, kicked, ...(firstError ? { error: firstError } : {}) };
+    return {
+      at: Date.now(),
+      act: job.act,
+      checked: job.checked,
+      warned: warned.length + unreachable.length,
+      kicked,
+      ...(firstError ? { error: firstError } : {}),
+    };
   }
 
   private async warn(guildId: string, m: Member, cfg: Config, verdict: Verdict): Promise<'sent' | 'unreachable' | 'retry'> {

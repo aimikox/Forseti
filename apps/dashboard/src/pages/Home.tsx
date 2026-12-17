@@ -1,9 +1,25 @@
 import type { BotStatus, DailyStat, HomeOverview, SecurityStatus } from '@forseti/shared';
-import { AlertTriangle, Check, Clock, Hash, KeyRound, Layers, Lock, MessageSquare, Server, ShieldAlert, ShieldCheck, Smile, Ticket, TrendingUp, Users } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  Clock,
+  Hash,
+  KeyRound,
+  Layers,
+  Lock,
+  MessageSquare,
+  Server,
+  ShieldAlert,
+  ShieldCheck,
+  Smile,
+  Ticket,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { BarChart, ChartTable, LineChart } from '../components/Charts';
-import { Badge, Card, Empty, Loading, PageHeader, StatCard, formatNumber, relative } from '../components/ui';
+import { Badge, Card, Empty, formatNumber, Loading, PageHeader, relative, StatCard } from '../components/ui';
 import { t } from '../i18n';
 import { ACTION_LABEL, ViewToggle } from './Overview';
 
@@ -38,13 +54,25 @@ export function HomePage() {
   const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => {
-    api.get<HomeOverview>('/home/overview').then(setData).catch((e: Error) => setFailed(e.message));
-    api.get<BotStatus>('/status').then(setStatus).catch(() => undefined);
-    api.get<SecurityStatus>('/security').then(setSecurity).catch(() => undefined);
+    api
+      .get<HomeOverview>('/home/overview')
+      .then(setData)
+      .catch((e: Error) => setFailed(e.message));
+    api
+      .get<BotStatus>('/status')
+      .then(setStatus)
+      .catch(() => undefined);
+    api
+      .get<SecurityStatus>('/security')
+      .then(setSecurity)
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
-    api.get<DailyStat[]>(`/home/stats?days=${range}`).then(setStats).catch(() => undefined);
+    api
+      .get<DailyStat[]>(`/home/stats?days=${range}`)
+      .then(setStats)
+      .catch(() => undefined);
   }, [range]);
 
   if (failed && !data) {
@@ -66,13 +94,27 @@ export function HomePage() {
 
   return (
     <>
-      <PageHeader title={t('Homeserver')} description={t('Alle Spaces des Bots zusammen. Einzelheiten zu einem Space findest du in seiner eigenen Übersicht.')} icon={Server} />
+      <PageHeader
+        title={t('Homeserver')}
+        description={t('Alle Spaces des Bots zusammen. Einzelheiten zu einem Space findest du in seiner eigenen Übersicht.')}
+        icon={Server}
+      />
 
       <div className="stats">
         <StatCard icon={Layers} label={t('Spaces')} value={formatNumber(spaces.length)} />
         <StatCard icon={Users} label={t('Mitglieder (alle Spaces)')} value={formatNumber(members)} tone="info" />
-        <StatCard icon={MessageSquare} label={t('Nachrichten (7 Tage)')} value={formatNumber(sum(spaces.map((s) => s.messages7d)))} tone="success" />
-        <StatCard icon={ShieldAlert} label={t('Mod-Einträge (7 Tage)')} value={formatNumber(sum(spaces.map((s) => s.infractions7d)))} tone="danger" />
+        <StatCard
+          icon={MessageSquare}
+          label={t('Nachrichten (7 Tage)')}
+          value={formatNumber(sum(spaces.map((s) => s.messages7d)))}
+          tone="success"
+        />
+        <StatCard
+          icon={ShieldAlert}
+          label={t('Mod-Einträge (7 Tage)')}
+          value={formatNumber(sum(spaces.map((s) => s.infractions7d)))}
+          tone="danger"
+        />
       </div>
 
       <Card title={t('Spaces')} description={t('Klicke auf einen Space, um ihn in der Seitenleiste auszuwählen.')}>
@@ -98,6 +140,7 @@ export function HomePage() {
                     <td>
                       <span className="home-space-name">
                         {s.iconUrl ? <img src={s.iconUrl} alt="" /> : <span className="guild-initial">{s.name[0] ?? '?'}</span>}
+                        {/* biome-ignore lint/a11y/useValidAnchor: echter Link, der vorher noch den Space auswählt */}
                         <a
                           href="#/overview"
                           onClick={(e) => {
@@ -132,7 +175,13 @@ export function HomePage() {
 
       <div className="filter-row" role="group" aria-label={t('Zeitraum')}>
         {RANGES.map((r) => (
-          <button key={r} className={`seg ${range === r ? 'active' : ''}`} onClick={() => setRange(r)} aria-pressed={range === r}>
+          <button
+            type="button"
+            key={r}
+            className={`seg ${range === r ? 'active' : ''}`}
+            onClick={() => setRange(r)}
+            aria-pressed={range === r}
+          >
             {range === r && <Check size={14} strokeWidth={3} />}
             {t('Letzte {n} Tage', { n: r })}
           </button>
@@ -140,24 +189,42 @@ export function HomePage() {
       </div>
 
       <div className="grid grid-2 charts">
-        <Card title={t('Mitglieder aller Spaces')} description={t('Wer in mehreren Spaces ist, zählt mehrfach.')} actions={<ViewToggle view={memberView} onChange={setMemberView} />}>
+        <Card
+          title={t('Mitglieder aller Spaces')}
+          description={t('Wer in mehreren Spaces ist, zählt mehrfach.')}
+          actions={<ViewToggle view={memberView} onChange={setMemberView} />}
+        >
           {memberPoints < 2 ? (
             <Empty icon={TrendingUp} title={t('Noch zu wenig Daten')}>
               {t('Der Bot erfasst die Mitgliederzahl ab jetzt täglich. Schau in ein paar Tagen wieder vorbei.')}
             </Empty>
           ) : memberView === 'chart' ? (
-            <LineChart data={memberSeries} color={MEMBER_COLOR} unit={t('Mitglieder')} ariaLabel={t('Mitgliederzahl der letzten {n} Tage. Pfeiltasten zeigen einzelne Tage.', { n: range })} />
+            <LineChart
+              data={memberSeries}
+              color={MEMBER_COLOR}
+              unit={t('Mitglieder')}
+              ariaLabel={t('Mitgliederzahl der letzten {n} Tage. Pfeiltasten zeigen einzelne Tage.', { n: range })}
+            />
           ) : (
             <ChartTable data={memberSeries} unit={t('Mitglieder')} />
           )}
         </Card>
-        <Card title={t('Nachrichten aller Spaces')} description={t('Nachrichten pro Tag · {n} im Zeitraum', { n: formatNumber(rangeMessages) })} actions={<ViewToggle view={msgView} onChange={setMsgView} />}>
+        <Card
+          title={t('Nachrichten aller Spaces')}
+          description={t('Nachrichten pro Tag · {n} im Zeitraum', { n: formatNumber(rangeMessages) })}
+          actions={<ViewToggle view={msgView} onChange={setMsgView} />}
+        >
           {rangeMessages === 0 ? (
             <Empty icon={MessageSquare} title={t('Noch keine Nachrichten erfasst')}>
               {t('Sobald in den Räumen geschrieben wird, erscheint hier die Aktivität.')}
             </Empty>
           ) : msgView === 'chart' ? (
-            <BarChart data={msgSeries} color={MESSAGE_COLOR} unit={t('Nachrichten')} ariaLabel={t('Nachrichten pro Tag, letzte {n} Tage. Pfeiltasten zeigen einzelne Tage.', { n: range })} />
+            <BarChart
+              data={msgSeries}
+              color={MESSAGE_COLOR}
+              unit={t('Nachrichten')}
+              ariaLabel={t('Nachrichten pro Tag, letzte {n} Tage. Pfeiltasten zeigen einzelne Tage.', { n: range })}
+            />
           ) : (
             <ChartTable data={msgSeries} unit={t('Nachrichten')} />
           )}
@@ -199,7 +266,9 @@ export function HomePage() {
                 <ShieldCheck size={32} />
                 <div>
                   <strong>{security.cookieSecure ? t('Geschützt') : t('Fast geschützt')}</strong>
-                  <span className="muted small">{security.cookieSecure ? t('Alle Empfehlungen erfüllt') : t('HTTPS-Cookies noch aus')}</span>
+                  <span className="muted small">
+                    {security.cookieSecure ? t('Alle Empfehlungen erfüllt') : t('HTTPS-Cookies noch aus')}
+                  </span>
                 </div>
               </div>
               <ul className="security-list">
@@ -216,7 +285,9 @@ export function HomePage() {
                 </li>
                 <li>
                   <KeyRound size={16} /> {t('Backup-Codes')}{' '}
-                  <Badge tone={security.backupCodesLeft > 3 ? 'default' : 'warning'}>{t('{n} übrig', { n: security.backupCodesLeft })}</Badge>
+                  <Badge tone={security.backupCodesLeft > 3 ? 'default' : 'warning'}>
+                    {t('{n} übrig', { n: security.backupCodesLeft })}
+                  </Badge>
                 </li>
                 {status && (
                   <li title={status.encryption.error ?? status.encryption.fingerprint ?? undefined}>

@@ -39,8 +39,8 @@ body {
   margin: 0;
   color: var(--text);
   font:
-    15px/1.5 'Inter',
-    'Segoe UI',
+    15px / 1.5 "Inter",
+    "Segoe UI",
     system-ui,
     -apple-system,
     sans-serif;
@@ -57,7 +57,7 @@ a:hover {
 
 code,
 .mono {
-  font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+  font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
   font-size: 0.88em;
 }
 code {
@@ -121,7 +121,7 @@ h2 {
   gap: 6px;
 }
 .status-dot::before {
-  content: '';
+  content: "";
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -971,9 +971,7 @@ nav {
   align-items: center;
   padding: 18px;
   border-radius: var(--radius);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, transparent), transparent 60%),
-    #16161d;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, transparent), transparent 60%), #16161d;
   border: 1px solid var(--border);
 }
 .rankcard-avatar {
@@ -1562,8 +1560,7 @@ nav {
 }
 
 body {
-  background:
-    var(--bg);
+  background: var(--bg);
 }
 
 ::selection {
@@ -1859,7 +1856,7 @@ body {
   white-space: pre-wrap;
   /* An Leerzeichen umbrechen, nicht mitten in „--yes“ */
   overflow-wrap: break-word;
-  font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+  font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
   font-size: 0.82rem;
 }
 
@@ -2558,7 +2555,7 @@ body {
   background: var(--accent);
 }
 .code-input {
-  font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace;
+  font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
   font-size: 1.25rem;
   letter-spacing: 0.18em;
   text-align: center;
@@ -2655,12 +2652,12 @@ body {
   background: var(--danger);
   transition: width 0.2s;
 }
-.pw-meter[data-level='2'] .pw-bar span,
-.pw-meter[data-level='3'] .pw-bar span {
+.pw-meter[data-level="2"] .pw-bar span,
+.pw-meter[data-level="3"] .pw-bar span {
   background: var(--warning);
 }
-.pw-meter[data-level='4'] .pw-bar span,
-.pw-meter[data-level='5'] .pw-bar span {
+.pw-meter[data-level="4"] .pw-bar span,
+.pw-meter[data-level="5"] .pw-bar span {
   background: var(--success);
 }
 

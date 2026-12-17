@@ -1,9 +1,19 @@
 import { Inbox, type LucideIcon, Minus, TrendingDown, TrendingUp, X } from 'lucide-react';
-import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Icon } from './Icon';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 import { locale, t } from '../i18n';
+import { Icon } from './Icon';
 
-export function PageHeader({ title, description, actions, icon }: { title: string; description?: string; actions?: ReactNode; icon?: LucideIcon }) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+  icon,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  icon?: LucideIcon;
+}) {
   return (
     <header className="page-header">
       <div className="page-title">
@@ -100,7 +110,14 @@ export function Toggle({
   );
 }
 
-export function TextInput(props: { value: string; onChange(v: string): void; placeholder?: string; maxLength?: number; type?: string; autoFocus?: boolean }) {
+export function TextInput(props: {
+  value: string;
+  onChange(v: string): void;
+  placeholder?: string;
+  maxLength?: number;
+  type?: string;
+  autoFocus?: boolean;
+}) {
   return (
     <input
       className="input"
@@ -135,7 +152,21 @@ export function TextArea(props: { value: string; onChange(v: string): void; plac
 }
 
 // Zahlenfeld, das während der Eingabe auch leere Werte erlaubt und erst beim Verlassen korrigiert.
-export function NumberInput({ value, onChange, min, max, step, suffix }: { value: number; onChange(v: number): void; min?: number; max?: number; step?: number; suffix?: string }) {
+export function NumberInput({
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  suffix,
+}: {
+  value: number;
+  onChange(v: number): void;
+  min?: number;
+  max?: number;
+  step?: number;
+  suffix?: string;
+}) {
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   const commit = (raw: string) => {
@@ -160,7 +191,8 @@ export function NumberInput({ value, onChange, min, max, step, suffix }: { value
         onChange={(e) => {
           setText(e.target.value);
           const n = Number(e.target.value);
-          if (e.target.value.trim() !== '' && Number.isFinite(n) && (min === undefined || n >= min) && (max === undefined || n <= max)) onChange(Math.round(n));
+          if (e.target.value.trim() !== '' && Number.isFinite(n) && (min === undefined || n >= min) && (max === undefined || n <= max))
+            onChange(Math.round(n));
         }}
         onBlur={(e) => commit(e.target.value)}
       />
@@ -169,7 +201,15 @@ export function NumberInput({ value, onChange, min, max, step, suffix }: { value
   );
 }
 
-export function Select<T extends string>({ value, onChange, options }: { value: T; onChange: (v: NoInfer<T>) => void; options: readonly { value: NoInfer<T>; label: string }[] }) {
+export function Select<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (v: NoInfer<T>) => void;
+  options: readonly { value: NoInfer<T>; label: string }[];
+}) {
   return (
     <select className="input select" value={value} onChange={(e) => onChange(e.target.value as T)}>
       {options.map((o) => (
@@ -201,14 +241,26 @@ export function Button({
   title?: string;
 }) {
   return (
-    <button type={type} title={title} className={`btn btn-${variant} ${small ? 'btn-sm' : ''}`} disabled={disabled || loading} onClick={onClick}>
+    <button
+      type={type}
+      title={title}
+      className={`btn btn-${variant} ${small ? 'btn-sm' : ''}`}
+      disabled={disabled || loading}
+      onClick={onClick}
+    >
       {loading && <span className="spinner" />}
       {children}
     </button>
   );
 }
 
-export function Badge({ children, tone = 'default' }: { children: ReactNode; tone?: 'default' | 'success' | 'warning' | 'danger' | 'accent' }) {
+export function Badge({
+  children,
+  tone = 'default',
+}: {
+  children: ReactNode;
+  tone?: 'default' | 'success' | 'warning' | 'danger' | 'accent';
+}) {
   return <span className={`badge badge-${tone}`}>{children}</span>;
 }
 
@@ -249,18 +301,31 @@ export function SaveBar({ dirty, saving, onSave, onReset }: { dirty: boolean; sa
   );
 }
 
-export function Modal({ title, children, onClose, footer, wide }: { title: string; children: ReactNode; onClose(): void; footer?: ReactNode; wide?: boolean }) {
+export function Modal({
+  title,
+  children,
+  onClose,
+  footer,
+  wide,
+}: {
+  title: string;
+  children: ReactNode;
+  onClose(): void;
+  footer?: ReactNode;
+  wide?: boolean;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: Schließen per Tastatur läuft über Escape (siehe oben)
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label={t('Schließen')}>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('Schließen')}>
             <X size={18} />
           </button>
         </div>
@@ -271,11 +336,26 @@ export function Modal({ title, children, onClose, footer, wide }: { title: strin
   );
 }
 
-export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: NoInfer<T>) => void; tabs: readonly { value: NoInfer<T>; label: string }[] }) {
+export function Tabs<T extends string>({
+  value,
+  onChange,
+  tabs,
+}: {
+  value: T;
+  onChange: (v: NoInfer<T>) => void;
+  tabs: readonly { value: NoInfer<T>; label: string }[];
+}) {
   return (
     <div className="tabs" role="tablist">
       {tabs.map((t) => (
-        <button key={t.value} role="tab" aria-selected={value === t.value} className={`tab ${value === t.value ? 'active' : ''}`} onClick={() => onChange(t.value)}>
+        <button
+          type="button"
+          key={t.value}
+          role="tab"
+          aria-selected={value === t.value}
+          className={`tab ${value === t.value ? 'active' : ''}`}
+          onClick={() => onChange(t.value)}
+        >
           {t.label}
         </button>
       ))}
@@ -283,7 +363,17 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
   );
 }
 
-export function TagInput({ values, onChange, placeholder, max = 500 }: { values: string[]; onChange(v: string[]): void; placeholder?: string; max?: number }) {
+export function TagInput({
+  values,
+  onChange,
+  placeholder,
+  max = 500,
+}: {
+  values: string[];
+  onChange(v: string[]): void;
+  placeholder?: string;
+  max?: number;
+}) {
   const [text, setText] = useState('');
   const add = (raw: string) => {
     const items = raw
@@ -329,7 +419,19 @@ export function TagInput({ values, onChange, placeholder, max = 500 }: { values:
   );
 }
 
-export function Confirm({ text, onConfirm, onCancel, danger = true, confirmLabel = t('Bestätigen') }: { text: ReactNode; onConfirm(): void; onCancel(): void; danger?: boolean; confirmLabel?: string }) {
+export function Confirm({
+  text,
+  onConfirm,
+  onCancel,
+  danger = true,
+  confirmLabel = t('Bestätigen'),
+}: {
+  text: ReactNode;
+  onConfirm(): void;
+  onCancel(): void;
+  danger?: boolean;
+  confirmLabel?: string;
+}) {
   return (
     <Modal
       title={t('Bist du sicher?')}

@@ -1,4 +1,4 @@
-import { MAX_MESSAGE, emptyRoomMessage, type RoomMessage } from '@forseti/shared';
+import { emptyRoomMessage, MAX_MESSAGE, type RoomMessage } from '@forseti/shared';
 import type { Bot } from '../core/bot.js';
 import { imageUrl, renderText, type TemplateVars } from '../core/format.js';
 import type { BotModule } from '../core/types.js';
@@ -37,7 +37,11 @@ export function fromMessage(m: ApiMessage): RoomMessage {
   return { ...emptyRoomMessage(), text: m.content, imageUrl: image?.url ?? '' };
 }
 
-export async function sendRoomMessage(bot: Bot, roomId: MatrixId, body: CreateMessageBody): Promise<{ messageId: MatrixId; imageEventId: MatrixId | null }> {
+export async function sendRoomMessage(
+  bot: Bot,
+  roomId: MatrixId,
+  body: CreateMessageBody,
+): Promise<{ messageId: MatrixId; imageEventId: MatrixId | null }> {
   if (body.image) await bot.rest.loadImage(body.image); // Fehler melden, bevor der Text schon im Raum steht
   const sent = await bot.rest.sendMessage(roomId, body);
   return { messageId: sent.id, imageEventId: sent.companion_ids?.[0] ?? null };

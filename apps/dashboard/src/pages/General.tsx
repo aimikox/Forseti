@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react';
-import { ChannelSelect, PowerSelect, UserListInput, powerLabel } from '../components/pickers';
+import { ChannelSelect, PowerSelect, powerLabel, UserListInput } from '../components/pickers';
 import { Card, Field, Grid, PageHeader, SaveBar, TextInput, Toggle } from '../components/ui';
 import { useGuild, useSection } from '../context';
 import { t } from '../i18n';
@@ -13,7 +13,12 @@ export function GeneralPage() {
       <PageHeader title={t('Allgemein')} description={t('Grundeinstellungen des Bots. Sie gelten für alle Spaces.')} icon={Settings} />
       <Card title={t('Befehle')}>
         <Grid>
-          <Field label={t('Befehls-Präfix')} hint={t('Befehle starten mit diesem Zeichen, z. B. {example}. Erwähnen des Bots funktioniert immer.', { example: `${draft.prefix}help` })}>
+          <Field
+            label={t('Befehls-Präfix')}
+            hint={t('Befehle starten mit diesem Zeichen, z. B. {example}. Erwähnen des Bots funktioniert immer.', {
+              example: `${draft.prefix}help`,
+            })}
+          >
             <TextInput value={draft.prefix} onChange={(prefix) => update({ prefix: prefix.replace(/\s/g, '') })} maxLength={5} />
           </Field>
         </Grid>
@@ -21,7 +26,9 @@ export function GeneralPage() {
 
       <Card
         title={t('Moderatoren')}
-        description={t('Dürfen in allen Spaces Moderations-Befehle nutzen (z. B. !warn, !mute) und werden von der Auto-Moderation ignoriert. Maßgeblich ist das Power-Level im jeweiligen Space; Bot-Besitzer sind immer dabei.')}
+        description={t(
+          'Dürfen in allen Spaces Moderations-Befehle nutzen (z. B. !warn, !mute) und werden von der Auto-Moderation ignoriert. Maßgeblich ist das Power-Level im jeweiligen Space; Bot-Besitzer sind immer dabei.',
+        )}
       >
         <Grid>
           <Field label={t('Moderator ab Power-Level')} hint={t('In Element ist „Moderator“ 50 und „Administrator“ 100.')}>
@@ -33,7 +40,9 @@ export function GeneralPage() {
         </Grid>
         <Field
           label={t('Zurzeit Moderatoren in „{space}“', { space: meta?.guild.name ?? '' })}
-          hint={t('Für den in der Seitenleiste gewählten Space, nach den gespeicherten Einstellungen. Das Power-Level änderst du unter „Räume & Rechte“.')}
+          hint={t(
+            'Für den in der Seitenleiste gewählten Space, nach den gespeicherten Einstellungen. Das Power-Level änderst du unter „Räume & Rechte“.',
+          )}
         >
           {meta?.moderators.length ? (
             <div className="chips">
@@ -51,7 +60,10 @@ export function GeneralPage() {
 
       <Card title={t('Protokoll')}>
         <Grid>
-          <Field label={t('Log-Raum')} hint={t('Ein Raum für alle Spaces: Hier landen Moderations-Aktionen, Auto-Mod-Treffer und Ticket-Infos aus jedem Space.')}>
+          <Field
+            label={t('Log-Raum')}
+            hint={t('Ein Raum für alle Spaces: Hier landen Moderations-Aktionen, Auto-Mod-Treffer und Ticket-Infos aus jedem Space.')}
+          >
             <ChannelSelect value={draft.logChannelId} onChange={(logChannelId) => update({ logChannelId })} />
           </Field>
         </Grid>
@@ -60,6 +72,20 @@ export function GeneralPage() {
           onChange={(dmOnPunish) => update({ dmOnPunish })}
           label={t('Mitglieder per DM benachrichtigen')}
           description={t('Bei Verwarnung, Stummschaltung, Kick oder Bann bekommt das Mitglied eine Direktnachricht mit dem Grund.')}
+        />
+        <Toggle
+          checked={draft.updateNotify}
+          onChange={(updateNotify) => update({ updateNotify })}
+          label={t('Update-Benachrichtigung')}
+          description={
+            draft.logChannelId
+              ? t(
+                  'Der Bot schaut jede Stunde auf GitHub nach einer neuen Version und meldet sie mit @room im Log-Raum, jede Version nur einmal.',
+                )
+              : t(
+                  'Der Bot schaut jede Stunde auf GitHub nach einer neuen Version und meldet sie mit @room im Log-Raum. Dafür muss oben ein Log-Raum gewählt sein.',
+                )
+          }
         />
       </Card>
       <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={reset} />

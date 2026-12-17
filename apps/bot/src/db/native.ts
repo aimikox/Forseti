@@ -45,7 +45,12 @@ export function embedToMarkdown(raw: unknown): { text: string; image: string } {
   return { text: parts.join('\n\n').replace(/(^|\n)(### [^\n]*)\n\n/g, '$1$2\n'), image };
 }
 
-const joinText = (...parts: string[]): string => parts.map((p) => p.trim()).filter(Boolean).join('\n\n').slice(0, 8000);
+const joinText = (...parts: string[]): string =>
+  parts
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .join('\n\n')
+    .slice(0, 8000);
 
 export class RoleTranslator {
   private readonly rooms = new Map<string, string[]>();
@@ -57,11 +62,17 @@ export class RoleTranslator {
   }
 
   roomsOf(ids: unknown, max: number): string[] {
-    return uniq(list(ids).flatMap((id) => this.rooms.get(id) ?? []), max);
+    return uniq(
+      list(ids).flatMap((id) => this.rooms.get(id) ?? []),
+      max,
+    );
   }
 
   usersOf(ids: unknown, max: number): string[] {
-    return uniq(list(ids).flatMap((id) => this.users.get(id) ?? []), max);
+    return uniq(
+      list(ids).flatMap((id) => this.users.get(id) ?? []),
+      max,
+    );
   }
 
   // Kleinstes Power-Level, das in der Liste stand (`pl:50`, `pl:100`); null = keins.
@@ -133,7 +144,8 @@ export function migrateToNative(db: DatabaseSync): void {
 
   const rewrite = (table: string, key: string, fn: (data: Obj) => Obj) => {
     const update = db.prepare(`UPDATE ${table} SET data = ? WHERE ${key} = ?`);
-    for (const row of all<{ key: string | number; data: string }>(`SELECT ${key} AS key, data FROM ${table}`)) update.run(JSON.stringify(fn(parse(row.data))), row.key);
+    for (const row of all<{ key: string | number; data: string }>(`SELECT ${key} AS key, data FROM ${table}`))
+      update.run(JSON.stringify(fn(parse(row.data))), row.key);
   };
   rewrite('guild_settings', 'guild_id', (d) => upgradeSettings(d, roles));
   rewrite('custom_commands', 'id', (d) => upgradeCommand(d, roles));
@@ -148,7 +160,9 @@ export function migrateToNative(db: DatabaseSync): void {
     ALTER TABLE giveaways ADD COLUMN required_room_id TEXT;
   `);
   const update = db.prepare('UPDATE giveaways SET required_room_id = ? WHERE id = ?');
-  for (const g of all<{ id: number; role: string }>('SELECT id, required_role_id AS role FROM giveaways WHERE required_role_id IS NOT NULL')) {
+  for (const g of all<{ id: number; role: string }>(
+    'SELECT id, required_role_id AS role FROM giveaways WHERE required_role_id IS NOT NULL',
+  )) {
     update.run(roles.roomsOf([g.role], 1)[0] ?? null, g.id);
   }
 }

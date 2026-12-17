@@ -3,19 +3,19 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   defaultGuardGlobal,
-  guardGlobalSchema,
-  normalizeTag,
   type GuardGlobalConfig,
   type GuardSettings,
   type GuardStatus,
+  guardGlobalSchema,
+  normalizeTag,
 } from '@forseti/shared';
 import type { Bot } from '../../core/bot.js';
 import { truncate } from '../../core/format.js';
 import type { BotModule } from '../../core/types.js';
+import { createLogger } from '../../logger.js';
 import { parseMxc } from '../../matrix/cdn.js';
 import { MatrixApiError, serverOf } from '../../matrix/rest.js';
 import type { ApiAttachment, MatrixId, MessageCreateEvent } from '../../matrix/types.js';
-import { createLogger } from '../../logger.js';
 import { Tagger } from './tagger.js';
 
 const log = createLogger('guard');
@@ -165,7 +165,9 @@ export class GuardService {
   private async findAlertRoom(idOrAlias: string): Promise<MatrixId> {
     const known = this.bot.rooms.resolve(idOrAlias);
     if (known) return known.id;
-    const found: { room_id: string; servers?: string[] } = idOrAlias.startsWith('#') ? await this.bot.rest.resolveAlias(idOrAlias) : { room_id: idOrAlias };
+    const found: { room_id: string; servers?: string[] } = idOrAlias.startsWith('#')
+      ? await this.bot.rest.resolveAlias(idOrAlias)
+      : { room_id: idOrAlias };
     if (!this.bot.rooms.rooms.has(found.room_id)) {
       const via = found.servers?.length ? found.servers : idOrAlias.includes(':') ? [serverOf(idOrAlias)] : [];
       await this.bot.rest.joinRoom(found.room_id, via);
@@ -195,7 +197,11 @@ export class GuardService {
     if (fallbackRoom) {
       try {
         await send(fallbackRoom);
-        log.warn(this.alertSetting() ? 'Alarm ging ersatzweise in den Mod-/Log-Raum.' : 'Kein Alarm-Raum eingestellt, der Alarm ging in den Mod-/Log-Raum.');
+        log.warn(
+          this.alertSetting()
+            ? 'Alarm ging ersatzweise in den Mod-/Log-Raum.'
+            : 'Kein Alarm-Raum eingestellt, der Alarm ging in den Mod-/Log-Raum.',
+        );
         return 'fallback';
       } catch (err) {
         log.error('Auch der Mod-/Log-Raum ist nicht erreichbar:', (err as Error).message);
@@ -292,7 +298,8 @@ export class GuardService {
       this.bot.repos.kv.set(KV_LEGACY, stamp);
       log.info(`hash_blocklist.json übernommen: ${added} neue von ${hashes.length} Hashes.`);
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') log.warn('hash_blocklist.json konnte nicht gelesen werden:', (err as Error).message);
+      if ((err as NodeJS.ErrnoException).code !== 'ENOENT')
+        log.warn('hash_blocklist.json konnte nicht gelesen werden:', (err as Error).message);
     }
   }
 
@@ -378,7 +385,9 @@ export class GuardService {
   // sonst erführe der Server, welche Links dort geteilt werden.
   private async linkImages(msg: MessageCreateEvent): Promise<ImageSource[]> {
     if (this.bot.rooms.rooms.get(msg.channel_id)?.encryption) return [];
-    const links = [...new Set((msg.content.match(LINK_RE) ?? []).map((l) => l.replace(/[.,;:!?*_~]+$/, '')))].filter((l) => !/^https?:\/\/matrix\.to\//i.test(l));
+    const links = [...new Set((msg.content.match(LINK_RE) ?? []).map((l) => l.replace(/[.,;:!?*_~]+$/, '')))].filter(
+      (l) => !/^https?:\/\/matrix\.to\//i.test(l),
+    );
     const out: ImageSource[] = [];
     for (const link of links.slice(0, MAX_LINKS)) {
       const mxc = await this.bot.rest.previewImage(link);
@@ -424,15 +433,19 @@ export class GuardService {
     const top = Object.entries(rating).sort((a, b) => b[1] - a[1])[0] ?? ['?', 0];
     const isHit = Object.keys(flagged).length > 0;
     log.info(
-      `Gescannt: ${source.desc} -> ${Object.entries(scores).map(([t, v]) => `${t} ${pct(v)}`).join(', ') || 'keine Flag-Tags im Modell'} | ` +
-        `Rating ${top[0]} ${pct(top[1])} | ${isHit ? 'TREFFER' : 'ok'}`,
+      `Gescannt: ${source.desc} -> ${
+        Object.entries(scores)
+          .map(([t, v]) => `${t} ${pct(v)}`)
+          .join(', ') || 'keine Flag-Tags im Modell'
+      } | ` + `Rating ${top[0]} ${pct(top[1])} | ${isHit ? 'TREFFER' : 'ok'}`,
     );
     return isHit ? { source, sha256: digest, scores: flagged, rating, viaBlocklist: false } : null;
   }
 
   private async removeMessage(msg: MessageCreateEvent): Promise<string> {
     try {
-      for (const id of new Set([msg.id, msg.edit_id ?? msg.id])) await this.bot.rest.deleteMessage(msg.channel_id, id, 'Image scanner: hit');
+      for (const id of new Set([msg.id, msg.edit_id ?? msg.id]))
+        await this.bot.rest.deleteMessage(msg.channel_id, id, 'Image scanner: hit');
       this.deleted.set(msg.id, Date.now());
       prune(this.deleted, 5_000, 86_400_000);
       return 'yes';
@@ -497,7 +510,9 @@ export class GuardService {
 
     // Das Bild selbst wird nie weitergeleitet, nur die Angaben dazu
     const guild = this.bot.cache.guilds.get(target.guildId);
-    const where = target.dm ? 'direct message to the bot' : `${this.bot.rooms.name(cid)}${guild && guild.id !== cid ? ` · ${guild.name}` : ''}`;
+    const where = target.dm
+      ? 'direct message to the bot'
+      : `${this.bot.rooms.name(cid)}${guild && guild.id !== cid ? ` · ${guild.name}` : ''}`;
     const lines = [
       '🚨 **Automatic image report**, please review',
       `**User:** <@${uid}> (${code(uid)})`,
@@ -529,7 +544,9 @@ export class GuardService {
       const text = [pings, ...lines].filter(Boolean).join('\n').slice(0, MAX_ALERT_CHARS);
       await this.bot.send(s.modChannelId, { content: text, allowed_mentions: { parse: s.pingRoom ? ['room'] : [], users: s.pingUserIds } });
     }
-    log.warn(`TREFFER user=${uid} room=${cid} event=${msg.id} alarm=${result} hits=${JSON.stringify(hits.map((h) => [h.source.desc, h.scores, h.sha256, h.viaBlocklist]))}`);
+    log.warn(
+      `TREFFER user=${uid} room=${cid} event=${msg.id} alarm=${result} hits=${JSON.stringify(hits.map((h) => [h.source.desc, h.scores, h.sha256, h.viaBlocklist]))}`,
+    );
   }
 
   stop(): void {

@@ -5,7 +5,22 @@ import { api, enc } from '../api';
 import { MessageEditor, MessagePreview, PlaceholderHelp, usePreviewVars } from '../components/message';
 import { ChannelSelect, EmojiInput, UserListInput } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Empty, Field, Grid, NumberInput, PageHeader, SaveBar, Tabs, TextArea, TextInput, Toggle, formatDate } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Empty,
+  Field,
+  formatDate,
+  Grid,
+  NumberInput,
+  PageHeader,
+  SaveBar,
+  Tabs,
+  TextArea,
+  TextInput,
+  Toggle,
+} from '../components/ui';
 import { useGuild, useSection } from '../context';
 import { t } from '../i18n';
 
@@ -54,7 +69,9 @@ export function TicketsPage() {
         title={t('Tickets')}
         description={t('Mitglieder öffnen per Reaktion oder Befehl einen privaten Support-Raum.')}
         icon={TicketIcon}
-        actions={<Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+        actions={
+          <Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />
+        }
       />
       <Tabs
         value={tab}
@@ -98,7 +115,12 @@ export function TicketsPage() {
             <Field label={t('Begrüßung im Ticket')}>
               <TextArea value={draft.openMessage} onChange={(openMessage) => update({ openMessage })} maxLength={2000} rows={3} />
             </Field>
-            <PlaceholderHelp extra={[['{number}', t('Ticket-Nummer')], ['{prefix}', t('Befehls-Präfix')]]} />
+            <PlaceholderHelp
+              extra={[
+                ['{number}', t('Ticket-Nummer')],
+                ['{prefix}', t('Befehls-Präfix')],
+              ]}
+            />
           </Card>
 
           <div className="split">
@@ -119,13 +141,31 @@ export function TicketsPage() {
                   <EmojiInput value={draft.panelEmoji} onChange={(panelEmoji) => update({ panelEmoji })} />
                 </Field>
               </Grid>
-              <MessageEditor text={draft.panelText} onText={(panelText) => update({ panelText })} imageUrl={draft.panelImageUrl} onImageUrl={(panelImageUrl) => update({ panelImageUrl })} />
+              <MessageEditor
+                text={draft.panelText}
+                onText={(panelText) => update({ panelText })}
+                imageUrl={draft.panelImageUrl}
+                onImageUrl={(panelImageUrl) => update({ panelImageUrl })}
+              />
             </Card>
             <div className="sticky-preview">
               <div className="preview-label">{t('Vorschau')}</div>
-              <MessagePreview content={draft.panelText} imageUrl={draft.panelImageUrl} vars={vars} reactions={[{ emoji: draft.panelEmoji, count: 1 }]} />
+              <MessagePreview
+                content={draft.panelText}
+                imageUrl={draft.panelImageUrl}
+                vars={vars}
+                reactions={[{ emoji: draft.panelEmoji, count: 1 }]}
+              />
               <p className="muted small">
-                {t('Alternativ:')} <code>{prefix}ticket</code> {t('im Chat. Im Ticket:')} <code>{prefix}close</code>, <code>{prefix}tadd @{t('Nutzer')}</code>, <code>{prefix}tremove @{t('Nutzer')}</code>.
+                {t('Alternativ:')} <code>{prefix}ticket</code> {t('im Chat. Im Ticket:')} <code>{prefix}close</code>,{' '}
+                <code>
+                  {prefix}tadd @{t('Nutzer')}
+                </code>
+                ,{' '}
+                <code>
+                  {prefix}tremove @{t('Nutzer')}
+                </code>
+                .
               </p>
             </div>
           </div>
@@ -155,7 +195,9 @@ export function TicketsPage() {
                       <td>{formatDate(tk.createdAt)}</td>
                       {tab === 'closed' && <td>{tk.closedAt ? formatDate(tk.closedAt) : '–'}</td>}
                       <td>
-                        <Badge tone={tk.status === 'open' ? 'success' : 'default'}>{tk.status === 'open' ? t('Offen') : t('Geschlossen')}</Badge>
+                        <Badge tone={tk.status === 'open' ? 'success' : 'default'}>
+                          {tk.status === 'open' ? t('Offen') : t('Geschlossen')}
+                        </Badge>
                       </td>
                       <td>
                         {tk.status === 'open' && (

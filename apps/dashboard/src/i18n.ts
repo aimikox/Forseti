@@ -82,16 +82,40 @@ const SERVER_PATTERNS: [RegExp, string][] = [
   [/^Matrix server: (.+?) \(missing bot permission\?\) – (.+)$/s, 'Matrix server: {1} (missing bot permission?) – {2}'],
   [/^The bot lacks admin rights \(power level 100\) in: (.+)$/s, 'The bot lacks admin rights (power level 100) in: {1}'],
   [/^Not in the alert room and therefore unreachable: (.+)$/s, 'Not in the alert room and therefore unreachable: {1}'],
-  [/^The bot can't get into the room (.+?)\. Please invite it there\. \((.+)\)$/s, "The bot can't get into the room {1}. Please invite it there. ({2})"],
+  [
+    /^The bot can't get into the room (.+?)\. Please invite it there\. \((.+)\)$/s,
+    "The bot can't get into the room {1}. Please invite it there. ({2})",
+  ],
   [/^At most (.+) templates per space\.$/, 'At most {1} templates per space.'],
-  [/^The bot doesn't have enough rights in this room for that \((.+)\)\.$/s, "The bot doesn't have enough rights in this room for that ({1})."],
-  [/^Room version (.+?) doesn't support “Space members” yet \(8 or newer is required\)\.$/, "Room version {1} doesn't support “Space members” yet (8 or newer is required)."],
-  [/^Room version (.+?) doesn't support asking to join yet \(7 or newer is required\)\.$/, "Room version {1} doesn't support asking to join yet (7 or newer is required)."],
-  [/^Synapse couldn't give the bot any rights: (.+) This only works if someone from this homeserver is an admin there\.$/s, "Synapse couldn't give the bot any rights: {1} This only works if someone from this homeserver is an admin there."],
-  [/^Deletes the latest messages in the room \(max\. (.+)\), optionally only from one user\.$/, 'Deletes the latest messages in the room (max. {1}), optionally only from one user.'],
-  [/^The image could not be loaded \(unreachable, not an image or larger than 10 MB\): (.+)$/s, 'The image could not be loaded (unreachable, not an image or larger than 10 MB): {1}'],
+  [
+    /^The bot doesn't have enough rights in this room for that \((.+)\)\.$/s,
+    "The bot doesn't have enough rights in this room for that ({1}).",
+  ],
+  [
+    /^Room version (.+?) doesn't support “Space members” yet \(8 or newer is required\)\.$/,
+    "Room version {1} doesn't support “Space members” yet (8 or newer is required).",
+  ],
+  [
+    /^Room version (.+?) doesn't support asking to join yet \(7 or newer is required\)\.$/,
+    "Room version {1} doesn't support asking to join yet (7 or newer is required).",
+  ],
+  [
+    /^Synapse couldn't give the bot any rights: (.+) This only works if someone from this homeserver is an admin there\.$/s,
+    "Synapse couldn't give the bot any rights: {1} This only works if someone from this homeserver is an admin there.",
+  ],
+  [
+    /^Deletes the latest messages in the room \(max\. (.+)\), optionally only from one user\.$/,
+    'Deletes the latest messages in the room (max. {1}), optionally only from one user.',
+  ],
+  [
+    /^The image could not be loaded \(unreachable, not an image or larger than 10 MB\): (.+)$/s,
+    'The image could not be loaded (unreachable, not an image or larger than 10 MB): {1}',
+  ],
   [/^Analysis thread exited \(code (.+)\)\.$/, 'Analysis thread exited (code {1}).'],
-  [/^Download of (.+?) failed \(HTTP (.+?)\)\. Is the model “(.+)” correct\?$/s, 'Download of {1} failed (HTTP {2}). Is the model “{3}” correct?'],
+  [
+    /^Download of (.+?) failed \(HTTP (.+?)\)\. Is the model “(.+)” correct\?$/s,
+    'Download of {1} failed (HTTP {2}). Is the model “{3}” correct?',
+  ],
   [/^The alias (.+) could not be resolved\.$/s, 'The alias {1} could not be resolved.'],
   [/^The bot could not join the list \((.+)\)\.$/s, 'The bot could not join the list ({1}).'],
   [/^(.+): missing permission for m\.room\.server_acl$/s, '{1}: missing permission for m.room.server_acl'],

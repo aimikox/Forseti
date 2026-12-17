@@ -84,7 +84,14 @@ export function createRemindersModule(bot: Bot): BotModule {
         bot.repos.reminders.delete(r.id);
         const sent = await bot.send(r.channelId, {
           content: `⏰ ${mention.user(r.userId)}, you asked me to remind you:`,
-          boxes: [{ description: r.text, color: COLORS.accent, footer: { text: `Reminder #${r.id}` }, timestamp: new Date(r.createdAt).toISOString() }],
+          boxes: [
+            {
+              description: r.text,
+              color: COLORS.accent,
+              footer: { text: `Reminder #${r.id}` },
+              timestamp: new Date(r.createdAt).toISOString(),
+            },
+          ],
           allowed_mentions: { users: [r.userId] },
         });
         if (!sent) {

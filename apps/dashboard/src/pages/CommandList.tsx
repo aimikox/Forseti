@@ -30,7 +30,10 @@ export function CommandListPage() {
   const p = settings?.general.prefix ?? '!';
 
   useEffect(() => {
-    api.get<BuiltinCommand[]>(`/guilds/${enc(guildId)}/builtin-commands`).then(setCmds).catch(() => setCmds([]));
+    api
+      .get<BuiltinCommand[]>(`/guilds/${enc(guildId)}/builtin-commands`)
+      .then(setCmds)
+      .catch(() => setCmds([]));
     api
       .get<GuildSummary[]>('/guilds')
       .then((guilds) => Promise.all(guilds.map((g) => api.get<GuildSettings>(`/guilds/${enc(g.id)}/settings`))))
@@ -38,7 +41,8 @@ export function CommandListPage() {
       .catch(() => setSpaces([]));
   }, [guildId]);
 
-  const enabledIn = (module: string) => spaces.filter((s) => (s[module as keyof GuildSettings] as { enabled?: boolean } | undefined)?.enabled).length;
+  const enabledIn = (module: string) =>
+    spaces.filter((s) => (s[module as keyof GuildSettings] as { enabled?: boolean } | undefined)?.enabled).length;
 
   const grouped = useMemo(() => {
     const map = new Map<string, BuiltinCommand[]>();
@@ -50,7 +54,11 @@ export function CommandListPage() {
 
   return (
     <>
-      <PageHeader title={t('Befehlsliste')} description={t('Alle eingebauten Befehle, in allen Spaces gleich. Präfix: {p} oder den Bot erwähnen.', { p })} icon={BookOpen} />
+      <PageHeader
+        title={t('Befehlsliste')}
+        description={t('Alle eingebauten Befehle, in allen Spaces gleich. Präfix: {p} oder den Bot erwähnen.', { p })}
+        icon={BookOpen}
+      />
       {grouped.map(([cat, list]) => (
         <Card key={cat} title={tServer(cat)}>
           <div className="cmd-list">

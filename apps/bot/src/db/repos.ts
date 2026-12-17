@@ -1,24 +1,24 @@
 import {
-  GLOBAL_SECTIONS,
-  defaultCustomCommand,
-  emptyRoomMessage,
-  guildSettingsSchema,
-  mergeWithDefaults,
-  type GlobalSection,
   type CustomCommand,
   type CustomCommandInput,
-  type MessagePreset,
-  type MessagePresetInput,
-  type RoomMessage,
-  type SentMessage,
+  defaultCustomCommand,
+  emptyRoomMessage,
   type Giveaway,
+  GLOBAL_SECTIONS,
+  type GlobalSection,
   type GuardHash,
   type GuardHashPage,
   type GuildSettings,
+  guildSettingsSchema,
   type Infraction,
   type InfractionType,
+  type MessagePreset,
+  type MessagePresetInput,
+  mergeWithDefaults,
   type Poll,
   type Reminder,
+  type RoomMessage,
+  type SentMessage,
   type Ticket,
 } from '@forseti/shared';
 import { createLogger } from '../logger.js';
@@ -309,7 +309,9 @@ export class InfractionsRepo {
   }
 
   countSince(guildId: string, since: number): number {
-    return this.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM infractions WHERE guild_id = ? AND created_at >= ?', guildId, since)?.n ?? 0;
+    return (
+      this.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM infractions WHERE guild_id = ? AND created_at >= ?', guildId, since)?.n ?? 0
+    );
   }
 
   deactivate(guildId: string, id: number): boolean {
@@ -357,7 +359,7 @@ export class TicketsRepo {
   constructor(private readonly db: Database) {}
 
   nextNumber(guildId: string): number {
-    return (this.db.get<{ n: number }>('SELECT COALESCE(MAX(number), 0) + 1 AS n FROM tickets WHERE guild_id = ?', guildId)?.n ?? 1);
+    return this.db.get<{ n: number }>('SELECT COALESCE(MAX(number), 0) + 1 AS n FROM tickets WHERE guild_id = ?', guildId)?.n ?? 1;
   }
 
   create(guildId: string, number: number, channelId: string, userId: string): Ticket {
@@ -383,7 +385,11 @@ export class TicketsRepo {
 
   openCountForUser(guildId: string, userId: string): number {
     return (
-      this.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM tickets WHERE guild_id = ? AND user_id = ? AND status = 'open'", guildId, userId)?.n ?? 0
+      this.db.get<{ n: number }>(
+        "SELECT COUNT(*) AS n FROM tickets WHERE guild_id = ? AND user_id = ? AND status = 'open'",
+        guildId,
+        userId,
+      )?.n ?? 0
     );
   }
 
@@ -457,7 +463,13 @@ interface SanctionRow {
   data: string;
 }
 
-const toSanction = (r: SanctionRow): Sanction => ({ guildId: r.guild_id, userId: r.user_id, kind: r.kind, until: r.until, previous: parse(r.data, {}) });
+const toSanction = (r: SanctionRow): Sanction => ({
+  guildId: r.guild_id,
+  userId: r.user_id,
+  kind: r.kind,
+  until: r.until,
+  previous: parse(r.data, {}),
+});
 
 export class SanctionsRepo {
   constructor(private readonly db: Database) {}
@@ -484,7 +496,9 @@ export class SanctionsRepo {
   }
 
   due(at: number): Sanction[] {
-    return this.db.all<SanctionRow>('SELECT * FROM sanctions WHERE until IS NOT NULL AND until <= ? ORDER BY until LIMIT 50', at).map(toSanction);
+    return this.db
+      .all<SanctionRow>('SELECT * FROM sanctions WHERE until IS NOT NULL AND until <= ? ORDER BY until LIMIT 50', at)
+      .map(toSanction);
   }
 }
 
@@ -638,7 +652,12 @@ export class GiveawaysRepo {
   }
 
   finish(id: number, winners: string[], endedAt?: number): void {
-    this.db.run('UPDATE giveaways SET ended = 1, winners = ?, ends_at = MIN(ends_at, COALESCE(?, ends_at)) WHERE id = ?', JSON.stringify(winners), endedAt ?? null, id);
+    this.db.run(
+      'UPDATE giveaways SET ended = 1, winners = ?, ends_at = MIN(ends_at, COALESCE(?, ends_at)) WHERE id = ?',
+      JSON.stringify(winners),
+      endedAt ?? null,
+      id,
+    );
   }
 
   countActive(guildId: string): number {
@@ -899,7 +918,14 @@ export class MessagesRepo {
   }
 
   updatePreset(guildId: string, id: number, input: MessagePresetInput): MessagePreset | undefined {
-    this.db.run('UPDATE message_presets SET name = ?, data = ?, updated_at = ? WHERE guild_id = ? AND id = ?', input.name, JSON.stringify(input.message), now(), guildId, id);
+    this.db.run(
+      'UPDATE message_presets SET name = ?, data = ?, updated_at = ? WHERE guild_id = ? AND id = ?',
+      input.name,
+      JSON.stringify(input.message),
+      now(),
+      guildId,
+      id,
+    );
     return this.getPreset(guildId, id);
   }
 
@@ -1040,11 +1066,18 @@ export class ActivityRepo {
   constructor(private readonly db: Database) {}
 
   get(guildId: string, userId: string): ActivityRow | undefined {
-    return this.db.get<ActivityRow>('SELECT user_id, last_active, warned_at, checked_at FROM member_activity WHERE guild_id = ? AND user_id = ?', guildId, userId);
+    return this.db.get<ActivityRow>(
+      'SELECT user_id, last_active, warned_at, checked_at FROM member_activity WHERE guild_id = ? AND user_id = ?',
+      guildId,
+      userId,
+    );
   }
 
   forGuild(guildId: string): Map<string, ActivityRow> {
-    const rows = this.db.all<ActivityRow>('SELECT user_id, last_active, warned_at, checked_at FROM member_activity WHERE guild_id = ?', guildId);
+    const rows = this.db.all<ActivityRow>(
+      'SELECT user_id, last_active, warned_at, checked_at FROM member_activity WHERE guild_id = ?',
+      guildId,
+    );
     return new Map(rows.map((r) => [r.user_id, r]));
   }
 
@@ -1238,7 +1271,6 @@ export class StatsRepo {
     );
   }
 }
-
 
 export class Repos {
   readonly settings: SettingsRepo;

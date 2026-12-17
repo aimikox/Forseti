@@ -2,21 +2,30 @@ import type { WelcomeCardConfig } from '@forseti/shared';
 import { ImageUp, RefreshCw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api, enc } from '../api';
+import { t } from '../i18n';
 import { ColorPicker } from './pickers';
 import { useToast } from './Toast';
 import { Button, Field, Grid, Tabs, TextInput } from './ui';
-import { t } from '../i18n';
 
 const MAX_UPLOAD = 8 * 1024 * 1024;
 
-export function WelcomeCardEditor({ guildId, value, onChange }: { guildId: string; value: WelcomeCardConfig; onChange(patch: Partial<WelcomeCardConfig>): void }) {
+export function WelcomeCardEditor({
+  guildId,
+  value,
+  onChange,
+}: {
+  guildId: string;
+  value: WelcomeCardConfig;
+  onChange(patch: Partial<WelcomeCardConfig>): void;
+}) {
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
   const upload = async (file: File | undefined) => {
     if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) return toast.error(t('Bitte ein PNG-, JPEG- oder WebP-Bild wählen.'));
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
+      return toast.error(t('Bitte ein PNG-, JPEG- oder WebP-Bild wählen.'));
     if (file.size > MAX_UPLOAD) return toast.error(t('Das Bild ist größer als 8 MB.'));
     setUploading(true);
     try {
@@ -53,7 +62,13 @@ export function WelcomeCardEditor({ guildId, value, onChange }: { guildId: strin
             <div className="upload-thumb empty">{t('Kein Bild')}</div>
           )}
           <div className="stack">
-            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => upload(e.target.files?.[0])} />
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              hidden
+              onChange={(e) => upload(e.target.files?.[0])}
+            />
             <Button variant="secondary" small loading={uploading} onClick={() => fileRef.current?.click()}>
               <ImageUp size={16} /> {value.backgroundImage ? t('Anderes Bild') : t('Bild hochladen')}
             </Button>
@@ -79,7 +94,15 @@ export function WelcomeCardEditor({ guildId, value, onChange }: { guildId: strin
       )}
 
       <Field label={t('Abdunkeln: {n} %', { n: value.overlayOpacity })} hint={t('Macht den Text auf hellen Bildern besser lesbar.')}>
-        <input type="range" className="range" min={0} max={90} step={5} value={value.overlayOpacity} onChange={(e) => onChange({ overlayOpacity: Number(e.target.value) })} />
+        <input
+          type="range"
+          className="range"
+          min={0}
+          max={90}
+          step={5}
+          value={value.overlayOpacity}
+          onChange={(e) => onChange({ overlayOpacity: Number(e.target.value) })}
+        />
       </Field>
 
       <Grid>
@@ -139,7 +162,11 @@ export function WelcomeCardPreview({ guildId, value }: { guildId: string; value:
 
   return (
     <div className={`card-preview ${loading ? 'loading' : ''}`}>
-      {url ? <img src={url} alt={t('Vorschau der Willkommenskarte (mit dem Bot als Beispiel)')} /> : <div className="card-preview-empty">{error ?? t('Vorschau wird erstellt …')}</div>}
+      {url ? (
+        <img src={url} alt={t('Vorschau der Willkommenskarte (mit dem Bot als Beispiel)')} />
+      ) : (
+        <div className="card-preview-empty">{error ?? t('Vorschau wird erstellt …')}</div>
+      )}
       {loading && url && (
         <span className="card-preview-spinner" aria-hidden="true">
           <RefreshCw size={14} />

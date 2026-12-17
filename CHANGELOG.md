@@ -2,6 +2,23 @@
 
 All notable changes to Forseti. Versions follow [semantic versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-17
+
+### Added
+
+- **Update notification.** Once an hour Forseti checks GitHub for a new release and announces it with @room in the log room, each version only once. It is on by default and can be turned off under *General* in the dashboard. Without a log room nothing is sent.
+- Unit tests for policy rules, the whitelist, the order of whitelist, exceptions, takedowns and bans, the update check, and for durations, Matrix links, templates and levels (`npm test`).
+
+### Changed
+
+- The policy module is split into smaller parts (whitelist, takedowns, redaction), and the dashboard API routes are grouped by area. Behaviour is unchanged.
+- The code is linted and formatted with [Biome](https://biomejs.dev/) (`npm run lint`, `npm run format`).
+- Buttons in the dashboard have an explicit type, and progress bars are announced to screen readers.
+
+### Fixed
+
+- Durations with a space between number and unit, like `1 std 5 min`, were rejected.
+
 ## [1.3.0] - 2026-12-16
 
 ### Added
@@ -75,6 +92,7 @@ First public release.
 - **Inactivity:** warns and removes members who have been inactive for a set time
 - **Dashboard:** English and German, two-factor sign-in, all settings per space
 
+[1.4.0]: https://github.com/aimikox/Forseti/releases/tag/v1.4.0
 [1.3.0]: https://github.com/aimikox/Forseti/releases/tag/v1.3.0
 [1.2.0]: https://github.com/aimikox/Forseti/releases/tag/v1.2.0
 [1.1.2]: https://github.com/aimikox/Forseti/releases/tag/v1.1.2

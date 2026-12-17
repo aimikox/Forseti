@@ -1,11 +1,11 @@
 import type { InfractionType } from '@forseti/shared';
 import type { Bot } from '../core/bot.js';
-import { NothingToDo, type SanctionResult } from '../core/sanctions.js';
 import { formatDuration, parseDuration } from '../core/duration.js';
 import { COLORS, mention, parseUserId, plural, truncate } from '../core/format.js';
+import { NothingToDo, type SanctionResult } from '../core/sanctions.js';
 import type { BotModule, Command, CommandContext } from '../core/types.js';
-import { MatrixApiError } from '../matrix/rest.js';
 import { createLogger } from '../logger.js';
+import { MatrixApiError } from '../matrix/rest.js';
 
 const log = createLogger('moderation');
 
@@ -129,14 +129,22 @@ export class ModerationService {
     await this.logAction(guildId, 'unban', userId, moderatorId, reason, undefined, undefined, result);
   }
 
-  async logRedact(guildId: string, userId: string, moderatorId: string, r: { deleted: number; rooms: number; failed: number }): Promise<void> {
+  async logRedact(
+    guildId: string,
+    userId: string,
+    moderatorId: string,
+    r: { deleted: number; rooms: number; failed: number },
+  ): Promise<void> {
     await this.bot.log(guildId, {
       title: '🧹 Messages deleted',
       color: COLORS.warning,
       fields: [
         { name: 'Member', value: `${mention.user(userId)} (${userId})`, inline: true },
         { name: 'Moderator', value: moderatorId === this.bot.user?.id ? 'Dashboard' : mention.user(moderatorId), inline: true },
-        { name: 'Deleted', value: `${plural(r.deleted, 'message')} in ${plural(r.rooms, 'room')}${r.failed ? ` (${r.failed} failed)` : ''}` },
+        {
+          name: 'Deleted',
+          value: `${plural(r.deleted, 'message')} in ${plural(r.rooms, 'room')}${r.failed ? ` (${r.failed} failed)` : ''}`,
+        },
       ],
     });
   }
@@ -225,12 +233,15 @@ export function createModerationModule(bot: Bot, service: ModerationService): Bo
     return true;
   }
 
-  const simple = (action: PunishAction, label: string): Command['run'] =>
+  const simple =
+    (action: PunishAction, label: string): Command['run'] =>
     async (ctx) => {
       const { userId, reason } = parseTargetAndReason(ctx);
       if (!(await guardTarget(ctx, userId))) return;
       const res = await service.punish({ guildId: ctx.guildId, userId: userId!, moderatorId: ctx.author.id, action, reason });
-      await ctx.reply(res.ok ? ok(`${mention.user(userId!)} ${label}.${reason ? ` Reason: ${reason}` : ''}`) : fail(res.error ?? 'Failed.'));
+      await ctx.reply(
+        res.ok ? ok(`${mention.user(userId!)} ${label}.${reason ? ` Reason: ${reason}` : ''}`) : fail(res.error ?? 'Failed.'),
+      );
     };
 
   const commands: Command[] = [
@@ -266,7 +277,14 @@ export function createModerationModule(bot: Bot, service: ModerationService): Bo
           return;
         }
         const reason = ctx.args.slice(2).join(' ');
-        const res = await service.punish({ guildId: ctx.guildId, userId: userId!, moderatorId: ctx.author.id, action: 'mute', reason, durationMs: duration });
+        const res = await service.punish({
+          guildId: ctx.guildId,
+          userId: userId!,
+          moderatorId: ctx.author.id,
+          action: 'mute',
+          reason,
+          durationMs: duration,
+        });
         await ctx.reply(res.ok ? ok(`${mention.user(userId!)} is muted for ${formatDuration(duration)}.`) : fail(res.error ?? 'Failed.'));
       },
     },
@@ -280,7 +298,11 @@ export function createModerationModule(bot: Bot, service: ModerationService): Bo
       async run(ctx) {
         const { userId, reason } = parseTargetAndReason(ctx);
         if (!userId) return void (await ctx.reply(fail('Please name a member.')));
-        await lift(ctx, () => service.unmute(ctx.guildId, userId, ctx.author.id, reason || 'Lifted'), `${mention.user(userId)} is no longer muted.`);
+        await lift(
+          ctx,
+          () => service.unmute(ctx.guildId, userId, ctx.author.id, reason || 'Lifted'),
+          `${mention.user(userId)} is no longer muted.`,
+        );
       },
     },
     {
@@ -396,7 +418,9 @@ export function createModerationModule(bot: Bot, service: ModerationService): Bo
 
         await bot.rest.deleteMessage(ctx.channelId, ctx.message.id).catch(() => undefined);
 
-        const targets = (await bot.rest.getMessages(ctx.channelId, { limit: amount, before: ctx.message.id, sender: filterUser ?? undefined })).map((m) => m.id);
+        const targets = (
+          await bot.rest.getMessages(ctx.channelId, { limit: amount, before: ctx.message.id, sender: filterUser ?? undefined })
+        ).map((m) => m.id);
         if (!targets.length) {
           const msg = await bot.send(ctx.channelId, fail('No matching messages found.'));
           if (msg) bot.deleteLater(ctx.channelId, msg.id, 5000);

@@ -1,6 +1,6 @@
 import { EVENT_ID_RE, ROOM_ID_RE, USER_ID_RE } from '@forseti/shared';
 import { parseMatrixTo } from '../matrix/markup.js';
-import type { MessageBox, ApiReaction } from '../matrix/types.js';
+import type { ApiReaction } from '../matrix/types.js';
 
 export const COLORS = {
   accent: 0x6c5ce7,
@@ -74,7 +74,10 @@ const PLAIN_USER = /`[^`]*`|https?:\/\/\S+|<@[^\s>]*>|(?<![\w.@/:=+-])(@(?!room:
 // (@name:server.tld) wird zur echten Erwähnung. Nur im eingestellten Text, nicht in eingesetzten Werten,
 // sonst könnte jeder über {args} Leute anpingen.
 export function renderText(template: string, vars: TemplateVars): string {
-  return renderTemplate(template.replace(PLAIN_USER, (whole, id?: string) => (id ? mention.user(id) : whole)), vars);
+  return renderTemplate(
+    template.replace(PLAIN_USER, (whole, id?: string) => (id ? mention.user(id) : whole)),
+    vars,
+  );
 }
 
 /** 1 vote, 2 votes */

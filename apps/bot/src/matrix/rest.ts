@@ -5,8 +5,8 @@ import { createLogger } from '../logger.js';
 import type { Cache } from './cache.js';
 import { parseMxc } from './cdn.js';
 import type { CryptoEngine } from './crypto.js';
-import { MatrixApiError, path, readLimited, type MatrixHttp } from './http.js';
-import { buildTextContent, htmlToInternal, parseMatrixTo, stripReplyFallback, type NameResolver } from './markup.js';
+import { MatrixApiError, type MatrixHttp, path, readLimited } from './http.js';
+import { buildTextContent, htmlToInternal, type NameResolver, parseMatrixTo, stripReplyFallback } from './markup.js';
 import { hasPrivilegedCreators, type PowerLevels, type RoomState, type RoomStore } from './rooms.js';
 import type {
   ApiAttachment,
@@ -137,10 +137,20 @@ export class RestClient {
       let outContent = content;
       if (encryption && type !== 'm.reaction') {
         if (!this.crypto) throw new Error('The room is encrypted, but encryption is turned off in the bot.');
-        outContent = await this.crypto.encrypt(roomId, type, content, await this.roomMembers(roomId), encryption, this.rooms.ensure(roomId).historyVisibility);
+        outContent = await this.crypto.encrypt(
+          roomId,
+          type,
+          content,
+          await this.roomMembers(roomId),
+          encryption,
+          this.rooms.ensure(roomId).historyVisibility,
+        );
         outType = 'm.room.encrypted';
       }
-      const res = await this.http.put<{ event_id: string }>(path`/_matrix/client/v3/rooms/${roomId}/send/${outType}/${randomUUID()}`, outContent);
+      const res = await this.http.put<{ event_id: string }>(
+        path`/_matrix/client/v3/rooms/${roomId}/send/${outType}/${randomUUID()}`,
+        outContent,
+      );
       return res.event_id;
     });
   }
@@ -196,7 +206,11 @@ export class RestClient {
 
   async editMessage(roomId: MatrixId, messageId: MatrixId, body: CreateMessageBody): Promise<void> {
     const text = buildTextContent({ ...body, allowed_mentions: { parse: [] } }, this.namesFor(roomId), await this.boxImages(body));
-    const content: Json | null = text ? { ...text } : body.image ? { ...(await this.fileContent(roomId, await this.loadImage(body.image))), 'm.mentions': {} } : null;
+    const content: Json | null = text
+      ? { ...text }
+      : body.image
+        ? { ...(await this.fileContent(roomId, await this.loadImage(body.image))), 'm.mentions': {} }
+        : null;
     if (!content) return;
     await this.sendEvent(roomId, 'm.room.message', {
       ...content,
@@ -212,8 +226,13 @@ export class RestClient {
     if (cached && Date.now() - cached.at < IMAGE_CACHE_MS) return cached.file;
     const res = await (parseMxc(url) ? this.downloadMedia(url, MAX_REMOTE_IMAGE) : fetchPublic(url, MAX_REMOTE_IMAGE)).catch(() => null);
     const info = res && probeImage(res.data);
-    if (!res || !info) throw new Error(`The image could not be loaded (unreachable, not an image or larger than 10 MB): ${url.slice(0, 200)}`);
-    const file: FileUpload = { name: `image.${info.type === 'jpeg' ? 'jpg' : info.type}`, data: res.data, contentType: `image/${info.type}` };
+    if (!res || !info)
+      throw new Error(`The image could not be loaded (unreachable, not an image or larger than 10 MB): ${url.slice(0, 200)}`);
+    const file: FileUpload = {
+      name: `image.${info.type === 'jpeg' ? 'jpg' : info.type}`,
+      data: res.data,
+      contentType: `image/${info.type}`,
+    };
     this.images.set(url, { file, at: Date.now() });
     if (this.images.size > 20) this.images.delete(this.images.keys().next().value!);
     return file;
@@ -225,7 +244,10 @@ export class RestClient {
   }
 
   private async redact(roomId: MatrixId, eventId: MatrixId, reason?: string): Promise<void> {
-    await this.http.put(path`/_matrix/client/v3/rooms/${roomId}/redact/${eventId}/${randomUUID()}`, reason ? { reason: reason.slice(0, 500) } : {});
+    await this.http.put(
+      path`/_matrix/client/v3/rooms/${roomId}/redact/${eventId}/${randomUUID()}`,
+      reason ? { reason: reason.slice(0, 500) } : {},
+    );
   }
 
   // Medien
@@ -259,7 +281,8 @@ export class RestClient {
 
   private async boxImages(body: CreateMessageBody): Promise<Map<string, string>> {
     const urls = new Set<string>();
-    for (const e of body.boxes ?? []) for (const u of [e.image?.url, e.thumbnail?.url, e.author?.icon_url, e.footer?.icon_url]) if (u) urls.add(u);
+    for (const e of body.boxes ?? [])
+      for (const u of [e.image?.url, e.thumbnail?.url, e.author?.icon_url, e.footer?.icon_url]) if (u) urls.add(u);
     const out = new Map<string, string>();
     await Promise.all(
       [...urls].map(async (url) => {
@@ -290,10 +313,17 @@ export class RestClient {
     const kind = thumbnail ? 'thumbnail' : 'download';
     let res: Response;
     try {
-      res = await this.http.fetch('GET', `/_matrix/client/v1/media/${kind}/${encodeURIComponent(ref.server)}/${encodeURIComponent(ref.mediaId)}`, { query, timeoutMs: 60_000 });
+      res = await this.http.fetch(
+        'GET',
+        `/_matrix/client/v1/media/${kind}/${encodeURIComponent(ref.server)}/${encodeURIComponent(ref.mediaId)}`,
+        { query, timeoutMs: 60_000 },
+      );
     } catch (err) {
       if (!(err instanceof MatrixApiError) || err.code !== 'M_UNRECOGNIZED') throw err;
-      res = await this.http.fetch('GET', `/_matrix/media/v3/${kind}/${encodeURIComponent(ref.server)}/${encodeURIComponent(ref.mediaId)}`, { query, timeoutMs: 60_000 });
+      res = await this.http.fetch('GET', `/_matrix/media/v3/${kind}/${encodeURIComponent(ref.server)}/${encodeURIComponent(ref.mediaId)}`, {
+        query,
+        timeoutMs: 60_000,
+      });
     }
     const contentType = (res.headers.get('content-type') ?? 'application/octet-stream').split(';')[0]!.trim().toLowerCase();
     const data = await readLimited(res, maxBytes);
@@ -367,7 +397,8 @@ export class RestClient {
       attachments.push({
         id: `${ev.event_id}/${index}`,
         filename: name,
-        content_type: typeof info.mimetype === 'string' ? info.mimetype : msgtype === 'm.sticker' || msgtype === 'm.image' ? 'image/*' : undefined,
+        content_type:
+          typeof info.mimetype === 'string' ? info.mimetype : msgtype === 'm.sticker' || msgtype === 'm.image' ? 'image/*' : undefined,
         size: Number(info.size) || 0,
         url: mxc,
         ...(enc?.url ? { file: enc } : {}),
@@ -376,11 +407,16 @@ export class RestClient {
       });
     };
     if (isFile) addMedia(c.url, c.file, (c.info ?? {}) as Json, filename || 'file', 0);
-    for (const [i, m] of [...formatted.matchAll(/<img\b[^>]*?\bsrc\s*=\s*["'](mxc:\/\/[^"']+)["']/gi)].slice(0, 20).entries()) addMedia(m[1], undefined, { mimetype: 'image/*' }, 'inline image', i + 1);
+    for (const [i, m] of [...formatted.matchAll(/<img\b[^>]*?\bsrc\s*=\s*["'](mxc:\/\/[^"']+)["']/gi)].slice(0, 20).entries())
+      addMedia(m[1], undefined, { mimetype: 'image/*' }, 'inline image', i + 1);
 
     const listed = (c['m.mentions'] ?? ev.content['m.mentions']) as { user_ids?: unknown; room?: unknown } | undefined;
-    const ids = new Set<string>(Array.isArray(listed?.user_ids) ? listed.user_ids.filter((u): u is string => typeof u === 'string' && u.startsWith('@')) : []);
-    for (const m of formatted.replace(/<mx-reply>[\s\S]*?<\/mx-reply>/gi, '').matchAll(/href\s*=\s*["'](https:\/\/matrix\.to\/#\/[^"']+)["']/gi)) {
+    const ids = new Set<string>(
+      Array.isArray(listed?.user_ids) ? listed.user_ids.filter((u): u is string => typeof u === 'string' && u.startsWith('@')) : [],
+    );
+    for (const m of formatted
+      .replace(/<mx-reply>[\s\S]*?<\/mx-reply>/gi, '')
+      .matchAll(/href\s*=\s*["'](https:\/\/matrix\.to\/#\/[^"']+)["']/gi)) {
       const ref = parseMatrixTo(m[1]!.replace(/&amp;/g, '&'));
       if (ref?.id.startsWith('@')) ids.add(ref.id);
     }
@@ -414,7 +450,8 @@ export class RestClient {
       const latest = await this.decryptIfNeeded(roomId, edit)
         .then((e) => this.toMessage(roomId, e))
         .catch(() => null);
-      if (latest) Object.assign(msg, { content: latest.content, attachments: latest.attachments, edited_timestamp: latest.edited_timestamp });
+      if (latest)
+        Object.assign(msg, { content: latest.content, attachments: latest.attachments, edited_timestamp: latest.edited_timestamp });
     }
     const byKey = new Map<string, { key: string; users: Set<string> }>();
     for (const r of await this.reactions(roomId, eventId)) {
@@ -422,19 +459,29 @@ export class RestClient {
       entry.users.add(r.sender);
       byKey.set(bareEmoji(r.key), entry);
     }
-    msg.reactions = [...byKey.values()].map(({ key, users }): ApiReaction => ({ emoji: { name: key }, count: users.size, me: users.has(this.selfId) }));
+    msg.reactions = [...byKey.values()].map(
+      ({ key, users }): ApiReaction => ({ emoji: { name: key }, count: users.size, me: users.has(this.selfId) }),
+    );
     return msg;
   }
 
   // Nachrichten eines Raums, neueste zuerst. `before` = Event-ID (nicht enthalten).
   // Liefert weniger als `limit` nur, wenn der Anfang des Verlaufs erreicht ist.
-  async getMessages(roomId: MatrixId, query: { limit?: number; before?: MatrixId; sender?: MatrixId; since?: number } = {}): Promise<ApiMessage[]> {
+  async getMessages(
+    roomId: MatrixId,
+    query: { limit?: number; before?: MatrixId; sender?: MatrixId; since?: number } = {},
+  ): Promise<ApiMessage[]> {
     const limit = query.limit ?? 50;
     let from: string | null | undefined;
     if (query.before) {
       from = this.pageTokens.get(query.before);
       if (from === undefined) {
-        from = (await this.http.get<{ start?: string }>(path`/_matrix/client/v3/rooms/${roomId}/context/${query.before}`, { query: { limit: 0 } })).start ?? null;
+        from =
+          (
+            await this.http.get<{ start?: string }>(path`/_matrix/client/v3/rooms/${roomId}/context/${query.before}`, {
+              query: { limit: 0 },
+            })
+          ).start ?? null;
       }
       this.pageTokens.delete(query.before);
       if (from === null) return [];
@@ -453,7 +500,15 @@ export class RestClient {
         const clear = await this.decryptIfNeeded(roomId, ev).catch(() => null);
         const msg = clear && this.toMessage(roomId, clear);
         // Nicht entschlüsselbare Nachrichten bleiben sichtbar, damit man sie löschen kann
-        out.push(msg ?? { id: ev.event_id, channel_id: roomId, author: this.userOf(ev.sender), content: '[unable to decrypt]', timestamp: new Date(ev.origin_server_ts).toISOString() });
+        out.push(
+          msg ?? {
+            id: ev.event_id,
+            channel_id: roomId,
+            author: this.userOf(ev.sender),
+            content: '[unable to decrypt]',
+            timestamp: new Date(ev.origin_server_ts).toISOString(),
+          },
+        );
       }
       from = res.end ?? null;
       if (!from || !res.chunk?.length) {
@@ -535,12 +590,15 @@ export class RestClient {
   }
 
   async getAllReactionUsers(roomId: MatrixId, eventId: MatrixId, emoji: string, max = 10_000): Promise<ApiUser[]> {
-    const ids = new Set((await this.reactions(roomId, eventId, max)).filter((r) => bareEmoji(r.key) === bareEmoji(emoji)).map((r) => r.sender));
+    const ids = new Set(
+      (await this.reactions(roomId, eventId, max)).filter((r) => bareEmoji(r.key) === bareEmoji(emoji)).map((r) => r.sender),
+    );
     return [...ids].map((id) => ({ ...this.userOf(id), bot: id === this.self?.id }));
   }
 
   async removeUserReaction(roomId: MatrixId, eventId: MatrixId, emoji: string, userId: MatrixId): Promise<void> {
-    for (const r of await this.reactions(roomId, eventId)) if (r.sender === userId && bareEmoji(r.key) === bareEmoji(emoji)) await this.redact(roomId, r.id);
+    for (const r of await this.reactions(roomId, eventId))
+      if (r.sender === userId && bareEmoji(r.key) === bareEmoji(emoji)) await this.redact(roomId, r.id);
   }
 
   // Nutzer & Mitglieder
@@ -583,7 +641,9 @@ export class RestClient {
   }
 
   async memberCount(roomId: MatrixId): Promise<number> {
-    const res = await this.http.get<{ joined?: Record<string, unknown> }>(path`/_matrix/client/v3/rooms/${roomId}/joined_members`, { timeoutMs: 60_000 });
+    const res = await this.http.get<{ joined?: Record<string, unknown> }>(path`/_matrix/client/v3/rooms/${roomId}/joined_members`, {
+      timeoutMs: 60_000,
+    });
     return Object.keys(res.joined ?? {}).length;
   }
 
@@ -683,10 +743,13 @@ export class RestClient {
     const out: HierarchyRoom[] = [];
     let from: string | undefined;
     for (let page = 0; page < 10; page++) {
-      const res: { rooms?: HierarchyRoom[]; next_batch?: string } = await this.http.get(path`/_matrix/client/v1/rooms/${spaceId}/hierarchy`, {
-        query: { limit: 100, from },
-        timeoutMs: 60_000,
-      });
+      const res: { rooms?: HierarchyRoom[]; next_batch?: string } = await this.http.get(
+        path`/_matrix/client/v1/rooms/${spaceId}/hierarchy`,
+        {
+          query: { limit: 100, from },
+          timeoutMs: 60_000,
+        },
+      );
       out.push(...(res.rooms ?? []));
       if (!res.next_batch) break;
       from = res.next_batch;
@@ -704,7 +767,12 @@ export class RestClient {
   }
 
   joinRoom(idOrAlias: string, via: string[] = []): Promise<{ room_id: string }> {
-    const query = via.length ? `?${via.slice(0, 5).map((v) => `via=${encodeURIComponent(v)}&server_name=${encodeURIComponent(v)}`).join('&')}` : '';
+    const query = via.length
+      ? `?${via
+          .slice(0, 5)
+          .map((v) => `via=${encodeURIComponent(v)}&server_name=${encodeURIComponent(v)}`)
+          .join('&')}`
+      : '';
     return this.http.post(path`/_matrix/client/v3/join/${idOrAlias}` + query, {}, { timeoutMs: 120_000 });
   }
 
@@ -731,9 +799,14 @@ export class RestClient {
     const initial: Json[] = [];
     const encrypted = !!this.crypto && !opts.space && opts.encrypted !== false;
     if (encrypted) initial.push({ type: 'm.room.encryption', state_key: '', content: { algorithm: 'm.megolm.v1.aes-sha2' } });
-    if (opts.parent) initial.push({ type: 'm.space.parent', state_key: opts.parent, content: { via: [serverOf(this.selfId)], canonical: true } });
+    if (opts.parent)
+      initial.push({ type: 'm.space.parent', state_key: opts.parent, content: { via: [serverOf(this.selfId)], canonical: true } });
     if (opts.access === 'space' && opts.parent) {
-      initial.push({ type: 'm.room.join_rules', state_key: '', content: { join_rule: 'restricted', allow: [{ type: 'm.room_membership', room_id: opts.parent }] } });
+      initial.push({
+        type: 'm.room.join_rules',
+        state_key: '',
+        content: { join_rule: 'restricted', allow: [{ type: 'm.room_membership', room_id: opts.parent }] },
+      });
     }
     const version = await this.roomVersion();
     const body: Json = {
@@ -784,7 +857,8 @@ export class RestClient {
 
   setDirectRooms(content: Json): void {
     this.directRooms = {};
-    for (const [user, rooms] of Object.entries(content)) if (Array.isArray(rooms)) this.directRooms[user] = rooms.filter((r): r is string => typeof r === 'string');
+    for (const [user, rooms] of Object.entries(content))
+      if (Array.isArray(rooms)) this.directRooms[user] = rooms.filter((r): r is string => typeof r === 'string');
   }
 
   directRoomIds(): Set<MatrixId> {
@@ -795,7 +869,9 @@ export class RestClient {
     const rooms = this.directRooms[userId] ?? [];
     if (rooms.includes(roomId)) return;
     this.directRooms[userId] = [roomId, ...rooms];
-    await this.http.put(path`/_matrix/client/v3/user/${this.selfId}/account_data/m.direct`, this.directRooms).catch((err) => log.debug('m.direct:', (err as Error).message));
+    await this.http
+      .put(path`/_matrix/client/v3/user/${this.selfId}/account_data/m.direct`, this.directRooms)
+      .catch((err) => log.debug('m.direct:', (err as Error).message));
   }
 
   private readonly pendingDm = new Map<MatrixId, Promise<MatrixId>>();
@@ -858,7 +934,14 @@ export class RestClient {
         query: { limit: 500, from },
         timeoutMs: 120_000,
       });
-      for (const r of res.rooms ?? []) if (r.room_id) out.push({ room_id: r.room_id, creator: r.creator ?? null, canonical_alias: r.canonical_alias ?? null, joined_local_members: r.joined_local_members ?? 0 });
+      for (const r of res.rooms ?? [])
+        if (r.room_id)
+          out.push({
+            room_id: r.room_id,
+            creator: r.creator ?? null,
+            canonical_alias: r.canonical_alias ?? null,
+            joined_local_members: r.joined_local_members ?? 0,
+          });
       from = res.next_batch !== undefined && res.rooms?.length ? Number(res.next_batch) : undefined;
     }
     return out;
@@ -869,11 +952,15 @@ export class RestClient {
     const out: MatrixId[] = [];
     let since: string | undefined;
     for (let page = 0; page < 50 && out.length < max; page++) {
-      const res: { chunk?: { room_id: string }[]; next_batch?: string } = await this.http.request('POST', '/_matrix/client/v3/publicRooms', {
-        query: { server },
-        body: { limit: 200, ...(since ? { since } : {}) },
-        timeoutMs: 60_000,
-      });
+      const res: { chunk?: { room_id: string }[]; next_batch?: string } = await this.http.request(
+        'POST',
+        '/_matrix/client/v3/publicRooms',
+        {
+          query: { server },
+          body: { limit: 200, ...(since ? { since } : {}) },
+          timeoutMs: 60_000,
+        },
+      );
       for (const r of res.chunk ?? []) out.push(r.room_id);
       if (!res.next_batch || !res.chunk?.length) break;
       since = res.next_batch;
@@ -882,7 +969,9 @@ export class RestClient {
   }
 
   // Raumdetails vom Homeserver; null = kennt den Raum nicht.
-  async adminRoomDetails(roomId: MatrixId): Promise<{ name: string | null; canonical_alias: string | null; joined_local_members: number; creator: string | null } | null> {
+  async adminRoomDetails(
+    roomId: MatrixId,
+  ): Promise<{ name: string | null; canonical_alias: string | null; joined_local_members: number; creator: string | null } | null> {
     try {
       return await this.http.get(path`/_synapse/admin/v1/rooms/${roomId}`);
     } catch (err) {
@@ -915,7 +1004,13 @@ export class RestClient {
   }
 
   // Policy-Liste anlegen wie Draupnir (Raumtyp m.policy, Kurzname, öffentlich lesbar, nur Mods schreiben).
-  async createPolicyRoom(opts: { name: string; alias?: string; shortcode?: string; topic?: string; moderators: MatrixId[] }): Promise<MatrixId> {
+  async createPolicyRoom(opts: {
+    name: string;
+    alias?: string;
+    shortcode?: string;
+    topic?: string;
+    moderators: MatrixId[];
+  }): Promise<MatrixId> {
     const version = await this.roomVersion();
     const users: Record<string, number> = {};
     if (!hasPrivilegedCreators(version)) users[this.selfId] = 100;
@@ -929,7 +1024,9 @@ export class RestClient {
       ...(opts.topic ? { topic: opts.topic } : {}),
       ...(opts.alias ? { room_alias_name: opts.alias } : {}),
       invite: opts.moderators.filter((u) => u !== this.selfId),
-      initial_state: opts.shortcode ? [{ type: 'org.matrix.mjolnir.shortcode', state_key: '', content: { shortcode: opts.shortcode } }] : [],
+      initial_state: opts.shortcode
+        ? [{ type: 'org.matrix.mjolnir.shortcode', state_key: '', content: { shortcode: opts.shortcode } }]
+        : [],
       power_level_content_override: {
         ban: 50,
         events: { 'm.room.name': 100, 'm.room.power_levels': 100 },

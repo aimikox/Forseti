@@ -33,6 +33,15 @@ export function kindOfType(type: string): PolicyKind | null {
 
 export const sha256 = (s: string): string => createHash('sha256').update(s, 'utf8').digest('base64');
 
+// Hash erst berechnen, wenn eine gehashte Regel ihn braucht, und dann nur einmal
+export function lazyHash(value: string): () => string {
+  let hash: string | undefined;
+  return () => {
+    hash ??= sha256(value);
+    return hash;
+  };
+}
+
 // State-Key wie Draupnir: Base64(SHA-256(Entität + Empfehlung)), damit beide Bots dieselbe Regel überschreiben statt sie zu doppeln
 export const ruleStateKey = (entity: string, recommendation: string): string => sha256(entity + recommendation);
 
@@ -42,7 +51,10 @@ export interface PolicyRule extends PolicyRuleInfo {
 
 // Matrix-Glob: * = beliebig viele Zeichen, ? = genau eines
 export function globToRegex(glob: string): RegExp {
-  const escaped = glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+  const escaped = glob
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '.*')
+    .replace(/\?/g, '.');
   return new RegExp(`^${escaped}$`, 'i');
 }
 

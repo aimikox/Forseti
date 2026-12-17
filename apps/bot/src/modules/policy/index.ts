@@ -5,10 +5,14 @@ import type { BotModule, Command, CommandContext } from '../../core/types.js';
 import { MatrixApiError } from '../../matrix/http.js';
 import { parseMatrixTo } from '../../matrix/markup.js';
 import type { ModerationService } from '../moderation.js';
+import { PolicyError, parseRoomRef } from './common.js';
+import { redactUser } from './redact.js';
 import { kindOfEntity } from './rules.js';
-import { parseRoomRef, PolicyError, type PolicyService } from './service.js';
+import type { PolicyService } from './service.js';
 
-export { PolicyService, PolicyError } from './service.js';
+export { PolicyError } from './common.js';
+export { redactUser } from './redact.js';
+export { PolicyService } from './service.js';
 
 const ok = (text: string) => ({ boxes: [{ description: `✅ ${text}`, color: COLORS.success }] });
 const fail = (text: string) => ({ boxes: [{ description: `❌ ${text}`, color: COLORS.danger }] });
@@ -67,7 +71,8 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
       name: 'policy',
       aliases: ['policies', 'banlist'],
       description: 'Manages the policy lists (compatible with Draupnir and Mjölnir): own rules, subscribed lists, sync.',
-      usage: '[list | ban <entity> [reason] | allow <entity> | unban <entity> | watch <room> | unwatch <room> | create <name> [#alias] [shortcode] | sync]',
+      usage:
+        '[list | ban <entity> [reason] | allow <entity> | unban <entity> | watch <room> | unwatch <room> | create <name> [#alias] [shortcode] | sync]',
       category: 'Policy lists',
       permission: 'admin',
       async run(ctx) {
@@ -80,12 +85,15 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
               return listOverview(ctx);
             case 'ban':
             case 'allow': {
-              if (!arg) return void (await ctx.reply(fail(`Usage: \`${ctx.prefix}policy ${sub} <@user:server | !room | server.tld> [reason]\``)));
+              if (!arg)
+                return void (await ctx.reply(fail(`Usage: \`${ctx.prefix}policy ${sub} <@user:server | !room | server.tld> [reason]\``)));
               const entity = parseUserId(arg) ?? arg;
               const kind = kindOfEntity(entity);
               const rec: PolicyRecommendation = sub === 'ban' ? 'ban' : 'allow';
               const res = await policy.addRule({ kind, entity, recommendation: rec, reason });
-              await ctx.reply(ok(`${rec === 'ban' ? 'Ban' : 'Exception'} for ${KIND_LABEL[kind]} \`${res.entity}\` added to the own policy list.`));
+              await ctx.reply(
+                ok(`${rec === 'ban' ? 'Ban' : 'Exception'} for ${KIND_LABEL[kind]} \`${res.entity}\` added to the own policy list.`),
+              );
               return;
             }
             case 'unban':
@@ -93,7 +101,9 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
               if (!arg) return void (await ctx.reply(fail(`Usage: \`${ctx.prefix}policy unban <entity>\``)));
               const entity = parseUserId(arg) ?? arg;
               const n = await policy.removeEntity(kindOfEntity(entity), entity);
-              await ctx.reply(n ? ok(`Removed ${plural(n, 'rule')} for \`${entity}\`.`) : fail(`The own list has no rule for \`${entity}\`.`));
+              await ctx.reply(
+                n ? ok(`Removed ${plural(n, 'rule')} for \`${entity}\`.`) : fail(`The own list has no rule for \`${entity}\`.`),
+              );
               return;
             }
             case 'watch':
@@ -116,13 +126,17 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
               const words = ctx.args.slice(1).filter((a) => a !== alias);
               const name = words.join(' ') || 'Forseti policy list';
               const id = await policy.createOwn({ name, alias: alias ? alias.slice(1).split(':')[0]! : '', shortcode: '' });
-              await ctx.reply(ok(`Own policy list created: ${id}. Other bots can follow it with this room ID${alias ? ` or ${alias}` : ''}.`));
+              await ctx.reply(
+                ok(`Own policy list created: ${id}. Other bots can follow it with this room ID${alias ? ` or ${alias}` : ''}.`),
+              );
               return;
             }
             case 'sync': {
               const r = await policy.syncNow();
               await ctx.reply(
-                ok(`Synced: ${plural(r.banned, 'member')} banned, server ACL updated in ${plural(r.aclRooms, 'room')}.${r.errors.length ? `\n⚠️ ${truncate(r.errors.join('\n'), 800)}` : ''}`),
+                ok(
+                  `Synced: ${plural(r.banned, 'member')} banned, server ACL updated in ${plural(r.aclRooms, 'room')}.${r.errors.length ? `\n⚠️ ${truncate(r.errors.join('\n'), 800)}` : ''}`,
+                ),
               );
               return;
             }
@@ -147,10 +161,13 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
           pending.delete(ctx.author.id);
           if (!p || p.until < Date.now()) return void (await ctx.reply(fail('There is nothing to confirm (or the 2 minutes are over).')));
           await guard(ctx, async () => {
-            const e = await policy.takedown(p.target, p.reason, ctx.author.id);
+            const e = await policy.takedowns.create(p.target, p.reason, ctx.author.id);
             const state = {
               done: 'done',
-              pending: e.kind === 'server' ? 'running (rooms of this server are being blocked in the background)' : 'running (Synapse purges the room in the background)',
+              pending:
+                e.kind === 'server'
+                  ? 'running (rooms of this server are being blocked in the background)'
+                  : 'running (Synapse purges the room in the background)',
               failed: 'failed',
               policy: 'only published as a policy',
             }[e.state];
@@ -172,7 +189,7 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
         }
         await guard(ctx, async () => {
           const target = parseUserId(first) ?? first;
-          const info = await policy.describeTarget(target);
+          const info = await policy.takedowns.describe(target);
           const reason = ctx.args.slice(1).join(' ');
           pending.set(ctx.author.id, { target, reason, until: Date.now() + CONFIRM_MS });
           const what =
@@ -182,7 +199,7 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
                 ? `the user \`${info.id}\`. They are banned in every space with policy lists turned on. The rule is published readable, as a takedown and as a ban, so Draupnir and Mjölnir following your list apply it too.`
                 : `the server \`${info.id}\`. It is locked out of every room via server ACL in spaces with policy lists turned on. The rule is published readable, as a takedown and as a ban, so Draupnir and Mjölnir following your list apply it too. ${
                     bot.config.matrix.synapseAdmin
-                      ? "On your homeserver, all rooms from its public room directory and all rooms created there are blocked, so nobody from your server can join them. Local members of those rooms are removed and the rooms are purged. New rooms are checked every 30 seconds."
+                      ? 'On your homeserver, all rooms from its public room directory and all rooms created there are blocked, so nobody from your server can join them. Local members of those rooms are removed and the rooms are purged. New rooms are checked every 30 seconds.'
                       : 'Rooms of this server are not blocked on your homeserver, because the bot is not a Synapse admin (SYNAPSE_ADMIN=true).'
                   }`;
           await ctx.reply({
@@ -200,7 +217,8 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
     },
     {
       name: 'untakedown',
-      description: 'Lifts a takedown: unblocks the room (or all rooms of the server) on your homeserver and removes the rule from the own policy list. Purged messages do not come back.',
+      description:
+        'Lifts a takedown: unblocks the room (or all rooms of the server) on your homeserver and removes the rule from the own policy list. Purged messages do not come back.',
       usage: '<!room | @user | server.tld>',
       category: 'Policy lists',
       permission: 'admin',
@@ -210,7 +228,7 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
         await guard(ctx, async () => {
           let target = parseUserId(arg) ?? parseRoomRef(arg)?.idOrAlias ?? arg;
           if (target.startsWith('#')) target = (await bot.rest.resolveAlias(target)).room_id;
-          const e = await policy.untakedown(target);
+          const e = await policy.takedowns.lift(target);
           await ctx.reply(ok(`Takedown of \`${e.target}\` lifted.`));
         });
       },
@@ -230,7 +248,8 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
           switch (sub) {
             case 'list': {
               const list = policy.whitelist();
-              const line = (w: (typeof list)[number]) => `${KIND_TITLE[w.kind]} \`${w.entity}\`${w.name ? ` (${w.name})` : ''}${w.note ? ` · ${w.note}` : ''}`;
+              const line = (w: (typeof list)[number]) =>
+                `${KIND_TITLE[w.kind]} \`${w.entity}\`${w.name ? ` (${w.name})` : ''}${w.note ? ` · ${w.note}` : ''}`;
               await ctx.reply({
                 boxes: [
                   {
@@ -245,14 +264,17 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
               return;
             }
             case 'add': {
-              if (!arg) return void (await ctx.reply(fail(`Usage: \`${ctx.prefix}whitelist add <!room | #alias | @user | server.tld> [note]\``)));
+              if (!arg)
+                return void (await ctx.reply(fail(`Usage: \`${ctx.prefix}whitelist add <!room | #alias | @user | server.tld> [note]\``)));
               const { entry, released } = await policy.addWhitelist(parseUserId(arg) ?? arg, ctx.args.slice(2).join(' '), ctx.author.id);
               const parts = [
-                released.takedowns ? plural(released.takedowns, 'takedown') + ' lifted' : '',
-                released.rooms ? plural(released.rooms, 'room') + ' unblocked' : '',
-                released.bans ? plural(released.bans, 'ban') + ' lifted' : '',
+                released.takedowns ? `${plural(released.takedowns, 'takedown')} lifted` : '',
+                released.rooms ? `${plural(released.rooms, 'room')} unblocked` : '',
+                released.bans ? `${plural(released.bans, 'ban')} lifted` : '',
               ].filter(Boolean);
-              await ctx.reply(ok(`${KIND_TITLE[entry.kind]} \`${entry.entity}\` is now on the whitelist.${parts.length ? ` ${parts.join(', ')}.` : ''}`));
+              await ctx.reply(
+                ok(`${KIND_TITLE[entry.kind]} \`${entry.entity}\` is now on the whitelist.${parts.length ? ` ${parts.join(', ')}.` : ''}`),
+              );
               return;
             }
             case 'remove':
@@ -280,7 +302,8 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
         const eventId = link?.eventId ?? parseMessageId(ctx.args[0]);
         if (eventId && link) {
           const roomId = link.id.startsWith('#') ? (await bot.rest.resolveAlias(link.id)).room_id : link.id;
-          if (!bot.cache.roomsOf(ctx.guildId).includes(roomId)) return void (await ctx.reply(fail('This message is not in a room of this space.')));
+          if (!bot.cache.roomsOf(ctx.guildId).includes(roomId))
+            return void (await ctx.reply(fail('This message is not in a room of this space.')));
           await guard(ctx, async () => {
             await bot.rest.deleteMessage(roomId, eventId, `Redacted by ${ctx.author.id}`);
             await ctx.reply(ok('Message deleted.'));
@@ -290,23 +313,32 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
         const userId = parseUserId(ctx.args[0]) ?? ctx.message.mentions?.[0]?.id;
         if (!userId) return void (await ctx.reply(fail(`Usage: \`${ctx.prefix}redact <@user> [max per room] [#room]\``)));
         if (userId === bot.user?.id) return void (await ctx.reply(fail("I won't delete my own messages that way.")));
-        const limit = ctx.args.slice(1).map(Number).find((n) => Number.isInteger(n) && n > 0);
+        const limit = ctx.args
+          .slice(1)
+          .map(Number)
+          .find((n) => Number.isInteger(n) && n > 0);
         const roomArg = ctx.args.slice(1).find((a) => parseRoomRef(a));
         let roomId: string | undefined;
         if (roomArg) {
           const ref = parseRoomRef(roomArg)!;
           roomId = ref.idOrAlias.startsWith('#') ? bot.rooms.resolve(ref.idOrAlias)?.id : ref.idOrAlias;
-          if (!roomId || !bot.cache.roomsOf(ctx.guildId).includes(roomId)) return void (await ctx.reply(fail('This room does not belong to this space.')));
+          if (!roomId || !bot.cache.roomsOf(ctx.guildId).includes(roomId))
+            return void (await ctx.reply(fail('This room does not belong to this space.')));
         }
         if (bot.rank(ctx.guildId, userId) >= bot.rank(ctx.guildId, ctx.author.id) && !bot.isOwner(ctx.author.id)) {
           return void (await ctx.reply(fail('You cannot do that to a member with the same or a higher rank.')));
         }
         const where = roomId ? bot.rooms.name(roomId) : 'all rooms of this space';
-        await ctx.reply({ boxes: [{ description: `🧹 Deleting messages of ${mention.user(userId)} in ${where} …`, color: COLORS.accent }], allowed_mentions: { parse: [] } });
+        await ctx.reply({
+          boxes: [{ description: `🧹 Deleting messages of ${mention.user(userId)} in ${where} …`, color: COLORS.accent }],
+          allowed_mentions: { parse: [] },
+        });
         await guard(ctx, async () => {
-          const r = await policy.redactUser(ctx.guildId, userId, { limitPerRoom: limit, roomId, reason: `Redacted by ${ctx.author.id}` });
+          const r = await redactUser(bot, ctx.guildId, userId, { limitPerRoom: limit, roomId, reason: `Redacted by ${ctx.author.id}` });
           await ctx.reply(
-            ok(`Deleted ${plural(r.deleted, 'message')} of ${mention.user(userId)} in ${plural(r.rooms, 'room')}.${r.failed ? ` ⚠️ ${plural(r.failed, 'room')} could not be cleaned (missing permission or history).` : ''}`),
+            ok(
+              `Deleted ${plural(r.deleted, 'message')} of ${mention.user(userId)} in ${plural(r.rooms, 'room')}.${r.failed ? ` ⚠️ ${plural(r.failed, 'room')} could not be cleaned (missing permission or history).` : ''}`,
+            ),
           );
           await moderation.logRedact(ctx.guildId, userId, ctx.author.id, r);
         });
@@ -321,6 +353,6 @@ export function createPolicyModule(bot: Bot, policy: PolicyService, moderation: 
     onRoomLeave: (roomId) => policy.onRoomLeave(roomId),
     onMembership: (guildId, roomId, userId) => policy.onMembership(guildId, roomId, userId),
     onReady: async () => policy.onReady(),
-    onTick: async () => policy.onTick(),
+    onTick: async () => policy.takedowns.onTick(),
   };
 }

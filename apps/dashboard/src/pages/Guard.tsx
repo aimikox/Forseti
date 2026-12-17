@@ -1,17 +1,27 @@
-import {
-  USER_ID_RE,
-  normalizeTag,
-  type GuardGlobalConfig,
-  type GuardHashPage,
-  type GuardStatus,
-  type GuildSummary,
-} from '@forseti/shared';
-import { BellRing, Cpu, Fingerprint, RefreshCw, ScanEye, Siren, Trash2, Upload, type LucideIcon } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { type GuardGlobalConfig, type GuardHashPage, type GuardStatus, type GuildSummary, normalizeTag, USER_ID_RE } from '@forseti/shared';
+import { BellRing, Cpu, Fingerprint, type LucideIcon, RefreshCw, ScanEye, Siren, Trash2, Upload } from 'lucide-react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { ChannelMultiSelect, ChannelSelect, UserListInput } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Confirm, Field, Grid, Modal, NumberInput, PageHeader, SaveBar, TagInput, TextArea, TextInput, Toggle, formatDate, formatNumber } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Confirm,
+  Field,
+  formatDate,
+  formatNumber,
+  Grid,
+  Modal,
+  NumberInput,
+  PageHeader,
+  SaveBar,
+  TagInput,
+  TextArea,
+  TextInput,
+  Toggle,
+} from '../components/ui';
 import { useGuild, useSection } from '../context';
 import { t, tServer } from '../i18n';
 
@@ -39,6 +49,7 @@ export function GuardPage() {
   }, [load, busy]);
 
   const savedEnabled = settings?.guard.enabled;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: nach dem Speichern (savedEnabled) den Status neu laden
   useEffect(() => {
     load();
   }, [savedEnabled, load]);
@@ -67,22 +78,35 @@ export function GuardPage() {
     <>
       <PageHeader
         title={t('Bild-Scanner')}
-        description={t('Prüft jedes Bild mit dem WD-Tagger. Bei einem Treffer pingt der Bot die Server-Admins im festen Alarm-Raum und löscht die Nachricht.')}
+        description={t(
+          'Prüft jedes Bild mit dem WD-Tagger. Bei einem Treffer pingt der Bot die Server-Admins im festen Alarm-Raum und löscht die Nachricht.',
+        )}
         icon={ScanEye}
-        actions={<Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+        actions={
+          <Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />
+        }
       />
 
       {status && <StatusTiles status={status} />}
 
       {draft.enabled && nobodyInformed && (
-        <div className="alert alert-error">{t('Der Alarm-Raum ist nicht bereit und es gibt auch keinen Mod- oder Log-Raum. Treffer werden dann zwar gelöscht, aber niemand wird informiert.')}</div>
+        <div className="alert alert-error">
+          {t(
+            'Der Alarm-Raum ist nicht bereit und es gibt auch keinen Mod- oder Log-Raum. Treffer werden dann zwar gelöscht, aber niemand wird informiert.',
+          )}
+        </div>
       )}
 
       {status && <AlertCard status={status} onStatus={setStatus} />}
 
       <Card title={t('Treffer & Reaktion')} description={t('Gilt für alle Spaces. Wann ein Bild als Treffer zählt und was dann passiert.')}>
         <Grid>
-          <Field label={t('Zusätzlicher Mod-Raum (optional)')} hint={t('Bekommt jede Meldung zusätzlich zum Alarm-Raum. Ist der Alarm-Raum nicht erreichbar, springt dieser Raum ein, sonst der Log-Raum.')}>
+          <Field
+            label={t('Zusätzlicher Mod-Raum (optional)')}
+            hint={t(
+              'Bekommt jede Meldung zusätzlich zum Alarm-Raum. Ist der Alarm-Raum nicht erreichbar, springt dieser Raum ein, sonst der Log-Raum.',
+            )}
+          >
             <ChannelSelect value={draft.modChannelId} onChange={(modChannelId) => update({ modChannelId })} />
           </Field>
           <Field label={t('Im Mod-Raum anpingen')} hint={t('Matrix-IDs, die im zusätzlichen Mod-Raum erwähnt werden.')}>
@@ -105,8 +129,19 @@ export function GuardPage() {
               max={50}
             />
           </Field>
-          <Field label={t('Schwellenwert')} hint={t('Ab dieser Wahrscheinlichkeit zählt ein Tag als Treffer. Niedriger = vorsichtiger, aber mehr Fehlalarme. Standard: 35 %.')}>
-            <NumberInput value={Math.round(draft.threshold * 100)} min={1} max={99} suffix="%" onChange={(v) => update({ threshold: v / 100 })} />
+          <Field
+            label={t('Schwellenwert')}
+            hint={t(
+              'Ab dieser Wahrscheinlichkeit zählt ein Tag als Treffer. Niedriger = vorsichtiger, aber mehr Fehlalarme. Standard: 35 %.',
+            )}
+          >
+            <NumberInput
+              value={Math.round(draft.threshold * 100)}
+              min={1}
+              max={99}
+              suffix="%"
+              onChange={(v) => update({ threshold: v / 100 })}
+            />
           </Field>
           <Field label={t('Ignorierte Räume')} wide>
             <ChannelMultiSelect values={draft.ignoredChannelIds} onChange={(ignoredChannelIds) => update({ ignoredChannelIds })} />
@@ -130,13 +165,17 @@ export function GuardPage() {
           checked={draft.quarantine}
           onChange={(quarantine) => update({ quarantine })}
           label={t('Datei auf dem Homeserver sperren (Quarantäne)')}
-          description={t('Danach kann niemand mehr die Datei laden, auch nicht über einen direkten Link. Das Bot-Konto muss dafür Synapse-Admin sein (SYNAPSE_ADMIN=true).')}
+          description={t(
+            'Danach kann niemand mehr die Datei laden, auch nicht über einen direkten Link. Das Bot-Konto muss dafür Synapse-Admin sein (SYNAPSE_ADMIN=true).',
+          )}
         />
         <Toggle
           checked={draft.scanLinks}
           onChange={(scanLinks) => update({ scanLinks })}
           label={t('Bilder aus Link-Vorschauen scannen')}
-          description={t('Nutzt die URL-Vorschau deines Homeservers (url_preview_enabled). In verschlüsselten Räumen werden Links nie geprüft, weil der Homeserver sie sonst erfahren würde.')}
+          description={t(
+            'Nutzt die URL-Vorschau deines Homeservers (url_preview_enabled). In verschlüsselten Räumen werden Links nie geprüft, weil der Homeserver sie sonst erfahren würde.',
+          )}
         />
       </Card>
 
@@ -149,14 +188,28 @@ export function GuardPage() {
 
       <Card title={t('Grenzen & Hinweise')}>
         <ul className="guard-notes">
-          <li>{t('Der WD-Tagger wurde auf Anime- und Illustrationsbildern trainiert. Echte Fotos erkennt er dafür nicht zuverlässig, dafür braucht es Hash-Abgleich gegen bekannte Datenbanken (z. B. das CSAM-Scanning-Tool von Cloudflare).')}</li>
-          <li>{t('Die Tags schlagen auch bei harmlosen Bildern an, etwa bei Chibi- oder jung wirkenden Figuren. Jede Meldung sollte ein Mensch prüfen; das Rating in der Meldung hilft bei der Einordnung.')}</li>
+          <li>
+            {t(
+              'Der WD-Tagger wurde auf Anime- und Illustrationsbildern trainiert. Echte Fotos erkennt er dafür nicht zuverlässig, dafür braucht es Hash-Abgleich gegen bekannte Datenbanken (z. B. das CSAM-Scanning-Tool von Cloudflare).',
+            )}
+          </li>
+          <li>
+            {t(
+              'Die Tags schlagen auch bei harmlosen Bildern an, etwa bei Chibi- oder jung wirkenden Figuren. Jede Meldung sollte ein Mensch prüfen; das Rating in der Meldung hilft bei der Einordnung.',
+            )}
+          </li>
           <li>{t('Videos werden nicht gescannt, nur Bilder und animierte Bildformate (GIF, WebP, APNG).')}</li>
-          <li>{t('Bilder werden nur im Arbeitsspeicher verarbeitet und nie gespeichert oder weitergeleitet. Nur ihr SHA-256 landet bei Treffern auf der Blockliste.')}</li>
+          <li>
+            {t(
+              'Bilder werden nur im Arbeitsspeicher verarbeitet und nie gespeichert oder weitergeleitet. Nur ihr SHA-256 landet bei Treffern auf der Blockliste.',
+            )}
+          </li>
         </ul>
         <div className="alert alert-info">
           <strong>{t('Bei echtem Verdacht:')}</strong>{' '}
-          {t('Die Datei nicht herunterladen, nicht weiterleiten und nicht selbst aufbewahren. Notiere Nachrichten-ID, User-ID, Zeitpunkt und Hash (alles steht in der Meldung) und melde den Fall z. B. bei jugendschutz.net, der eco-Beschwerdestelle oder der Onlinewache der Polizei.')}
+          {t(
+            'Die Datei nicht herunterladen, nicht weiterleiten und nicht selbst aufbewahren. Notiere Nachrichten-ID, User-ID, Zeitpunkt und Hash (alles steht in der Meldung) und melde den Fall z. B. bei jugendschutz.net, der eco-Beschwerdestelle oder der Onlinewache der Polizei.',
+          )}
         </div>
       </Card>
 
@@ -193,7 +246,19 @@ function alertLabel(a: GuardStatus['alert']): string {
   }
 }
 
-function Tile({ label, value, sub, icon: TileIcon, tone }: { label: string; value: ReactNode; sub?: ReactNode; icon: LucideIcon; tone: string }) {
+function Tile({
+  label,
+  value,
+  sub,
+  icon: TileIcon,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  icon: LucideIcon;
+  tone: string;
+}) {
   return (
     <div className={`stat stat-${tone}`}>
       <div className="stat-top">
@@ -211,7 +276,14 @@ function Tile({ label, value, sub, icon: TileIcon, tone }: { label: string; valu
 function StatusTiles({ status }: { status: GuardStatus }) {
   const m = status.model;
   const a = status.alert;
-  const toneOf = (state: string) => (state === 'ready' || state === 'ok' ? 'success' : state === 'error' || state === 'missing' || state === 'unset' ? 'danger' : state === 'off' ? 'idle' : 'warning');
+  const toneOf = (state: string) =>
+    state === 'ready' || state === 'ok'
+      ? 'success'
+      : state === 'error' || state === 'missing' || state === 'unset'
+        ? 'danger'
+        : state === 'off'
+          ? 'idle'
+          : 'warning';
   return (
     <div className="stats">
       <Tile
@@ -221,7 +293,14 @@ function StatusTiles({ status }: { status: GuardStatus }) {
         icon={Cpu}
         sub={
           m.state === 'downloading' && m.total ? (
-            <div className="progress" aria-label={t('Download-Fortschritt')}>
+            <div
+              className="progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(Math.min(100, (m.downloaded / m.total) * 100))}
+              aria-label={t('Download-Fortschritt')}
+            >
               <div style={{ width: `${Math.min(100, (m.downloaded / m.total) * 100)}%` }} />
             </div>
           ) : m.state === 'off' ? (
@@ -231,8 +310,20 @@ function StatusTiles({ status }: { status: GuardStatus }) {
           )
         }
       />
-      <Tile label={t('Alarm-Raum')} value={alertLabel(a)} tone={toneOf(a.state)} icon={BellRing} sub={t('{n} Admin(s) werden gepingt', { n: a.admins.length })} />
-      <Tile label={t('Hash-Blockliste')} value={formatNumber(status.blocklistCount)} tone="info" icon={Fingerprint} sub={t('bekannte Dateien')} />
+      <Tile
+        label={t('Alarm-Raum')}
+        value={alertLabel(a)}
+        tone={toneOf(a.state)}
+        icon={BellRing}
+        sub={t('{n} Admin(s) werden gepingt', { n: a.admins.length })}
+      />
+      <Tile
+        label={t('Hash-Blockliste')}
+        value={formatNumber(status.blocklistCount)}
+        tone="info"
+        icon={Fingerprint}
+        sub={t('bekannte Dateien')}
+      />
       <Tile
         label={t('Treffer seit Start')}
         value={formatNumber(status.stats.hits)}
@@ -308,7 +399,9 @@ function AlertCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Guar
           {alert.source === 'env' && <span className="muted small">{t('aus der .env (GUARD_ALERT_ROOM)')}</span>}
         </span>
         <span className="muted">{t('Gepingt werden')}</span>
-        <span className="mono small">{alert.admins.length ? alert.admins.join(', ') : t('niemand, bitte mindestens einen Admin eintragen')}</span>
+        <span className="mono small">
+          {alert.admins.length ? alert.admins.join(', ') : t('niemand, bitte mindestens einen Admin eintragen')}
+        </span>
       </div>
       {alert.error && <div className="alert alert-error mt">{tServer(alert.error)}</div>}
       <div className="mt">
@@ -316,7 +409,10 @@ function AlertCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Guar
           <Field label={t('Raum')} hint={t('Raum-ID oder Alias. Lade den Bot vorher in diesen Raum ein. Leer = Wert aus der .env.')}>
             <TextInput value={room} onChange={setRoom} maxLength={255} placeholder={t('!abc…:server.tld oder #alarm:server.tld')} />
           </Field>
-          <Field label={t('Server-Admins')} hint={t('Matrix-IDs, die bei jedem Treffer gepingt werden. Leer = GUARD_ADMIN_IDS bzw. BOT_OWNER_IDS aus der .env.')}>
+          <Field
+            label={t('Server-Admins')}
+            hint={t('Matrix-IDs, die bei jedem Treffer gepingt werden. Leer = GUARD_ADMIN_IDS bzw. BOT_OWNER_IDS aus der .env.')}
+          >
             <TagInput values={admins} onChange={setAdmins} placeholder="@admin:server.tld" max={20} />
           </Field>
         </Grid>
@@ -373,7 +469,13 @@ function GlobalCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Gua
   const save = async () => {
     setSaving(true);
     try {
-      onStatus(await api.put<GuardStatus>('/guard/config', { ...draft, alertRoom: status.config.alertRoom, adminUserIds: status.config.adminUserIds }));
+      onStatus(
+        await api.put<GuardStatus>('/guard/config', {
+          ...draft,
+          alertRoom: status.config.alertRoom,
+          adminUserIds: status.config.adminUserIds,
+        }),
+      );
       toast.success(t('Gespeichert'));
     } catch (e) {
       toast.error((e as Error).message);
@@ -397,7 +499,9 @@ function GlobalCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Gua
   return (
     <Card
       title={t('Modell & Grenzen')}
-      description={t('Gilt für alle Spaces. Das Modell (~470 MB) wird beim ersten Aktivieren einmalig von Hugging Face geladen und braucht im Betrieb etwa 1 GB RAM.')}
+      description={t(
+        'Gilt für alle Spaces. Das Modell (~470 MB) wird beim ersten Aktivieren einmalig von Hugging Face geladen und braucht im Betrieb etwa 1 GB RAM.',
+      )}
       actions={
         dirty ? (
           <Button variant="success" small loading={saving} onClick={() => void save()}>
@@ -409,7 +513,9 @@ function GlobalCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Gua
       <div className="kv">
         <span className="muted">{t('Status')}</span>
         <span className="row gap wrap">
-          <Badge tone={m.state === 'ready' ? 'success' : m.state === 'error' ? 'danger' : m.state === 'off' ? 'default' : 'warning'}>{modelLabel(m)}</Badge>
+          <Badge tone={m.state === 'ready' ? 'success' : m.state === 'error' ? 'danger' : m.state === 'off' ? 'default' : 'warning'}>
+            {modelLabel(m)}
+          </Badge>
           {m.state === 'downloading' && m.total ? (
             <span className="muted small">
               {mb(m.downloaded)} / {mb(m.total)} MB
@@ -432,7 +538,10 @@ function GlobalCard({ status, onStatus }: { status: GuardStatus; onStatus(s: Gua
 
       <div className="mt">
         <Grid>
-          <Field label={t('Modell (Hugging Face)')} hint={t('z. B. SmilingWolf/wd-eva02-large-tagger-v3 (genauer, aber langsamer und größer).')}>
+          <Field
+            label={t('Modell (Hugging Face)')}
+            hint={t('z. B. SmilingWolf/wd-eva02-large-tagger-v3 (genauer, aber langsamer und größer).')}
+          >
             <TextInput value={draft.modelRepo} onChange={(modelRepo) => patch({ modelRepo })} maxLength={120} />
           </Field>
           <Field label={t('Analyse-Threads')} hint={t('Parallele Analysen. Jeder weitere Thread lädt das Modell erneut (≈ 0,5–1 GB RAM).')}>
@@ -495,6 +604,7 @@ function BlocklistCard({ count, onChanged }: { count: number; onChanged(): void 
     [query],
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: count ändert sich beim Import/Löschen, dann neu laden
   useEffect(() => {
     if (!valid) return;
     let cancelled = false;
@@ -560,7 +670,9 @@ function BlocklistCard({ count, onChanged }: { count: number; onChanged(): void 
   return (
     <Card
       title={t('Hash-Blockliste')}
-      description={t('Gilt für alle Spaces. SHA-256 erkannter Dateien. Wird dieselbe Datei erneut hochgeladen, schlägt der Scanner sofort an. Fehlalarme kannst du hier wieder entfernen.')}
+      description={t(
+        'Gilt für alle Spaces. SHA-256 erkannter Dateien. Wird dieselbe Datei erneut hochgeladen, schlägt der Scanner sofort an. Fehlalarme kannst du hier wieder entfernen.',
+      )}
       actions={
         <>
           <Button variant="secondary" small onClick={() => setImportOpen(true)}>
@@ -596,7 +708,13 @@ function BlocklistCard({ count, onChanged }: { count: number; onChanged(): void 
                 </div>
               </div>
               <div className="row-actions">
-                <button className="icon-btn" onClick={() => setToDelete(h.hash)} aria-label={t('Hash entfernen')} title={t('Hash entfernen')}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => setToDelete(h.hash)}
+                  aria-label={t('Hash entfernen')}
+                  title={t('Hash entfernen')}
+                >
                   <Trash2 size={16} />
                 </button>
               </div>
@@ -627,7 +745,9 @@ function BlocklistCard({ count, onChanged }: { count: number; onChanged(): void 
             </>
           }
         >
-          <p className="small">{t('Füge SHA-256-Hashes ein, eine pro Zeile oder den Inhalt der alten hash_blocklist.json. Alles andere wird ignoriert.')}</p>
+          <p className="small">
+            {t('Füge SHA-256-Hashes ein, eine pro Zeile oder den Inhalt der alten hash_blocklist.json. Alles andere wird ignoriert.')}
+          </p>
           <TextArea value={importText} onChange={setImportText} rows={8} placeholder={'["3f5a…", "9c1b…"]'} />
         </Modal>
       )}

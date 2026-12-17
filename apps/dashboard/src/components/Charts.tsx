@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
+import { type KeyboardEvent, type PointerEvent, type RefObject, useId, useLayoutEffect, useRef, useState } from 'react';
 import { locale, t } from '../i18n';
 
 /*
@@ -44,7 +44,10 @@ function niceTicks(min: number, max: number, count = 4): number[] {
 
 const fmtTick = (n: number) => (Math.abs(n) >= 10_000 ? `${Math.round(n / 1000)}K` : n.toLocaleString(locale));
 const fmtDay = (iso: string, long = false) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, long ? { weekday: 'short', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' });
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(
+    locale,
+    long ? { weekday: 'short', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' },
+  );
 
 function xLabels(n: number, width: number): number[] {
   const maxLabels = Math.max(2, Math.floor(width / 90));
@@ -54,10 +57,30 @@ function xLabels(n: number, width: number): number[] {
   return out;
 }
 
-function Tooltip({ left, top, title, value, unit, color, width }: { left: number; top: number; title: string; value: string; unit: string; color: string; width: number }) {
+function Tooltip({
+  left,
+  top,
+  title,
+  value,
+  unit,
+  color,
+  width,
+}: {
+  left: number;
+  top: number;
+  title: string;
+  value: string;
+  unit: string;
+  color: string;
+  width: number;
+}) {
   const flip = left > width - 150;
   return (
-    <div className="chart-tooltip" style={{ left, top, transform: `translate(${flip ? 'calc(-100% - 12px)' : '12px'}, -50%)` }} role="presentation">
+    <div
+      className="chart-tooltip"
+      style={{ left, top, transform: `translate(${flip ? 'calc(-100% - 12px)' : '12px'}, -50%)` }}
+      role="presentation"
+    >
       <div className="tt-value">{value}</div>
       <div className="tt-row">
         <span className="tt-key" style={{ background: color }} />
@@ -70,7 +93,19 @@ function Tooltip({ left, top, title, value, unit, color, width }: { left: number
 
 // Linie (Verlauf über die Zeit)
 
-export function LineChart({ data, color, unit, height = 240, ariaLabel }: { data: Point[]; color: string; unit: string; height?: number; ariaLabel: string }) {
+export function LineChart({
+  data,
+  color,
+  unit,
+  height = 240,
+  ariaLabel,
+}: {
+  data: Point[];
+  color: string;
+  unit: string;
+  height?: number;
+  ariaLabel: string;
+}) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
   const gradId = useId();
@@ -118,6 +153,7 @@ export function LineChart({ data, color, unit, height = 240, ariaLabel }: { data
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={ariaLabel}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: das Diagramm lässt sich mit den Pfeiltasten durchgehen
         tabIndex={0}
         onPointerMove={onMove}
         onPointerLeave={() => setActive(null)}
@@ -139,7 +175,13 @@ export function LineChart({ data, color, unit, height = 240, ariaLabel }: { data
           </g>
         ))}
         {xLabels(data.length, iw).map((i) => (
-          <text key={i} x={x(i)} y={height - 8} className="axis-text" textAnchor={i === data.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}>
+          <text
+            key={i}
+            x={x(i)}
+            y={height - 8}
+            className="axis-text"
+            textAnchor={i === data.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}
+          >
             {fmtDay(data[i]!.x)}
           </text>
         ))}
@@ -163,7 +205,15 @@ export function LineChart({ data, color, unit, height = 240, ariaLabel }: { data
         )}
       </svg>
       {a && a.y !== null && (
-        <Tooltip left={x(active!)} top={y(a.y)} title={fmtDay(a.x, true)} value={a.y.toLocaleString(locale)} unit={unit} color={color} width={width} />
+        <Tooltip
+          left={x(active!)}
+          top={y(a.y)}
+          title={fmtDay(a.x, true)}
+          value={a.y.toLocaleString(locale)}
+          unit={unit}
+          color={color}
+          width={width}
+        />
       )}
     </div>
   );
@@ -171,7 +221,19 @@ export function LineChart({ data, color, unit, height = 240, ariaLabel }: { data
 
 // Säulen (Menge pro Tag)
 
-export function BarChart({ data, color, unit, height = 240, ariaLabel }: { data: Point[]; color: string; unit: string; height?: number; ariaLabel: string }) {
+export function BarChart({
+  data,
+  color,
+  unit,
+  height = 240,
+  ariaLabel,
+}: {
+  data: Point[];
+  color: string;
+  unit: string;
+  height?: number;
+  ariaLabel: string;
+}) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
 
@@ -213,6 +275,7 @@ export function BarChart({ data, color, unit, height = 240, ariaLabel }: { data:
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={ariaLabel}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: das Diagramm lässt sich mit den Pfeiltasten durchgehen
         tabIndex={0}
         onPointerLeave={() => setActive(null)}
         onKeyDown={onKey}
@@ -232,7 +295,12 @@ export function BarChart({ data, color, unit, height = 240, ariaLabel }: { data:
           </text>
         ))}
         {data.map((_, i) => (
-          <path key={i} d={barPath(i)} fill={color} className={`bar ${active === i ? 'active' : ''} ${active !== null && active !== i ? 'dim' : ''}`} />
+          <path
+            key={i}
+            d={barPath(i)}
+            fill={color}
+            className={`bar ${active === i ? 'active' : ''} ${active !== null && active !== i ? 'dim' : ''}`}
+          />
         ))}
         {values[maxIdx]! > 0 && active === null && (
           <text x={cx(maxIdx)} y={y(values[maxIdx]!) - 6} className="end-label" textAnchor="middle">
@@ -241,7 +309,15 @@ export function BarChart({ data, color, unit, height = 240, ariaLabel }: { data:
         )}
         {/* Trefferflächen: ganze Spaltenhöhe, breiter als die Säule */}
         {data.map((_, i) => (
-          <rect key={i} x={PAD.left + band * i} y={PAD.top} width={band} height={ih} fill="transparent" onPointerEnter={() => setActive(i)} />
+          <rect
+            key={i}
+            x={PAD.left + band * i}
+            y={PAD.top}
+            width={band}
+            height={ih}
+            fill="transparent"
+            onPointerEnter={() => setActive(i)}
+          />
         ))}
       </svg>
       {active !== null && (
@@ -258,7 +334,6 @@ export function BarChart({ data, color, unit, height = 240, ariaLabel }: { data:
     </div>
   );
 }
-
 
 export function ChartTable({ data, unit }: { data: Point[]; unit: string }) {
   return (

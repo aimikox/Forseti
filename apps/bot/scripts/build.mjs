@@ -1,8 +1,9 @@
 // Bündelt den Bot (inkl. @forseti/shared) in eine einzelne ESM-Datei.
 // Externe npm-Pakete bleiben in node_modules.
-import { build } from 'esbuild';
+
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 
 const pkg = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8'));
 const sharedEntry = fileURLToPath(new URL('../../../packages/shared/src/index.ts', import.meta.url));

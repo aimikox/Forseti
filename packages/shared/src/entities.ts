@@ -1,12 +1,21 @@
 import { z } from 'zod';
-import { MAX_MESSAGE, eventId, imageLink, powerLevel, roomId, userId, type GuildSettings } from './settings.js';
+import { eventId, type GuildSettings, imageLink, MAX_MESSAGE, powerLevel, roomId, userId } from './settings.js';
 
 // Räume
 
 export const JOIN_RULES = ['public', 'invite', 'knock', 'restricted', 'knock_restricted', 'private'] as const;
 export const HISTORY_VISIBILITIES = ['world_readable', 'shared', 'invited', 'joined'] as const;
 
-export const POWER_ACTIONS = ['users_default', 'events_default', 'state_default', 'invite', 'redact', 'kick', 'ban', 'notifications.room'] as const;
+export const POWER_ACTIONS = [
+  'users_default',
+  'events_default',
+  'state_default',
+  'invite',
+  'redact',
+  'kick',
+  'ban',
+  'notifications.room',
+] as const;
 export type PowerAction = (typeof POWER_ACTIONS)[number];
 
 export interface RoomInfo {
@@ -134,7 +143,15 @@ export const customCommandInputSchema = z.object({
     .min(1)
     .max(32)
     .regex(/^[\p{L}\p{N}_-]+$/u, 'Only letters, numbers, _ and -'),
-  aliases: z.array(z.string().min(1).max(32).regex(/^[\p{L}\p{N}_-]+$/u)).max(10),
+  aliases: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .max(32)
+        .regex(/^[\p{L}\p{N}_-]+$/u),
+    )
+    .max(10),
   enabled: z.boolean(),
   description: z.string().max(200),
   everywhere: z.boolean(),
@@ -241,7 +258,11 @@ export const pollInputSchema = z.object({
   channelId: roomId,
   question: z.string().min(1).max(256),
   options: z.array(z.string().min(1).max(100)).min(2).max(10),
-  durationMinutes: z.number().int().min(0).max(60 * 24 * 30),
+  durationMinutes: z
+    .number()
+    .int()
+    .min(0)
+    .max(60 * 24 * 30),
 });
 export type PollInput = z.infer<typeof pollInputSchema>;
 
@@ -264,7 +285,11 @@ export const giveawayInputSchema = z.object({
   prize: z.string().min(1).max(200),
   description: z.string().max(1000),
   winnerCount: z.number().int().min(1).max(20),
-  durationMinutes: z.number().int().min(1).max(60 * 24 * 60),
+  durationMinutes: z
+    .number()
+    .int()
+    .min(1)
+    .max(60 * 24 * 60),
   requiredRoomId: roomId.nullable(),
 });
 export type GiveawayInput = z.infer<typeof giveawayInputSchema>;
@@ -403,7 +428,11 @@ export const guardGlobalSchema = z.object({
     .max(255)
     .refine((v) => v === '' || /^(?:![^\s<>"]+|#[^\s:<>"]+:[^\s<>"]+)$/.test(v), 'Enter a room ID (!…) or alias (#name:server.tld)'),
   adminUserIds: z.array(userId).max(20),
-  modelRepo: z.string().trim().max(120).regex(/^[\w.-]+\/[\w.-]+$/, 'Format: owner/model'),
+  modelRepo: z
+    .string()
+    .trim()
+    .max(120)
+    .regex(/^[\w.-]+\/[\w.-]+$/, 'Format: owner/model'),
   maxImageMb: z.number().int().min(1).max(100),
   maxFrames: z.number().int().min(1).max(32),
   workers: z.number().int().min(1).max(8),

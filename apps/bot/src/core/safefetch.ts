@@ -48,7 +48,11 @@ export function isPublicAddress(address: string): boolean {
   return !blocked.check(address, 'ipv6');
 }
 
-function safeLookup(hostname: string, options: LookupOptions, cb: (err: Error | null, address: string | LookupAddress[], family?: number) => void): void {
+function safeLookup(
+  hostname: string,
+  options: LookupOptions,
+  cb: (err: Error | null, address: string | LookupAddress[], family?: number) => void,
+): void {
   dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
     if (err) return cb(err, '');
     const ok = addresses.filter((a) => isPublicAddress(a.address));
@@ -64,7 +68,11 @@ function open(url: URL, timeoutMs: number): Promise<IncomingMessage> {
     if (isIP(host) && !isPublicAddress(host)) return reject(new Error('Target is in a private network'));
     const req = (url.protocol === 'https:' ? httpsRequest : httpRequest)(
       url,
-      { lookup: safeLookup as never, headers: { 'User-Agent': 'forseti (self-hosted)', Accept: 'image/*' }, signal: AbortSignal.timeout(timeoutMs) },
+      {
+        lookup: safeLookup as never,
+        headers: { 'User-Agent': 'forseti (self-hosted)', Accept: 'image/*' },
+        signal: AbortSignal.timeout(timeoutMs),
+      },
       resolve,
     );
     req.on('error', reject);
@@ -73,7 +81,11 @@ function open(url: URL, timeoutMs: number): Promise<IncomingMessage> {
 }
 
 // Lädt eine öffentliche http(s)-Adresse. null bei Fehler, zu großer Datei oder gesperrtem Ziel.
-export async function fetchPublic(link: string, maxBytes: number, timeoutMs = 15_000): Promise<{ data: Buffer; contentType: string } | null> {
+export async function fetchPublic(
+  link: string,
+  maxBytes: number,
+  timeoutMs = 15_000,
+): Promise<{ data: Buffer; contentType: string } | null> {
   try {
     let url = new URL(link);
     for (let hop = 0; hop < 4; hop++) {

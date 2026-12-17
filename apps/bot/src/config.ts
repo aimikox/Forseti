@@ -84,9 +84,11 @@ function matrixConfig(): AppConfig['matrix'] {
   const accessToken = process.env.MATRIX_ACCESS_TOKEN?.trim() || null;
   const user = process.env.MATRIX_USER?.trim() || null;
   const password = process.env.MATRIX_PASSWORD?.trim() || null;
-  if (!accessToken && !(user && password)) throw new Error('Bitte MATRIX_USER und MATRIX_PASSWORD (oder MATRIX_ACCESS_TOKEN) setzen. Siehe .env.example.');
+  if (!accessToken && !(user && password))
+    throw new Error('Bitte MATRIX_USER und MATRIX_PASSWORD (oder MATRIX_ACCESS_TOKEN) setzen. Siehe .env.example.');
   const policy = env('MATRIX_INVITES', 'homeserver').toLowerCase();
-  if (policy !== 'owners' && policy !== 'homeserver' && policy !== 'all') throw new Error('MATRIX_INVITES muss owners, homeserver oder all sein.');
+  if (policy !== 'owners' && policy !== 'homeserver' && policy !== 'all')
+    throw new Error('MATRIX_INVITES muss owners, homeserver oder all sein.');
   return {
     homeserverUrl: env('MATRIX_HOMESERVER_URL').replace(/\/+$/, ''),
     user,
@@ -101,7 +103,8 @@ function matrixConfig(): AppConfig['matrix'] {
 
 export function loadConfig(): AppConfig {
   const sessionSecret = process.env.SESSION_SECRET?.trim() || null;
-  if (sessionSecret && sessionSecret.length < 32) throw new Error('SESSION_SECRET muss mindestens 32 Zeichen lang sein (oder leer lassen).');
+  if (sessionSecret && sessionSecret.length < 32)
+    throw new Error('SESSION_SECRET muss mindestens 32 Zeichen lang sein (oder leer lassen).');
 
   const dataDir = resolve(env('DATA_DIR', './data'));
 

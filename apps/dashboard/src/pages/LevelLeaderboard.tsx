@@ -4,7 +4,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { useRoomName } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Confirm, Empty, Field, Loading, Modal, NumberInput, StatCard, formatDate, formatNumber, relative } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Confirm,
+  Empty,
+  Field,
+  formatDate,
+  formatNumber,
+  Loading,
+  Modal,
+  NumberInput,
+  relative,
+  StatCard,
+} from '../components/ui';
 import { useGuild } from '../context';
 import { locale, t } from '../i18n';
 
@@ -20,7 +34,8 @@ function Avatar({ url, name, size = 40 }: { url: string | null; name: string; si
   );
 }
 
-const pctOf = (e: Pick<LevelEntry, 'levelXp' | 'levelXpNeeded'>) => (e.levelXpNeeded > 0 ? Math.round((e.levelXp / e.levelXpNeeded) * 100) : 0);
+const pctOf = (e: Pick<LevelEntry, 'levelXp' | 'levelXpNeeded'>) =>
+  e.levelXpNeeded > 0 ? Math.round((e.levelXp / e.levelXpNeeded) * 100) : 0;
 
 export function Leaderboard() {
   const { guildId } = useGuild();
@@ -68,7 +83,8 @@ export function Leaderboard() {
       {data.items.length === 0 ? (
         <Card>
           <Empty icon={Trophy} title={t('Noch niemand hat XP')}>
-            {t('Sobald Mitglieder schreiben (und das Level-System aktiv ist), erscheint hier die Rangliste. Im Chat zeigt')} <code>!leader</code> {t('die Top 10.')}
+            {t('Sobald Mitglieder schreiben (und das Level-System aktiv ist), erscheint hier die Rangliste. Im Chat zeigt')}{' '}
+            <code>!leader</code> {t('die Top 10.')}
           </Empty>
         </Card>
       ) : (
@@ -78,13 +94,11 @@ export function Leaderboard() {
               {[podium[1], podium[0], podium[2]].map(
                 (e) =>
                   e && (
-                    <button key={e.userId} className={`podium-spot place-${e.rank}`} onClick={() => setSelected(e.userId)}>
+                    <button type="button" key={e.userId} className={`podium-spot place-${e.rank}`} onClick={() => setSelected(e.userId)}>
                       {e.rank === 1 && <Crown className="podium-crown" size={26} />}
                       <Avatar url={e.avatarUrl} name={e.username} size={e.rank === 1 ? 84 : 68} />
                       <strong className="ellipsis">{e.username}</strong>
-                      <span className="muted small">
-                        {t('Level {level} · {xp} XP', { level: e.level, xp: formatNumber(e.xp) })}
-                      </span>
+                      <span className="muted small">{t('Level {level} · {xp} XP', { level: e.level, xp: formatNumber(e.xp) })}</span>
                       <span className="podium-rank">{e.rank}</span>
                     </button>
                   ),
@@ -99,7 +113,13 @@ export function Leaderboard() {
               <>
                 <div className="search">
                   <Search size={16} aria-hidden="true" />
-                  <input className="input" placeholder={t('Auf dieser Seite suchen')} value={filter} onChange={(e) => setFilter(e.target.value)} aria-label={t('Mitglied suchen')} />
+                  <input
+                    className="input"
+                    placeholder={t('Auf dieser Seite suchen')}
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    aria-label={t('Mitglied suchen')}
+                  />
                 </div>
                 <Button small variant="danger" onClick={() => setConfirmAll(true)}>
                   <RotateCcw size={14} /> {t('Alle zurücksetzen')}
@@ -121,7 +141,13 @@ export function Leaderboard() {
                 </thead>
                 <tbody>
                   {rows.map((e) => (
-                    <tr key={e.userId} className="clickable" tabIndex={0} onClick={() => setSelected(e.userId)} onKeyDown={(ev) => ev.key === 'Enter' && setSelected(e.userId)}>
+                    <tr
+                      key={e.userId}
+                      className="clickable"
+                      tabIndex={0}
+                      onClick={() => setSelected(e.userId)}
+                      onKeyDown={(ev) => ev.key === 'Enter' && setSelected(e.userId)}
+                    >
                       <td className="num">
                         <span className={`rank rank-${e.rank}`}>{e.rank}</span>
                       </td>
@@ -133,7 +159,14 @@ export function Leaderboard() {
                       </td>
                       <td>
                         <div className="progress-cell">
-                          <div className="progress" aria-label={t('{pct} % bis Level {level}', { pct: pctOf(e), level: e.level + 1 })}>
+                          <div
+                            className="progress"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={pctOf(e)}
+                            aria-label={t('{pct} % bis Level {level}', { pct: pctOf(e), level: e.level + 1 })}
+                          >
                             <div style={{ width: `${pctOf(e)}%` }} />
                           </div>
                           <span className="muted small">{pctOf(e)} %</span>
@@ -154,9 +187,7 @@ export function Leaderboard() {
                 <Button small variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
                   <ChevronLeft size={16} /> {t('Zurück')}
                 </Button>
-                <span className="muted">
-                  {t('Seite {page} von {pages}', { page, pages })}
-                </span>
+                <span className="muted">{t('Seite {page} von {pages}', { page, pages })}</span>
                 <Button small variant="secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>
                   {t('Weiter')} <ChevronRight size={16} />
                 </Button>
@@ -168,7 +199,12 @@ export function Leaderboard() {
 
       {selected && <MemberDetail userId={selected} onClose={() => setSelected(null)} onChanged={load} />}
       {confirmAll && (
-        <Confirm text={t('Wirklich die XP aller Mitglieder löschen? Das kann nicht rückgängig gemacht werden.')} onConfirm={resetAll} onCancel={() => setConfirmAll(false)} confirmLabel={t('Alle zurücksetzen')} />
+        <Confirm
+          text={t('Wirklich die XP aller Mitglieder löschen? Das kann nicht rückgängig gemacht werden.')}
+          onConfirm={resetAll}
+          onCancel={() => setConfirmAll(false)}
+          confirmLabel={t('Alle zurücksetzen')}
+        />
       )}
     </>
   );
@@ -182,7 +218,10 @@ function MemberDetail({ userId, onClose, onChanged }: { userId: string; onClose(
   const [editXp, setEditXp] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(false);
 
-  const load = useCallback(async () => setD(await api.get<LeaderboardDetail>(`/guilds/${enc(guildId)}/leaderboard/${enc(userId)}`)), [guildId, userId]);
+  const load = useCallback(
+    async () => setD(await api.get<LeaderboardDetail>(`/guilds/${enc(guildId)}/leaderboard/${enc(userId)}`)),
+    [guildId, userId],
+  );
   useEffect(() => {
     load().catch((e: Error) => {
       toast.error(e.message);
@@ -190,7 +229,10 @@ function MemberDetail({ userId, onClose, onChanged }: { userId: string; onClose(
     });
   }, [load, toast, onClose]);
 
-  const rewardText = (r: LevelReward) => [r.inviteRoomId ? roomName(r.inviteRoomId) : null, r.power ? t('Power-Level {power}', { power: r.power }) : null].filter(Boolean).join(' + ');
+  const rewardText = (r: LevelReward) =>
+    [r.inviteRoomId ? roomName(r.inviteRoomId) : null, r.power ? t('Power-Level {power}', { power: r.power }) : null]
+      .filter(Boolean)
+      .join(' + ');
 
   const saveXp = async () => {
     if (editXp === null) return;
@@ -246,7 +288,9 @@ function MemberDetail({ userId, onClose, onChanged }: { userId: string; onClose(
             <div className="progress big">
               <div style={{ width: `${pctOf(d)}%` }} />
             </div>
-            <span className="muted small">{t('Noch ca. {n} Nachrichten bis zum nächsten Level', { n: d.messagesToNextLevel.toLocaleString(locale) })}</span>
+            <span className="muted small">
+              {t('Noch ca. {n} Nachrichten bis zum nächsten Level', { n: d.messagesToNextLevel.toLocaleString(locale) })}
+            </span>
           </div>
 
           <div className="mini-stats">
@@ -274,7 +318,10 @@ function MemberDetail({ userId, onClose, onChanged }: { userId: string; onClose(
               <div className="row gap wrap">
                 {d.earnedRewards.map((r, i) => (
                   <span key={i} className="reward-entry">
-                    {rewardText(r)} <span className="muted small">{t('Lvl')} {r.level}</span>
+                    {rewardText(r)}{' '}
+                    <span className="muted small">
+                      {t('Lvl')} {r.level}
+                    </span>
                   </span>
                 ))}
                 {d.nextReward && (
@@ -310,7 +357,14 @@ function MemberDetail({ userId, onClose, onChanged }: { userId: string; onClose(
           )}
         </div>
       )}
-      {confirm && d && <Confirm text={t('XP von {name} zurücksetzen?', { name: d.username })} onConfirm={reset} onCancel={() => setConfirm(false)} confirmLabel={t('Zurücksetzen')} />}
+      {confirm && d && (
+        <Confirm
+          text={t('XP von {name} zurücksetzen?', { name: d.username })}
+          onConfirm={reset}
+          onCancel={() => setConfirm(false)}
+          confirmLabel={t('Zurücksetzen')}
+        />
+      )}
     </Modal>
   );
 }

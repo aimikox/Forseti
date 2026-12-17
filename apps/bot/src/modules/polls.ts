@@ -1,10 +1,10 @@
 import type { Poll } from '@forseti/shared';
 import type { Bot } from '../core/bot.js';
 import { formatDuration, parseDuration, relativeTimestamp } from '../core/duration.js';
-import { COLORS, NUMBER_EMOJIS, countReaction, parseMessageId, plural, progressBar } from '../core/format.js';
+import { COLORS, countReaction, NUMBER_EMOJIS, parseMessageId, plural, progressBar } from '../core/format.js';
 import type { BotModule, Command } from '../core/types.js';
-import type { MessageBox } from '../matrix/types.js';
 import { createLogger } from '../logger.js';
+import type { MessageBox } from '../matrix/types.js';
 
 const log = createLogger('polls');
 
@@ -32,7 +32,14 @@ export class PollService {
     };
   }
 
-  async create(guildId: string, channelId: string, question: string, options: string[], createdBy: string, durationMs: number | null): Promise<Poll> {
+  async create(
+    guildId: string,
+    channelId: string,
+    question: string,
+    options: string[],
+    createdBy: string,
+    durationMs: number | null,
+  ): Promise<Poll> {
     const poll = this.bot.repos.polls.create(guildId, channelId, question, options, createdBy, durationMs ? Date.now() + durationMs : null);
     const msg = await this.bot.rest.sendMessage(channelId, { boxes: [this.box(poll)], allowed_mentions: { parse: [] } });
     this.bot.repos.polls.setMessage(poll.id, msg.id);
@@ -90,7 +97,10 @@ export function createPollsModule(bot: Bot, service: PollService): BotModule {
         const first = text.split(/\s+/)[0];
         const duration = parseDuration(first);
         if (duration) text = text.slice(first!.length).trim();
-        const parts = text.split('|').map((s) => s.trim()).filter(Boolean);
+        const parts = text
+          .split('|')
+          .map((s) => s.trim())
+          .filter(Boolean);
         let question = parts[0];
         let options = parts.slice(1);
         if (question && options.length === 0) options = ['Yes', 'No'];

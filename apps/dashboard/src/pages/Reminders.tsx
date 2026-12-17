@@ -3,7 +3,7 @@ import { AlarmClock } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { useToast } from '../components/Toast';
-import { Button, Card, Empty, Field, NumberInput, PageHeader, SaveBar, Toggle, formatDate, relative } from '../components/ui';
+import { Button, Card, Empty, Field, formatDate, NumberInput, PageHeader, relative, SaveBar, Toggle } from '../components/ui';
 import { useGuild, useSection } from '../context';
 import { t } from '../i18n';
 
@@ -31,9 +31,15 @@ export function RemindersPage() {
     <>
       <PageHeader
         title={t('Erinnerungen')}
-        description={t('Mitglieder lassen sich erinnern: {a} · {b} · {c}', { a: `${p}remind 2h ${t('Pizza aus dem Ofen')}`, b: `${p}reminders`, c: `${p}delreminder <${t('Nr.')}>` })}
+        description={t('Mitglieder lassen sich erinnern: {a} · {b} · {c}', {
+          a: `${p}remind 2h ${t('Pizza aus dem Ofen')}`,
+          b: `${p}reminders`,
+          c: `${p}delreminder <${t('Nr.')}>`,
+        })}
         icon={AlarmClock}
-        actions={<Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+        actions={
+          <Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />
+        }
       />
       <Card>
         <Field label={t('Max. offene Erinnerungen pro Mitglied')}>

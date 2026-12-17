@@ -31,7 +31,11 @@ export async function discoverHomeserver(http: MatrixHttp, configured: string): 
   }
   try {
     http.setBaseUrl(base);
-    const wk = await http.get<{ 'm.homeserver'?: { base_url?: string } }>('/.well-known/matrix/client', { auth: false, retry: false, timeoutMs: 15_000 });
+    const wk = await http.get<{ 'm.homeserver'?: { base_url?: string } }>('/.well-known/matrix/client', {
+      auth: false,
+      retry: false,
+      timeoutMs: 15_000,
+    });
     const url = wk?.['m.homeserver']?.base_url?.replace(/\/+$/, '');
     if (url && (await works(url))) return url;
   } catch {

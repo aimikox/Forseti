@@ -56,7 +56,9 @@ export function createRoomsModule(bot: Bot): BotModule {
           const space = bot.cache.guilds.get(ctx.guildId);
           const lines = [`In this room: **${powerText(bot.rooms.powerOf(ctx.channelId, userId))}**`];
           if (space?.isSpace) lines.unshift(`In the space: **${powerText(bot.rooms.powerOf(ctx.guildId, userId))}**`);
-          await ctx.reply({ boxes: [{ title: `Power level of ${bot.displayName(userId)}`, description: lines.join('\n'), color: COLORS.info }] });
+          await ctx.reply({
+            boxes: [{ title: `Power level of ${bot.displayName(userId)}`, description: lines.join('\n'), color: COLORS.info }],
+          });
           return;
         }
         const value = Number(level);
@@ -67,16 +69,20 @@ export function createRoomsModule(bot: Bot): BotModule {
         if (userId === bot.user?.id) return void (await ctx.reply(fail("I don't change my own power level.")));
         const own = bot.rank(ctx.guildId, ctx.author.id);
         if (userId === ctx.author.id && value >= own) return void (await ctx.reply(fail("You can't give yourself more rights.")));
-        if (userId !== ctx.author.id && bot.rank(ctx.guildId, userId) >= own) return void (await ctx.reply(fail("This member's power level is at least as high as yours.")));
+        if (userId !== ctx.author.id && bot.rank(ctx.guildId, userId) >= own)
+          return void (await ctx.reply(fail("This member's power level is at least as high as yours.")));
         if (value >= own) return void (await ctx.reply(fail(`You can only assign a level below your own (${powerText(own)}).`)));
-        if (bot.repos.sanctions.get(ctx.guildId, userId, 'mute')) return void (await ctx.reply(fail(`This member is muted. Remove that first with \`${ctx.prefix}unmute\`.`)));
+        if (bot.repos.sanctions.get(ctx.guildId, userId, 'mute'))
+          return void (await ctx.reply(fail(`This member is muted. Remove that first with \`${ctx.prefix}unmute\`.`)));
 
         const here = /^(?:hier|here|raum|room)$/i.test(ctx.args[2] ?? '');
         const rooms = here ? [ctx.channelId] : bot.cache.roomsOf(ctx.guildId);
         // Sich selbst darf man herunterstufen, sonst muss das Ziel unter einem stehen
         const res = await bot.roomAdmin.setPowerIn(rooms, userId, value, userId === ctx.author.id ? Infinity : own);
         const failed = res.failed.length ? `\n⚠️ Failed in: ${res.failed.slice(0, 10).join(', ')}` : '';
-        await ctx.reply(ok(`${mention.user(userId)} now has power level **${value}** in ${res.rooms} ${res.rooms === 1 ? 'room' : 'rooms'}.${failed}`));
+        await ctx.reply(
+          ok(`${mention.user(userId)} now has power level **${value}** in ${res.rooms} ${res.rooms === 1 ? 'room' : 'rooms'}.${failed}`),
+        );
         await bot.log(ctx.guildId, {
           title: 'Power level changed',
           description: `${mention.user(ctx.author.id)} set ${mention.user(userId)} to **${value}** (${here ? `in ${mention.channel(ctx.channelId)}` : 'in the whole space'}).`,
@@ -96,7 +102,13 @@ export function createRoomsModule(bot: Bot): BotModule {
           return `${mention.user(id)}${power > 0 ? ` · power level ${powerText(power)}` : ''}`;
         });
         await ctx.reply({
-          boxes: [{ title: '🛡️ Moderators', description: lines.length ? lines.slice(0, 50).join('\n') : 'There are none yet.', color: COLORS.info }],
+          boxes: [
+            {
+              title: '🛡️ Moderators',
+              description: lines.length ? lines.slice(0, 50).join('\n') : 'There are none yet.',
+              color: COLORS.info,
+            },
+          ],
           allowed_mentions: { parse: [] },
         });
       },
@@ -113,9 +125,13 @@ export function createRoomsModule(bot: Bot): BotModule {
         if (!userId) return void (await ctx.reply(fail(`Example: \`${ctx.prefix}invite @name:server.tld\``)));
         const target = ctx.args[1];
         const room = target ? bot.rooms.resolve(parseChannelId(target) ?? target) : bot.rooms.rooms.get(ctx.channelId);
-        if (!room || !bot.cache.guildsOf(room.id).includes(ctx.guildId)) return void (await ctx.reply(fail("This room doesn't exist here.")));
+        if (!room || !bot.cache.guildsOf(room.id).includes(ctx.guildId))
+          return void (await ctx.reply(fail("This room doesn't exist here.")));
         const m = await bot.rest.membership(room.id, userId);
-        if (m?.membership === 'join' || m?.membership === 'invite') return void (await ctx.reply(fail(m.membership === 'join' ? 'This user is already in the room.' : 'This user is already invited.')));
+        if (m?.membership === 'join' || m?.membership === 'invite')
+          return void (await ctx.reply(
+            fail(m.membership === 'join' ? 'This user is already in the room.' : 'This user is already invited.'),
+          ));
         if (m?.membership === 'ban') return void (await ctx.reply(fail('This user is banned from the room.')));
         await bot.rest.invite(room.id, userId);
         await ctx.reply(ok(`${mention.user(userId)} was invited to ${mention.channel(room.id)}.`));

@@ -69,7 +69,9 @@ export class UploadStore {
   }
 }
 
-type DrawCtx = { drawImage(img: unknown, sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number): void };
+type DrawCtx = {
+  drawImage(img: unknown, sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number): void;
+};
 
 function drawCover(ctx: DrawCtx, img: unknown, iw: number, ih: number, w: number, h: number): void {
   const scale = Math.max(w / iw, h / ih);
@@ -182,7 +184,16 @@ export async function renderWelcomeCard(cfg: WelcomeCardConfig, data: WelcomeCar
 
 type TextCtx = { font: string; measureText(t: string): { width: number }; fillText(t: string, x: number, y: number): void };
 
-function fitText(ctx: TextCtx, value: string, x: number, y: number, maxWidth: number, maxSize: number, minSize: number, pattern: string): void {
+function fitText(
+  ctx: TextCtx,
+  value: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  maxSize: number,
+  minSize: number,
+  pattern: string,
+): void {
   if (!value) return;
   let size = maxSize;
   ctx.font = pattern.replace('{size}', String(size));

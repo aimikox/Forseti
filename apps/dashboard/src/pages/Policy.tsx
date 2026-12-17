@@ -1,5 +1,4 @@
 import {
-  USER_ID_RE,
   type GuildSummary,
   type PolicyGlobalConfig,
   type PolicyGuildStatus,
@@ -8,6 +7,7 @@ import {
   type PolicyRuleInfo,
   type PolicyStatus,
   type TakedownEntry,
+  USER_ID_RE,
   type WhitelistEntry,
   type WhitelistRelease,
 } from '@forseti/shared';
@@ -16,7 +16,22 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, enc } from '../api';
 import { UserListInput } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Confirm, Field, Grid, Loading, PageHeader, SaveBar, Select, TextInput, Toggle, formatDate, formatNumber } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Confirm,
+  Field,
+  formatDate,
+  formatNumber,
+  Grid,
+  Loading,
+  PageHeader,
+  SaveBar,
+  Select,
+  TextInput,
+  Toggle,
+} from '../components/ui';
 import { useGuild, useSection } from '../context';
 import { t, tServer } from '../i18n';
 
@@ -83,11 +98,17 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
         const all = list.filter((x): x is PolicyGuildStatus => !!x);
         if (!all.length) return setInfo(null);
         const matches = new Map(all.flatMap((x) => x.matches).map((m) => [m.userId, m]));
-        setInfo({ ...all[0]!, deny: [...new Set(all.flatMap((x) => x.deny))], rooms: all.flatMap((x) => x.rooms), matches: [...matches.values()] });
+        setInfo({
+          ...all[0]!,
+          deny: [...new Set(all.flatMap((x) => x.deny))],
+          rooms: all.flatMap((x) => x.rooms),
+          matches: [...matches.values()],
+        });
       })
       .catch(() => setInfo(null));
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: nach dem Speichern (saved) neu laden
   useEffect(() => {
     loadInfo();
   }, [loadInfo, saved]);
@@ -98,7 +119,9 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
       const s = await api.post<PolicyStatus>('/policy/sync');
       onSynced(s);
       if (s.lastSync) {
-        toast.success(t('Abgeglichen: {banned} gebannt, ACL in {rooms} Räumen aktualisiert', { banned: s.lastSync.banned, rooms: s.lastSync.aclRooms }));
+        toast.success(
+          t('Abgeglichen: {banned} gebannt, ACL in {rooms} Räumen aktualisiert', { banned: s.lastSync.banned, rooms: s.lastSync.aclRooms }),
+        );
         for (const e of s.lastSync.errors.slice(0, 3)) toast.error(tServer(e));
       }
       loadInfo();
@@ -116,9 +139,13 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
     <>
       <PageHeader
         title={t('Policy-Listen')}
-        description={t('Bann-Listen nach Matrix-Standard (MSC2313), kompatibel mit Draupnir und Mjölnir. Regeln aus der eigenen und aus abonnierten Listen gelten in allen Spaces.')}
+        description={t(
+          'Bann-Listen nach Matrix-Standard (MSC2313), kompatibel mit Draupnir und Mjölnir. Regeln aus der eigenen und aus abonnierten Listen gelten in allen Spaces.',
+        )}
         icon={ScrollText}
-        actions={<Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+        actions={
+          <Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />
+        }
       />
       <Card
         title={t('Wirkung der Regeln')}
@@ -133,7 +160,9 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
           checked={draft.banUsers}
           onChange={(banUsers) => update({ banUsers })}
           label={t('Gesperrte Nutzer bannen')}
-          description={t('Mitglieder mit einer Bann- oder Takedown-Regel werden in allen Räumen deiner Spaces gebannt, auch wenn sie später beitreten. Bot-Admins sind ausgenommen.')}
+          description={t(
+            'Mitglieder mit einer Bann- oder Takedown-Regel werden in allen Räumen deiner Spaces gebannt, auch wenn sie später beitreten. Bot-Admins sind ausgenommen.',
+          )}
         />
         <Toggle
           checked={draft.redactOnBan}
@@ -145,12 +174,16 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
           checked={draft.serverAcl}
           onChange={(serverAcl) => update({ serverAcl })}
           label={t('Gesperrte Server per Server-ACL aussperren')}
-          description={t('Schreibt m.room.server_acl in alle Räume deiner Spaces. Gesperrte Server können dann nichts mehr senden oder beitreten. Dein eigener Homeserver wird nie gesperrt. Beim Abschalten setzt der Bot die ACL wieder zurück.')}
+          description={t(
+            'Schreibt m.room.server_acl in alle Räume deiner Spaces. Gesperrte Server können dann nichts mehr senden oder beitreten. Dein eigener Homeserver wird nie gesperrt. Beim Abschalten setzt der Bot die ACL wieder zurück.',
+          )}
         />
         {info && (
           <div className="kv mt">
             <span className="muted">{t('Gesperrte Server')}</span>
-            <span className="mono small">{info.deny.length ? info.deny.slice(0, 20).join(', ') + (info.deny.length > 20 ? ' …' : '') : t('keine')}</span>
+            <span className="mono small">
+              {info.deny.length ? info.deny.slice(0, 20).join(', ') + (info.deny.length > 20 ? ' …' : '') : t('keine')}
+            </span>
             <span className="muted">{t('Server-ACL')}</span>
             <span>
               {outOfSync.length ? (
@@ -158,14 +191,20 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
               ) : (
                 <Badge tone="success">{t('Aktuell')}</Badge>
               )}{' '}
-              {info.rooms.some((r) => !r.canEdit) && <span className="muted small">{t('In manchen Räumen fehlt dem Bot das Recht für m.room.server_acl.')}</span>}
+              {info.rooms.some((r) => !r.canEdit) && (
+                <span className="muted small">{t('In manchen Räumen fehlt dem Bot das Recht für m.room.server_acl.')}</span>
+              )}
             </span>
             <span className="muted">{t('Treffer unter den Mitgliedern')}</span>
             <span>
               {info.matches.length ? (
                 info.matches.map((m) => (
                   <div key={m.userId} className="small">
-                    <span className="mono">{m.userId}</span> <span className="muted">· {m.list}{m.reason ? ` · ${m.reason}` : ''}</span>
+                    <span className="mono">{m.userId}</span>{' '}
+                    <span className="muted">
+                      · {m.list}
+                      {m.reason ? ` · ${m.reason}` : ''}
+                    </span>
                   </div>
                 ))
               ) : (
@@ -182,13 +221,24 @@ function SpaceCard({ onSynced }: { onSynced(s: PolicyStatus): void }) {
 
 // Regeln einer Liste
 
-function RulesTable({ listId, own, version, onRemoved }: { listId: string; own: boolean; version: string; onRemoved(s: PolicyStatus): void }) {
+function RulesTable({
+  listId,
+  own,
+  version,
+  onRemoved,
+}: {
+  listId: string;
+  own: boolean;
+  version: string;
+  onRemoved(s: PolicyStatus): void;
+}) {
   const toast = useToast();
   const [rules, setRules] = useState<PolicyRuleInfo[] | null>(null);
   const [search, setSearch] = useState('');
   const [toRemove, setToRemove] = useState<PolicyRuleInfo | null>(null);
   const [limit, setLimit] = useState(50);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: version ändert sich, wenn Regeln dazukommen oder wegfallen
   useEffect(() => {
     api
       .get<PolicyRuleInfo[]>(`/policy/rules?list=${enc(listId)}`)
@@ -211,7 +261,15 @@ function RulesTable({ listId, own, version, onRemoved }: { listId: string; own: 
   const shown = rules.filter((r) => !q || (r.entity ?? r.hash ?? '').toLowerCase().includes(q) || r.reason.toLowerCase().includes(q));
   return (
     <div className="mt">
-      {rules.length > 10 && <input className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Regeln durchsuchen …')} aria-label={t('Regeln durchsuchen …')} />}
+      {rules.length > 10 && (
+        <input
+          className="input"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t('Regeln durchsuchen …')}
+          aria-label={t('Regeln durchsuchen …')}
+        />
+      )}
       {shown.length === 0 ? (
         <p className="muted small mt">{rules.length ? t('Keine passende Regel.') : t('Diese Liste hat noch keine Regeln.')}</p>
       ) : (
@@ -233,7 +291,13 @@ function RulesTable({ listId, own, version, onRemoved }: { listId: string; own: 
                 return (
                   <tr key={`${r.type}|${r.stateKey}`}>
                     <td>{KIND_LABEL[r.kind]}</td>
-                    <td className="mono small wrap">{r.entity ?? <span className="muted" title={r.hash ?? ''}>{t('nur Hash')} · {r.hash?.slice(0, 12)}…</span>}</td>
+                    <td className="mono small wrap">
+                      {r.entity ?? (
+                        <span className="muted" title={r.hash ?? ''}>
+                          {t('nur Hash')} · {r.hash?.slice(0, 12)}…
+                        </span>
+                      )}
+                    </td>
                     <td>
                       <Badge tone={rec.tone}>{rec.label}</Badge>
                     </td>
@@ -241,7 +305,13 @@ function RulesTable({ listId, own, version, onRemoved }: { listId: string; own: 
                     <td className="nowrap small">{r.ts ? formatDate(r.ts) : ''}</td>
                     {own && (
                       <td>
-                        <button className="icon-btn" onClick={() => setToRemove(r)} aria-label={t('Regel entfernen')} title={t('Regel entfernen')}>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => setToRemove(r)}
+                          aria-label={t('Regel entfernen')}
+                          title={t('Regel entfernen')}
+                        >
                           <Trash2 size={16} />
                         </button>
                       </td>
@@ -262,7 +332,9 @@ function RulesTable({ listId, own, version, onRemoved }: { listId: string; own: 
       )}
       {toRemove && (
         <Confirm
-          text={t('Regel für „{entity}“ aus der Liste entfernen? Bänne, die der Bot wegen dieser Regel verhängt hat, werden aufgehoben.', { entity: toRemove.entity ?? toRemove.hash ?? '' })}
+          text={t('Regel für „{entity}“ aus der Liste entfernen? Bänne, die der Bot wegen dieser Regel verhängt hat, werden aufgehoben.', {
+            entity: toRemove.entity ?? toRemove.hash ?? '',
+          })}
           confirmLabel={t('Entfernen')}
           onCancel={() => setToRemove(null)}
           onConfirm={() => {
@@ -277,7 +349,11 @@ function RulesTable({ listId, own, version, onRemoved }: { listId: string; own: 
 }
 
 const countLabel = (l: PolicyListInfo) =>
-  t('Nutzer: {u} · Räume: {r} · Server: {s}', { u: formatNumber(l.rules.user), r: formatNumber(l.rules.room), s: formatNumber(l.rules.server) });
+  t('Nutzer: {u} · Räume: {r} · Server: {s}', {
+    u: formatNumber(l.rules.user),
+    r: formatNumber(l.rules.room),
+    s: formatNumber(l.rules.server),
+  });
 
 // Eigene Liste
 
@@ -297,7 +373,13 @@ function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
   const create = async () => {
     setBusy(true);
     try {
-      onStatus(await api.post<PolicyStatus>('/policy/own', { name: name.trim(), alias: alias.trim().replace(/^#/, '').split(':')[0], shortcode: shortcode.trim() }));
+      onStatus(
+        await api.post<PolicyStatus>('/policy/own', {
+          name: name.trim(),
+          alias: alias.trim().replace(/^#/, '').split(':')[0],
+          shortcode: shortcode.trim(),
+        }),
+      );
       toast.success(t('Policy-Liste angelegt'));
     } catch (e) {
       toast.error((e as Error).message);
@@ -324,7 +406,9 @@ function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
     return (
       <Card
         title={t('Eigene Policy-Liste')}
-        description={t('Ein öffentlicher Raum (Typ m.policy), in dem deine Regeln stehen. Andere Bots wie Draupnir oder Mjölnir können ihn abonnieren und deine Bänne übernehmen.')}
+        description={t(
+          'Ein öffentlicher Raum (Typ m.policy), in dem deine Regeln stehen. Andere Bots wie Draupnir oder Mjölnir können ihn abonnieren und deine Bänne übernehmen.',
+        )}
       >
         <Grid cols={3}>
           <Field label={t('Name')}>
@@ -359,7 +443,13 @@ function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
         <span className="row gap wrap">
           <strong>{own.shortcode ?? own.name}</strong>
           <span className="mono small">{own.alias ?? own.roomId}</span>
-          <button className="icon-btn" title={t('Kopieren')} aria-label={t('Kopieren')} onClick={() => void navigator.clipboard?.writeText(own.alias ?? own.roomId).then(() => toast.success(t('Kopiert')))}>
+          <button
+            type="button"
+            className="icon-btn"
+            title={t('Kopieren')}
+            aria-label={t('Kopieren')}
+            onClick={() => void navigator.clipboard?.writeText(own.alias ?? own.roomId).then(() => toast.success(t('Kopiert')))}
+          >
             <Copy size={14} />
           </button>
         </span>
@@ -367,10 +457,18 @@ function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
         <span>{countLabel(own)}</span>
         <span className="muted">{t('Status')}</span>
         <span>
-          {!own.joined ? <Badge tone="danger">{t('Bot ist nicht im Raum')}</Badge> : own.canWrite ? <Badge tone="success">{t('Bereit')}</Badge> : <Badge tone="danger">{t('Bot darf nicht schreiben')}</Badge>}
+          {!own.joined ? (
+            <Badge tone="danger">{t('Bot ist nicht im Raum')}</Badge>
+          ) : own.canWrite ? (
+            <Badge tone="success">{t('Bereit')}</Badge>
+          ) : (
+            <Badge tone="danger">{t('Bot darf nicht schreiben')}</Badge>
+          )}
         </span>
       </div>
-      <p className="muted small mt">{t('Zum Abonnieren: !draupnir watch {room} (Draupnir) oder !mjolnir watch {room} (Mjölnir)', { room: own.alias ?? own.roomId })}</p>
+      <p className="muted small mt">
+        {t('Zum Abonnieren: !draupnir watch {room} (Draupnir) oder !mjolnir watch {room} (Mjölnir)', { room: own.alias ?? own.roomId })}
+      </p>
 
       <div className="mt">
         <Grid cols={3}>
@@ -386,7 +484,12 @@ function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
             />
           </Field>
           <Field label={t('Entität')} hint={t('* und ? sind als Platzhalter erlaubt, z. B. @*:spam.example oder *.spam.example')}>
-            <TextInput value={entity} onChange={setEntity} maxLength={500} placeholder={kind === 'user' ? '@spammer:example.org' : kind === 'server' ? 'spam.example' : '!raum:example.org'} />
+            <TextInput
+              value={entity}
+              onChange={setEntity}
+              maxLength={500}
+              placeholder={kind === 'user' ? '@spammer:example.org' : kind === 'server' ? 'spam.example' : '!raum:example.org'}
+            />
           </Field>
           <Field label={t('Empfehlung')}>
             <Select
@@ -411,7 +514,9 @@ function OwnListCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
       <RulesTable listId={own.roomId} own version={JSON.stringify(own.rules)} onRemoved={onStatus} />
       {forget && (
         <Confirm
-          text={t('Die Liste vergessen? Der Raum bleibt bestehen und andere Bots können ihm weiter folgen, der Bot nutzt ihn nur nicht mehr. Danach kannst du eine neue Liste anlegen.')}
+          text={t(
+            'Die Liste vergessen? Der Raum bleibt bestehen und andere Bots können ihm weiter folgen, der Bot nutzt ihn nur nicht mehr. Danach kannst du eine neue Liste anlegen.',
+          )}
           confirmLabel={t('Vergessen')}
           onCancel={() => setForget(false)}
           onConfirm={() => {
@@ -461,11 +566,18 @@ function WatchedCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
   return (
     <Card
       title={t('Abonnierte Listen')}
-      description={t('Policy-Listen anderer Communities (z. B. von Draupnir- oder Mjölnir-Betreibern). Der Bot tritt dem Raum bei und übernimmt neue Regeln sofort.')}
+      description={t(
+        'Policy-Listen anderer Communities (z. B. von Draupnir- oder Mjölnir-Betreibern). Der Bot tritt dem Raum bei und übernimmt neue Regeln sofort.',
+      )}
     >
       <div className="row gap">
         <div style={{ flex: 1 }}>
-          <TextInput value={room} onChange={setRoom} maxLength={500} placeholder={t('#liste:server.tld, !raum:server.tld oder matrix.to-Link')} />
+          <TextInput
+            value={room}
+            onChange={setRoom}
+            maxLength={500}
+            placeholder={t('#liste:server.tld, !raum:server.tld oder matrix.to-Link')}
+          />
         </div>
         <Button onClick={() => void watch()} loading={busy} disabled={!room.trim()}>
           <Eye size={16} /> {t('Abonnieren')}
@@ -490,7 +602,13 @@ function WatchedCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
                   <Button variant="ghost" small onClick={() => setOpen(open === l.roomId ? null : l.roomId)}>
                     {open === l.roomId ? t('Regeln ausblenden') : t('Regeln zeigen')}
                   </Button>
-                  <button className="icon-btn" onClick={() => setToRemove(l)} aria-label={t('Abo beenden')} title={t('Abo beenden')}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => setToRemove(l)}
+                    aria-label={t('Abo beenden')}
+                    title={t('Abo beenden')}
+                  >
                     <Trash2 size={16} />
                   </button>
                 </div>
@@ -502,7 +620,9 @@ function WatchedCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: P
       )}
       {toRemove && (
         <Confirm
-          text={t('Das Abo von „{name}“ beenden? Der Bot verlässt den Raum. Bereits verhängte Bänne bleiben bestehen.', { name: toRemove.shortcode ?? toRemove.name })}
+          text={t('Das Abo von „{name}“ beenden? Der Bot verlässt den Raum. Bereits verhängte Bänne bleiben bestehen.', {
+            name: toRemove.shortcode ?? toRemove.name,
+          })}
           confirmLabel={t('Abo beenden')}
           onCancel={() => setToRemove(null)}
           onConfirm={() => {
@@ -528,7 +648,10 @@ function WhitelistCard({ status, onStatus }: { status: PolicyStatus; onStatus(s:
   const add = async () => {
     setBusy(true);
     try {
-      const res = await api.post<{ status: PolicyStatus; released: WhitelistRelease }>('/policy/whitelist', { entity: entity.trim(), note: note.trim() });
+      const res = await api.post<{ status: PolicyStatus; released: WhitelistRelease }>('/policy/whitelist', {
+        entity: entity.trim(),
+        note: note.trim(),
+      });
       onStatus(res.status);
       const r = res.released;
       const parts = [
@@ -558,11 +681,18 @@ function WhitelistCard({ status, onStatus }: { status: PolicyStatus; onStatus(s:
   return (
     <Card
       title={t('Whitelist')}
-      description={t('Was hier steht, wird nie gesperrt, gebannt oder per Server-ACL ausgesperrt, egal was eine Policy-Liste oder ein Takedown sagt. Die Whitelist gilt nur für deinen Homeserver und wird nicht veröffentlicht. Beim Eintragen hebt der Bot auf, was er deswegen schon gesperrt hat.')}
+      description={t(
+        'Was hier steht, wird nie gesperrt, gebannt oder per Server-ACL ausgesperrt, egal was eine Policy-Liste oder ein Takedown sagt. Die Whitelist gilt nur für deinen Homeserver und wird nicht veröffentlicht. Beim Eintragen hebt der Bot auf, was er deswegen schon gesperrt hat.',
+      )}
     >
       <Grid>
         <Field label={t('Raum, Nutzer oder Server')} hint={t('Bei Nutzern und Servern sind Platzhalter erlaubt, z. B. *.example.org')}>
-          <TextInput value={entity} onChange={setEntity} maxLength={500} placeholder={t('!raum:server.tld, #alias:server.tld, @nutzer:server.tld oder server.tld')} />
+          <TextInput
+            value={entity}
+            onChange={setEntity}
+            maxLength={500}
+            placeholder={t('!raum:server.tld, #alias:server.tld, @nutzer:server.tld oder server.tld')}
+          />
         </Field>
         <Field label={t('Notiz')}>
           <TextInput value={note} onChange={setNote} maxLength={500} placeholder={t('Optional, nur für dich sichtbar')} />
@@ -597,7 +727,13 @@ function WhitelistCard({ status, onStatus }: { status: PolicyStatus; onStatus(s:
                   <td className="small wrap">{w.note}</td>
                   <td className="nowrap small">{formatDate(w.at)}</td>
                   <td>
-                    <button className="icon-btn" onClick={() => setToRemove(w)} aria-label={t('Von der Whitelist entfernen')} title={t('Von der Whitelist entfernen')}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => setToRemove(w)}
+                      aria-label={t('Von der Whitelist entfernen')}
+                      title={t('Von der Whitelist entfernen')}
+                    >
                       <Trash2 size={16} />
                     </button>
                   </td>
@@ -610,9 +746,12 @@ function WhitelistCard({ status, onStatus }: { status: PolicyStatus; onStatus(s:
 
       {toRemove && (
         <Confirm
-          text={t('{entity} von der Whitelist entfernen? Danach greifen Bänne, Server-ACL und Takedowns aus Listen wieder. Ein laufender Server-Takedown sperrt den Raum dann erneut.', {
-            entity: toRemove.name ?? toRemove.entity,
-          })}
+          text={t(
+            '{entity} von der Whitelist entfernen? Danach greifen Bänne, Server-ACL und Takedowns aus Listen wieder. Ein laufender Server-Takedown sperrt den Raum dann erneut.',
+            {
+              entity: toRemove.name ?? toRemove.entity,
+            },
+          )}
           confirmLabel={t('Entfernen')}
           onCancel={() => setToRemove(null)}
           onConfirm={() => {
@@ -694,11 +833,16 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
     if (p.kind === 'room') {
       const base =
         p.local == null
-          ? t('Der Raum „{name}“ wird auf deinem Homeserver gesperrt: Niemand von deinem Server kann ihm beitreten oder ihn lesen.', { name: p.name ?? p.id })
-          : t('Der Raum „{name}“ wird auf deinem Homeserver gesperrt: Alle lokalen Mitglieder ({n}) werden entfernt, der Inhalt gelöscht und niemand von deinem Server kann wieder beitreten.', {
+          ? t('Der Raum „{name}“ wird auf deinem Homeserver gesperrt: Niemand von deinem Server kann ihm beitreten oder ihn lesen.', {
               name: p.name ?? p.id,
-              n: p.local,
-            });
+            })
+          : t(
+              'Der Raum „{name}“ wird auf deinem Homeserver gesperrt: Alle lokalen Mitglieder ({n}) werden entfernt, der Inhalt gelöscht und niemand von deinem Server kann wieder beitreten.',
+              {
+                name: p.name ?? p.id,
+                n: p.local,
+              },
+            );
       return p.ownRoom ? `${base} ${t('Achtung: Dieser Raum gehört zu einem deiner Spaces!')}` : base;
     }
     if (p.kind === 'user') return t('{id} wird in jedem Space mit aktiven Policy-Listen gebannt.', { id: p.id });
@@ -710,12 +854,25 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
   return (
     <Card
       title={t('Takedown')}
-      description={t('Für Räume mit illegalen Inhalten: Der Raum wird auf deinem Homeserver komplett gesperrt (Synapse-Admin-API), und die Regel landet in deiner Policy-Liste. Raum-Takedowns werden standardmäßig nur als Hash veröffentlicht, damit die Liste nicht zum Wegweiser wird. Server und Nutzer stehen lesbar in der Liste, damit Draupnir und Mjölnir sie übernehmen können.')}
+      description={t(
+        'Für Räume mit illegalen Inhalten: Der Raum wird auf deinem Homeserver komplett gesperrt (Synapse-Admin-API), und die Regel landet in deiner Policy-Liste. Raum-Takedowns werden standardmäßig nur als Hash veröffentlicht, damit die Liste nicht zum Wegweiser wird. Server und Nutzer stehen lesbar in der Liste, damit Draupnir und Mjölnir sie übernehmen können.',
+      )}
     >
-      {!status.synapseAdmin && <div className="alert alert-error">{t('Das Bot-Konto ist kein Synapse-Admin (SYNAPSE_ADMIN=true). Räume können dann nicht gesperrt werden, es wird nur die Regel veröffentlicht.')}</div>}
+      {!status.synapseAdmin && (
+        <div className="alert alert-error">
+          {t(
+            'Das Bot-Konto ist kein Synapse-Admin (SYNAPSE_ADMIN=true). Räume können dann nicht gesperrt werden, es wird nur die Regel veröffentlicht.',
+          )}
+        </div>
+      )}
       <Grid>
         <Field label={t('Raum, Nutzer oder Server')}>
-          <TextInput value={target} onChange={setTarget} maxLength={500} placeholder={t('!raum:server.tld, #alias:server.tld, @nutzer:server.tld oder server.tld')} />
+          <TextInput
+            value={target}
+            onChange={setTarget}
+            maxLength={500}
+            placeholder={t('!raum:server.tld, #alias:server.tld, @nutzer:server.tld oder server.tld')}
+          />
         </Field>
         <Field label={t('Grund')}>
           <TextInput value={reason} onChange={setReason} maxLength={500} placeholder={t('Optional, nur für dich sichtbar')} />
@@ -754,7 +911,9 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
                   <td>
                     <Badge tone={STATE_LABEL[d.state].tone}>{STATE_LABEL[d.state].label}</Badge>
                   </td>
-                  <td className="small">{d.source === 'manual' ? t('Manuell') : (status.watched.find((w) => w.roomId === d.source)?.name ?? d.source)}</td>
+                  <td className="small">
+                    {d.source === 'manual' ? t('Manuell') : (status.watched.find((w) => w.roomId === d.source)?.name ?? d.source)}
+                  </td>
                   <td className="nowrap small">{formatDate(d.at)}</td>
                   <td>
                     <Button variant="ghost" small onClick={() => setToUndo(d)}>
@@ -768,13 +927,26 @@ function TakedownCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: 
         </div>
       )}
 
-      {preview && <Confirm text={previewText(preview)} confirmLabel={t('Takedown ausführen')} onCancel={() => setPreview(null)} onConfirm={() => void run()} />}
+      {preview && (
+        <Confirm
+          text={previewText(preview)}
+          confirmLabel={t('Takedown ausführen')}
+          onCancel={() => setPreview(null)}
+          onConfirm={() => void run()}
+        />
+      )}
       {toUndo && (
         <Confirm
           text={
             toUndo.kind === 'server'
-              ? t('Takedown von {target} aufheben? Die gesperrten Räume dieses Servers werden entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.', { target: toUndo.target })
-              : t('Takedown von {target} aufheben? Der Raum wird entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.', { target: toUndo.name ?? toUndo.target })
+              ? t(
+                  'Takedown von {target} aufheben? Die gesperrten Räume dieses Servers werden entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.',
+                  { target: toUndo.target },
+                )
+              : t(
+                  'Takedown von {target} aufheben? Der Raum wird entsperrt und die Regel aus deiner Liste entfernt. Gelöschte Inhalte kommen nicht zurück.',
+                  { target: toUndo.name ?? toUndo.target },
+                )
           }
           confirmLabel={t('Aufheben')}
           onCancel={() => setToUndo(null)}
@@ -824,7 +996,9 @@ function GlobalCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: Po
     <Card title={t('Weitere Einstellungen')}>
       <Field
         label={t('Bot-Admins')}
-        hint={t('Dürfen !policy, !whitelist, !takedown und !untakedown benutzen. Die Konten aus BOT_OWNER_IDS dürfen das immer. Bot-Admins werden von Policy-Bännen nie getroffen.')}
+        hint={t(
+          'Dürfen !policy, !whitelist, !takedown und !untakedown benutzen. Die Konten aus BOT_OWNER_IDS dürfen das immer. Bot-Admins werden von Policy-Bännen nie getroffen.',
+        )}
       >
         <UserListInput values={draft.adminUserIds} onChange={(adminUserIds) => setDraft((d) => ({ ...d, adminUserIds }))} max={20} />
       </Field>
@@ -832,17 +1006,25 @@ function GlobalCard({ status, onStatus }: { status: PolicyStatus; onStatus(s: Po
         checked={draft.hashTakedowns}
         onChange={(hashTakedowns) => setDraft((d) => ({ ...d, hashTakedowns }))}
         label={t('Raum-Takedowns nur als Hash veröffentlichen')}
-        description={t('Andere Bots erkennen den Raum trotzdem, aber wer die Liste liest, erfährt nicht, um welchen Raum es geht. Takedowns von Servern und Nutzern stehen immer lesbar in der Liste, zusätzlich als Bann, weil Mjölnir keine Takedowns und keine Hashes kennt. Eine Änderung hier stellt auch die bestehenden Regeln um.')}
+        description={t(
+          'Andere Bots erkennen den Raum trotzdem, aber wer die Liste liest, erfährt nicht, um welchen Raum es geht. Takedowns von Servern und Nutzern stehen immer lesbar in der Liste, zusätzlich als Bann, weil Mjölnir keine Takedowns und keine Hashes kennt. Eine Änderung hier stellt auch die bestehenden Regeln um.',
+        )}
       />
       <Toggle
         checked={draft.applyRoomTakedowns}
         onChange={(applyRoomTakedowns) => setDraft((d) => ({ ...d, applyRoomTakedowns }))}
         label={t('Takedowns aus abonnierten Listen automatisch umsetzen')}
-        description={t('Räume und Server mit einer Takedown-Regel werden dann ohne Rückfrage auf deinem Homeserver gesperrt. Räume deiner eigenen Spaces sind ausgenommen. Nur einschalten, wenn du den Listen voll vertraust.')}
+        description={t(
+          'Räume und Server mit einer Takedown-Regel werden dann ohne Rückfrage auf deinem Homeserver gesperrt. Räume deiner eigenen Spaces sind ausgenommen. Nur einschalten, wenn du den Listen voll vertraust.',
+        )}
       />
       {status.lastSync && (
         <p className="muted small mt">
-          {t('Letzter Abgleich: {date} · {banned} gebannt · ACL in {rooms} Räumen', { date: formatDate(status.lastSync.at), banned: status.lastSync.banned, rooms: status.lastSync.aclRooms })}
+          {t('Letzter Abgleich: {date} · {banned} gebannt · ACL in {rooms} Räumen', {
+            date: formatDate(status.lastSync.at),
+            banned: status.lastSync.banned,
+            rooms: status.lastSync.aclRooms,
+          })}
         </p>
       )}
       {dirty && (

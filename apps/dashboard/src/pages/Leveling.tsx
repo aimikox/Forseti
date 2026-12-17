@@ -1,15 +1,17 @@
-import { totalXpForLevel, type GuildSettings, type LevelReward } from '@forseti/shared';
+import { type GuildSettings, type LevelReward, totalXpForLevel } from '@forseti/shared';
 import { Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { MessagePreview, PlaceholderHelp, usePreviewVars } from '../components/message';
-import { ChannelMultiSelect, ChannelSelect, ColorPicker, UserListInput, hexColor } from '../components/pickers';
+import { ChannelMultiSelect, ChannelSelect, ColorPicker, hexColor, UserListInput } from '../components/pickers';
 import { Button, Card, Field, Grid, NumberInput, PageHeader, SaveBar, Select, Tabs, TextArea, Toggle } from '../components/ui';
 import { useSection } from '../context';
-import { Leaderboard } from './LevelLeaderboard';
 import { locale, t } from '../i18n';
+import { Leaderboard } from './LevelLeaderboard';
 
 export function LevelingPage() {
-  const [tab, setTab] = useState<'settings' | 'leaderboard'>(() => (sessionStorage.getItem('levelTab') === 'leaderboard' ? 'leaderboard' : 'settings'));
+  const [tab, setTab] = useState<'settings' | 'leaderboard'>(() =>
+    sessionStorage.getItem('levelTab') === 'leaderboard' ? 'leaderboard' : 'settings',
+  );
   const { draft, update, dirty, saving, save, reset } = useSection('leveling');
   if (!draft) return null;
 
@@ -17,9 +19,13 @@ export function LevelingPage() {
     <>
       <PageHeader
         title={t('Level & XP')}
-        description={t('Mitglieder sammeln XP durchs Schreiben, steigen im Level auf und bekommen dafür Zutritt zu Räumen oder mehr Rechte.')}
+        description={t(
+          'Mitglieder sammeln XP durchs Schreiben, steigen im Level auf und bekommen dafür Zutritt zu Räumen oder mehr Rechte.',
+        )}
         icon={Trophy}
-        actions={<Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+        actions={
+          <Toggle checked={draft.enabled} onChange={(enabled) => update({ enabled })} label={draft.enabled ? t('Aktiv') : t('Inaktiv')} />
+        }
       />
       <Tabs
         value={tab}
@@ -45,7 +51,10 @@ function Settings({ draft, update }: { draft: Draft; update(p: Partial<Draft>): 
   const rewards = [...draft.rewards].sort((a, b) => a.level - b.level);
   return (
     <>
-      <Card title={t('XP-Vergabe')}description={t('Pro Nachricht gibt es zufällig XP zwischen Minimum und Maximum, höchstens einmal pro Abklingzeit.')}>
+      <Card
+        title={t('XP-Vergabe')}
+        description={t('Pro Nachricht gibt es zufällig XP zwischen Minimum und Maximum, höchstens einmal pro Abklingzeit.')}
+      >
         <Grid cols={3}>
           <Field label={t('XP Minimum')}>
             <NumberInput value={draft.xpMin} min={1} max={1000} onChange={(xpMin) => update({ xpMin })} />
@@ -54,7 +63,13 @@ function Settings({ draft, update }: { draft: Draft; update(p: Partial<Draft>): 
             <NumberInput value={draft.xpMax} min={1} max={1000} onChange={(xpMax) => update({ xpMax })} />
           </Field>
           <Field label={t('Abklingzeit')}>
-            <NumberInput value={draft.cooldownSeconds} min={0} max={3600} onChange={(cooldownSeconds) => update({ cooldownSeconds })} suffix={t('Sek.')} />
+            <NumberInput
+              value={draft.cooldownSeconds}
+              min={0}
+              max={3600}
+              onChange={(cooldownSeconds) => update({ cooldownSeconds })}
+              suffix={t('Sek.')}
+            />
           </Field>
         </Grid>
         <Grid>
@@ -89,7 +104,12 @@ function Settings({ draft, update }: { draft: Draft; update(p: Partial<Draft>): 
           {draft.announce !== 'off' && (
             <>
               <Field label={t('Nachricht')}>
-                <TextArea value={draft.levelUpMessage} onChange={(levelUpMessage) => update({ levelUpMessage })} maxLength={2000} rows={2} />
+                <TextArea
+                  value={draft.levelUpMessage}
+                  onChange={(levelUpMessage) => update({ levelUpMessage })}
+                  maxLength={2000}
+                  rows={2}
+                />
               </Field>
               <PlaceholderHelp extra={[['{level}', t('Neues Level')]]} />
             </>
@@ -107,13 +127,16 @@ function Settings({ draft, update }: { draft: Draft; update(p: Partial<Draft>): 
 
       <Card
         title={t('Belohnungen')}
-        description={t('Was es ab einem Level gibt: eine Einladung in einen Raum, ein höheres Power-Level oder beides. Belohnungen bleiben, auch wenn XP später sinken.')}
+        description={t(
+          'Was es ab einem Level gibt: eine Einladung in einen Raum, ein höheres Power-Level oder beides. Belohnungen bleiben, auch wenn XP später sinken.',
+        )}
       >
         {rewards.length === 0 && <p className="muted small">{t('Noch keine Belohnungen.')}</p>}
         <div className="rows">
           {rewards.map((r) => {
             const idx = draft.rewards.indexOf(r);
-            const set = (patch: Partial<LevelReward>) => update({ rewards: draft.rewards.map((x, j) => (j === idx ? { ...x, ...patch } : x)) });
+            const set = (patch: Partial<LevelReward>) =>
+              update({ rewards: draft.rewards.map((x, j) => (j === idx ? { ...x, ...patch } : x)) });
             return (
               <div key={idx} className="reward-row">
                 <Field label={t('Ab Level')} hint={t('{xp} XP', { xp: totalXpForLevel(r.level).toLocaleString(locale) })}>
@@ -136,12 +159,18 @@ function Settings({ draft, update }: { draft: Draft; update(p: Partial<Draft>): 
           small
           variant="secondary"
           disabled={draft.rewards.length >= 50}
-          onClick={() => update({ rewards: [...draft.rewards, { level: Math.min(1000, (rewards.at(-1)?.level ?? 0) + 5), inviteRoomId: null, power: null }] })}
+          onClick={() =>
+            update({
+              rewards: [...draft.rewards, { level: Math.min(1000, (rewards.at(-1)?.level ?? 0) + 5), inviteRoomId: null, power: null }],
+            })
+          }
         >
           {t('+ Belohnung')}
         </Button>
         <p className="field-hint mt">
-          {t('Mit dem Power-Level schaltest du in Matrix Dinge frei, z. B. „Alle mit @room benachrichtigen“ ab 10. Was ab welchem Level geht, legst du unter „Räume & Rechte“ fest. Es gilt in allen Räumen des Space und geht nur bis 49, damit niemand durch Schreiben Moderator wird.')}
+          {t(
+            'Mit dem Power-Level schaltest du in Matrix Dinge frei, z. B. „Alle mit @room benachrichtigen“ ab 10. Was ab welchem Level geht, legst du unter „Räume & Rechte“ fest. Es gilt in allen Räumen des Space und geht nur bis 49, damit niemand durch Schreiben Moderator wird.',
+          )}
         </p>
       </Card>
     </>
@@ -173,4 +202,3 @@ function RankCardPreview({ color, name }: { color: number; name: string }) {
     </div>
   );
 }
-

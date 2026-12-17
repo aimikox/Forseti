@@ -4,7 +4,7 @@
 
 Moderations- und Community-Bot für Matrix mit Web-Dashboard. Selbst gehostet, gebaut für Synapse, läuft in Docker.
 
-Version 1.3.0 · [Changelog](CHANGELOG.md) · [English](README.md)
+Version 1.4.0 · [Changelog](CHANGELOG.md) · [English](README.md)
 
 **Support-Space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**
@@ -103,6 +103,7 @@ Die Bilder zeigen das Dashboard auf Englisch. Unter *Konto & Sicherheit* lässt 
 - Auto-Moderation gegen Spam, Wiederholungen, Massen-Erwähnungen, Großschreibung, verbotene Wörter und Links
 - Automatische Strafen ab einer einstellbaren Zahl von Verwarnungen
 - Ein gemeinsamer Log-Raum für alle Spaces, DM an das betroffene Mitglied
+- Meldet neue Versionen mit @room im Log-Raum (abschaltbar unter *Allgemein*)
 
 **Policy-Listen** (kompatibel mit Draupnir und Mjölnir)
 
@@ -255,6 +256,8 @@ docker compose up -d --build
 ```
 
 Die Datenbank wird beim Start migriert. Zurück auf eine ältere Version geht es nur mit dem Backup.
+
+Forseti schaut einmal pro Stunde auf GitHub nach einem neuen Release und meldet es mit @room im Log-Raum, jede Version nur einmal. Abschalten lässt sich das im Dashboard unter *Allgemein* → *Update-Benachrichtigung*. Die Anfrage an GitHub enthält nur die laufende Versionsnummer.
 
 In `data` liegt alles, auch die Schlüssel für verschlüsselte Räume. Ohne sie kann der Bot alte Nachrichten nicht mehr lesen. Starte nie zwei Instanzen mit demselben Konto oder demselben `data`-Ordner.
 
@@ -453,6 +456,9 @@ cp .env.example .env
 npm run dev             # Bot und API auf Port 3000
 npm run dev:dashboard   # Dashboard auf Port 5173
 npm run typecheck
+npm test                # Unit-Tests (node:test)
+npm run lint            # Biome: Lint und Formatierung prüfen
+npm run format          # Formatierung und sichere Lint-Funde beheben
 npm run build
 ```
 

@@ -1,5 +1,5 @@
 import type { CachedGuild } from './cache.js';
-import { ChannelType, type ApiChannel, type Json, type MatrixEvent, type MatrixId } from './types.js';
+import { type ApiChannel, ChannelType, type Json, type MatrixEvent, type MatrixId } from './types.js';
 
 export interface PowerLevels {
   ban?: number;
@@ -208,15 +208,14 @@ export class RoomStore {
     return [...new Set([...r.privilegedCreators, ...listed])];
   }
 
-  buildGuilds(opts: {
-    hidden: Set<MatrixId>;
-    extra: Map<MatrixId, MatrixId>;
-  }): CachedGuild[] {
+  buildGuilds(opts: { hidden: Set<MatrixId>; extra: Map<MatrixId, MatrixId> }): CachedGuild[] {
     const isChild = new Set<MatrixId>();
     for (const r of this.rooms.values()) if (r.isSpace) for (const id of r.children.keys()) if (id !== r.id) isChild.add(id);
 
     // Feste Reihenfolge, sonst könnte der zuständige Space eines Raums nach einem Neustart ein anderer sein
-    const spaces = [...this.rooms.values()].filter((r) => r.isSpace).sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0) || (a.id < b.id ? -1 : 1));
+    const spaces = [...this.rooms.values()]
+      .filter((r) => r.isSpace)
+      .sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0) || (a.id < b.id ? -1 : 1));
     const roots = spaces.filter((s) => !isChild.has(s.id));
     const taken = new Set<MatrixId>();
     const guilds: CachedGuild[] = [];
@@ -253,7 +252,8 @@ export class RoomStore {
     for (const root of roots) addSpace(root);
     for (const s of spaces) if (!taken.has(s.id)) addSpace(s);
     for (const r of this.rooms.values()) {
-      if (r.isSpace || r.direct || isPolicyRoomType(r.roomType) || taken.has(r.id) || opts.hidden.has(r.id) || opts.extra.has(r.id)) continue;
+      if (r.isSpace || r.direct || isPolicyRoomType(r.roomType) || taken.has(r.id) || opts.hidden.has(r.id) || opts.extra.has(r.id))
+        continue;
       guilds.push(this.toGuild(r, new Map([[r.id, this.toChannel(r, r.id, null, 0)]])));
     }
     this.dirty = false;

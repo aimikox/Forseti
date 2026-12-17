@@ -179,11 +179,14 @@ export class SyncLoop {
     for (const [roomId, data] of join) {
       let events = data.timeline?.events ?? [];
       for (const ev of events) {
-        if (ev.state_key === undefined && ACTIVITY_TYPES.includes(ev.type)) this.handlers.onActivity(roomId, ev.sender, ev.origin_server_ts);
+        if (ev.state_key === undefined && ACTIVITY_TYPES.includes(ev.type))
+          this.handlers.onActivity(roomId, ev.sender, ev.origin_server_ts);
       }
       if (fresh.has(roomId)) {
         const me = this.rest.self?.id;
-        events = events.slice(events.findLastIndex((e) => e.type === 'm.room.member' && e.state_key === me && e.content.membership === 'join') + 1);
+        events = events.slice(
+          events.findLastIndex((e) => e.type === 'm.room.member' && e.state_key === me && e.content.membership === 'join') + 1,
+        );
       }
       for (const ev of events) {
         const stale = opts.initial && Date.now() - ev.origin_server_ts > STALE_MS;
@@ -201,7 +204,11 @@ export class SyncLoop {
       this.rest.noteMembership(roomId, ev.state_key, String(c.membership));
       if (c.is_direct === true) this.rooms.ensure(roomId).direct = true;
       if (c.membership === 'join') {
-        this.handlers.onProfile(ev.state_key, typeof c.displayname === 'string' ? c.displayname : null, typeof c.avatar_url === 'string' ? c.avatar_url : null);
+        this.handlers.onProfile(
+          ev.state_key,
+          typeof c.displayname === 'string' ? c.displayname : null,
+          typeof c.avatar_url === 'string' ? c.avatar_url : null,
+        );
       }
       return;
     }

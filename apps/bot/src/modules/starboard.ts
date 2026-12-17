@@ -1,8 +1,8 @@
 import type { Bot } from '../core/bot.js';
 import { COLORS, countReaction, emojiMatches, truncate } from '../core/format.js';
 import type { BotModule } from '../core/types.js';
-import type { MessageBox, ApiMessage, ReactionEvent } from '../matrix/types.js';
 import { createLogger } from '../logger.js';
+import type { ApiMessage, MessageBox, ReactionEvent } from '../matrix/types.js';
 
 const log = createLogger('starboard');
 

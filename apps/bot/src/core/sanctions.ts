@@ -25,9 +25,11 @@ export class Sanctions {
 
   serial<T>(userId: MatrixId, fn: () => Promise<T>): Promise<T> {
     const next = (this.queue.get(userId) ?? Promise.resolve()).then(fn, fn);
-    const settled = next.catch(() => undefined).then(() => {
-      if (this.queue.get(userId) === settled) this.queue.delete(userId);
-    });
+    const settled = next
+      .catch(() => undefined)
+      .then(() => {
+        if (this.queue.get(userId) === settled) this.queue.delete(userId);
+      });
     this.queue.set(userId, settled);
     return next;
   }
@@ -77,7 +79,11 @@ export class Sanctions {
     return res;
   }
 
-  async ban(guildId: MatrixId, userId: MatrixId, opts: { reason: string; until: number | null; redactSince?: number }): Promise<SanctionResult> {
+  async ban(
+    guildId: MatrixId,
+    userId: MatrixId,
+    opts: { reason: string; until: number | null; redactSince?: number },
+  ): Promise<SanctionResult> {
     const res = await this.each(this.bot.cache.roomsOf(guildId), async (room) => {
       await this.bot.rest.ban(room, userId, opts.reason);
       return true;
@@ -164,7 +170,9 @@ export class Sanctions {
   // Jemand betritt einen Raum: bestehende Strafen auch dort durchsetzen. true = wurde entfernt.
   async enforceOnJoin(guildId: MatrixId, room: MatrixId, userId: MatrixId): Promise<boolean> {
     if (this.bot.repos.sanctions.get(guildId, userId, 'ban')) {
-      await this.bot.rest.ban(room, userId, 'Ban applies to all rooms').catch((err) => log.warn('Bann konnte nicht übertragen werden:', (err as Error).message));
+      await this.bot.rest
+        .ban(room, userId, 'Ban applies to all rooms')
+        .catch((err) => log.warn('Bann konnte nicht übertragen werden:', (err as Error).message));
       return true;
     }
     if (!this.bot.repos.sanctions.get(guildId, userId, 'mute') || this.bot.rooms.rooms.get(room)?.isSpace) return false;

@@ -1,12 +1,12 @@
 import type { AccountInfo, SecurityStatus, TotpEnrollment } from '@forseti/shared';
 import { KeyRound, LogOut, MonitorSmartphone, ShieldCheck, Smartphone } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
-import { Badge, Button, Card, Field, Grid, Loading, Modal, PageHeader, formatDate } from '../components/ui';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { useToast } from '../components/Toast';
-import { BackupCodes, PASSWORD_MIN, TotpSetup } from './Auth';
+import { Badge, Button, Card, Field, formatDate, Grid, Loading, Modal, PageHeader } from '../components/ui';
 import { t } from '../i18n';
+import { BackupCodes, PASSWORD_MIN, TotpSetup } from './Auth';
 
 export function AccountPage() {
   const toast = useToast();
@@ -67,7 +67,8 @@ export function AccountPage() {
             <span>{t('Authenticator-App (TOTP)')}</span>
             <span className="muted">{t('Backup-Codes übrig')}</span>
             <span>
-              {t('{n} von 10', { n: account.backupCodesLeft })} {account.backupCodesLeft <= 3 && <Badge tone="warning">{t('Bald neue erzeugen')}</Badge>}
+              {t('{n} von 10', { n: account.backupCodesLeft })}{' '}
+              {account.backupCodesLeft <= 3 && <Badge tone="warning">{t('Bald neue erzeugen')}</Badge>}
             </span>
           </div>
           <div className="row gap wrap mt">
@@ -82,16 +83,26 @@ export function AccountPage() {
 
         <Card title={t('Verbindung')} description={t('Empfehlungen für den Betrieb hinter einem Reverse-Proxy.')}>
           <ul className="checklist">
-            <CheckItem ok={security.cookieSecure} label={t('HTTPS-Cookies (COOKIE_SECURE=true)')} hint={t('Setzen, sobald das Dashboard über HTTPS läuft.')} />
+            <CheckItem
+              ok={security.cookieSecure}
+              label={t('HTTPS-Cookies (COOKIE_SECURE=true)')}
+              hint={t('Setzen, sobald das Dashboard über HTTPS läuft.')}
+            />
             <CheckItem ok label={t('2FA für alle Anmeldungen')} />
-            <CheckItem ok={security.backupCodesLeft > 3} label={t('Genug Backup-Codes')} hint={t('Erzeuge neue, wenn nur noch wenige übrig sind.')} />
+            <CheckItem
+              ok={security.backupCodesLeft > 3}
+              label={t('Genug Backup-Codes')}
+              hint={t('Erzeuge neue, wenn nur noch wenige übrig sind.')}
+            />
             <CheckItem ok label={t('Sitzungen nur als Hash gespeichert')} />
           </ul>
         </Card>
 
         <Card title={t('Notfall')} description={t('Passwort, Gerät und Backup-Codes verloren?')}>
           <p className="small">
-            {t('Auf dem Server ausführen, danach Bot neu starten und die Einrichtung erneut durchlaufen. Einstellungen und Level bleiben erhalten.')}
+            {t(
+              'Auf dem Server ausführen, danach Bot neu starten und die Einrichtung erneut durchlaufen. Einstellungen und Level bleiben erhalten.',
+            )}
           </p>
           <pre className="code-block">docker compose exec bot node apps/bot/scripts/reset-admin.mjs --yes</pre>
         </Card>
@@ -154,16 +165,44 @@ function PasswordDialog({ onClose, onDone }: { onClose(): void; onDone(): void }
     <Modal title={t('Passwort ändern')} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
         <Field label={t('Aktuelles Passwort')}>
-          <input className="input" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrent(e.target.value)} required />
+          <input
+            className="input"
+            type="password"
+            autoComplete="current-password"
+            value={currentPassword}
+            onChange={(e) => setCurrent(e.target.value)}
+            required
+          />
         </Field>
         <Field label={t('Neues Passwort')} hint={t('Mindestens {n} Zeichen.', { n: PASSWORD_MIN })}>
-          <input className="input" type="password" autoComplete="new-password" minLength={PASSWORD_MIN} value={newPassword} onChange={(e) => setNew(e.target.value)} required />
+          <input
+            className="input"
+            type="password"
+            autoComplete="new-password"
+            minLength={PASSWORD_MIN}
+            value={newPassword}
+            onChange={(e) => setNew(e.target.value)}
+            required
+          />
         </Field>
         <Field label={t('Neues Passwort wiederholen')}>
-          <input className="input" type="password" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} required />
+          <input
+            className="input"
+            type="password"
+            autoComplete="new-password"
+            value={repeat}
+            onChange={(e) => setRepeat(e.target.value)}
+            required
+          />
         </Field>
         <Field label={t('2FA-Code oder Backup-Code')}>
-          <input className="input code-input" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
+          <input
+            className="input code-input"
+            autoComplete="one-time-code"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            required
+          />
         </Field>
         {error && <div className="alert alert-error">{error}</div>}
         <div className="row gap end">
@@ -205,7 +244,14 @@ function BackupCodesDialog({ onClose, onDone }: { onClose(): void; onDone(): voi
         <form className="stack" onSubmit={submit}>
           <p className="small">{t('Erzeugt 10 neue Codes und macht alle bisherigen ungültig.')}</p>
           <Field label={t('Aktueller 2FA-Code')}>
-            <input className="input code-input" autoComplete="one-time-code" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} required />
+            <input
+              className="input code-input"
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              required
+            />
           </Field>
           {error && <div className="alert alert-error">{error}</div>}
           <div className="row gap end">
@@ -252,10 +298,23 @@ function TotpDialog({ onClose }: { onClose(): void }) {
         <form className="stack" onSubmit={start}>
           <p className="small">{t('Zur Sicherheit: Passwort und ein Code vom bisherigen Gerät (oder ein Backup-Code).')}</p>
           <Field label={t('Passwort')}>
-            <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input
+              className="input"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
           </Field>
           <Field label={t('Aktueller 2FA-Code oder Backup-Code')}>
-            <input className="input code-input" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
+            <input
+              className="input code-input"
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              required
+            />
           </Field>
           {error && <div className="alert alert-error">{error}</div>}
           <div className="row gap end">
@@ -271,7 +330,15 @@ function TotpDialog({ onClose }: { onClose(): void }) {
         <form className="stack" onSubmit={finish}>
           <TotpSetup enrollment={enrollment} />
           <Field label={t('Code aus der neuen App')}>
-            <input className="input code-input" autoComplete="one-time-code" inputMode="numeric" value={newCode} onChange={(e) => setNewCode(e.target.value)} required autoFocus />
+            <input
+              className="input code-input"
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              value={newCode}
+              onChange={(e) => setNewCode(e.target.value)}
+              required
+              autoFocus
+            />
           </Field>
           {error && <div className="alert alert-error">{error}</div>}
           <div className="row gap end">

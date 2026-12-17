@@ -1,9 +1,23 @@
-import { USER_ID_RE, type Infraction, type RedactResult } from '@forseti/shared';
+import { type Infraction, type RedactResult, USER_ID_RE } from '@forseti/shared';
 import { Gavel, Smile } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Confirm, Empty, Field, Grid, Loading, NumberInput, PageHeader, Select, TextInput, formatDate } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Confirm,
+  Empty,
+  Field,
+  formatDate,
+  Grid,
+  Loading,
+  NumberInput,
+  PageHeader,
+  Select,
+  TextInput,
+} from '../components/ui';
 import { useGuild } from '../context';
 import { t } from '../i18n';
 
@@ -98,9 +112,18 @@ export function ModerationPage() {
 
   return (
     <>
-      <PageHeader title={t('Moderation')} description={t('Alle Verwarnungen, Stummschaltungen, Kicks, Banns und manuelle Aktionen.')} icon={Gavel} />
+      <PageHeader
+        title={t('Moderation')}
+        description={t('Alle Verwarnungen, Stummschaltungen, Kicks, Banns und manuelle Aktionen.')}
+        icon={Gavel}
+      />
 
-      <Card title={t('Manuelle Aktion')} description={t('Gilt im Space und in allen seinen Räumen. Die Matrix-ID siehst du in Element, wenn du das Profil des Mitglieds öffnest.')}>
+      <Card
+        title={t('Manuelle Aktion')}
+        description={t(
+          'Gilt im Space und in allen seinen Räumen. Die Matrix-ID siehst du in Element, wenn du das Profil des Mitglieds öffnest.',
+        )}
+      >
         <Grid cols={3}>
           <Field label={t('Matrix-ID')}>
             <TextInput value={userId} onChange={setUserId} placeholder="@name:server.tld" />
@@ -136,7 +159,11 @@ export function ModerationPage() {
             <TextInput value={reason} onChange={setReason} maxLength={400} placeholder={t('Optional')} />
           </Field>
         )}
-        <Button variant={action === 'ban' || action === 'kick' || action === 'redact' ? 'danger' : 'primary'} onClick={runAction} loading={busy}>
+        <Button
+          variant={action === 'ban' || action === 'kick' || action === 'redact' ? 'danger' : 'primary'}
+          onClick={runAction}
+          loading={busy}
+        >
           {t('Ausführen')}
         </Button>
       </Card>
@@ -213,9 +240,7 @@ export function ModerationPage() {
             <Button small variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
               {t('← Zurück')}
             </Button>
-            <span className="muted">
-              {t('Seite {page} von {pages}', { page, pages: Math.ceil(total / 50) })}
-            </span>
+            <span className="muted">{t('Seite {page} von {pages}', { page, pages: Math.ceil(total / 50) })}</span>
             <Button small variant="secondary" disabled={page >= Math.ceil(total / 50)} onClick={() => setPage(page + 1)}>
               {t('Weiter →')}
             </Button>
@@ -224,13 +249,22 @@ export function ModerationPage() {
       </Card>
       {confirmRedact && (
         <Confirm
-          text={t('Alle Nachrichten von {user} in allen Räumen dieses Space löschen? Das lässt sich nicht rückgängig machen.', { user: userId.trim() })}
+          text={t('Alle Nachrichten von {user} in allen Räumen dieses Space löschen? Das lässt sich nicht rückgängig machen.', {
+            user: userId.trim(),
+          })}
           confirmLabel={t('Löschen')}
           onConfirm={() => void redact()}
           onCancel={() => setConfirmRedact(false)}
         />
       )}
-      {confirmDelete && <Confirm text={t('Eintrag #{id} endgültig löschen?', { id: confirmDelete.id })} onConfirm={() => remove(confirmDelete)} onCancel={() => setConfirmDelete(null)} confirmLabel={t('Löschen')} />}
+      {confirmDelete && (
+        <Confirm
+          text={t('Eintrag #{id} endgültig löschen?', { id: confirmDelete.id })}
+          onConfirm={() => remove(confirmDelete)}
+          onCancel={() => setConfirmDelete(null)}
+          confirmLabel={t('Löschen')}
+        />
+      )}
     </>
   );
 }

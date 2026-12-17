@@ -18,7 +18,8 @@ interface Violation {
 type AutomodSettings = GuildSettings['automod'];
 
 const URL_RE = /\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>]*)?)/gi;
-const INVITE_RE = /\b(?:discord\.gg\/|discord(?:app)?\.com\/invite\/|matrix:(?:r|roomid)\/|[\w.-]+\/(?:[\w-]+\/)?#\/room\/(?:[!#]|%21|%23))[^\s<>]+/i;
+const INVITE_RE =
+  /\b(?:discord\.gg\/|discord(?:app)?\.com\/invite\/|matrix:(?:r|roomid)\/|[\w.-]+\/(?:[\w-]+\/)?#\/room\/(?:[!#]|%21|%23))[^\s<>]+/i;
 const MATRIX_TO_RE = /https?:\/\/matrix\.to\/#\/[^\s<>()"']+/gi;
 const MENTION_RE = /<[@#][^\s<>]+>|(?<![\w/])[@#][\w.=/+-]+:[\w.-]+(?::\d+)?/g;
 
@@ -111,7 +112,7 @@ export function createAutomodModule(bot: Bot, moderation: ModerationService): Bo
 
     if (cfg.badWords.enabled && text) {
       const re = wordRegex(ctx.guildId, cfg.badWords);
-      if (re && re.test(normalize(text))) {
+      if (re?.test(normalize(text))) {
         return { filter: 'Word filter', reason: 'Forbidden word', action: cfg.badWords.action, muteMinutes: cfg.badWords.muteMinutes };
       }
     }
@@ -119,7 +120,12 @@ export function createAutomodModule(bot: Bot, moderation: ModerationService): Bo
     if (cfg.links.enabled && text) {
       if (cfg.links.blockInvitesOnly) {
         if (invite || INVITE_RE.test(text)) {
-          return { filter: 'Invites', reason: 'Posted an invite to another room', action: cfg.links.action, muteMinutes: cfg.links.muteMinutes };
+          return {
+            filter: 'Invites',
+            reason: 'Posted an invite to another room',
+            action: cfg.links.action,
+            muteMinutes: cfg.links.muteMinutes,
+          };
         }
       } else {
         if (invite && !cfg.links.allowedDomains.some((d) => d.toLowerCase().trim() === 'matrix.to')) {
@@ -139,7 +145,12 @@ export function createAutomodModule(bot: Bot, moderation: ModerationService): Bo
           }
           const ok = allowed.some((d) => host === d || host.endsWith(`.${d}`));
           if (!ok) {
-            return { filter: 'Link filter', reason: `Link not allowed (${host})`, action: cfg.links.action, muteMinutes: cfg.links.muteMinutes };
+            return {
+              filter: 'Link filter',
+              reason: `Link not allowed (${host})`,
+              action: cfg.links.action,
+              muteMinutes: cfg.links.muteMinutes,
+            };
           }
         }
       }
@@ -148,7 +159,12 @@ export function createAutomodModule(bot: Bot, moderation: ModerationService): Bo
     if (cfg.mentions.enabled) {
       const count = new Set((message.mentions ?? []).map((u) => u.id)).size;
       if (count > cfg.mentions.maxMentions || (message.mention_room && cfg.mentions.maxMentions < 100)) {
-        return { filter: 'Mass mentions', reason: message.mention_room ? '@room mention' : `${count} mentions in one message`, action: cfg.mentions.action, muteMinutes: cfg.mentions.muteMinutes };
+        return {
+          filter: 'Mass mentions',
+          reason: message.mention_room ? '@room mention' : `${count} mentions in one message`,
+          action: cfg.mentions.action,
+          muteMinutes: cfg.mentions.muteMinutes,
+        };
       }
     }
 
@@ -167,7 +183,12 @@ export function createAutomodModule(bot: Bot, moderation: ModerationService): Bo
       const n = history.filter((h) => h.at >= windowStart).length;
       if (n > cfg.spam.maxMessages) {
         history.length = 0;
-        return { filter: 'Spam', reason: `${n} messages in ${cfg.spam.intervalSeconds} s`, action: cfg.spam.action, muteMinutes: cfg.spam.muteMinutes };
+        return {
+          filter: 'Spam',
+          reason: `${n} messages in ${cfg.spam.intervalSeconds} s`,
+          action: cfg.spam.action,
+          muteMinutes: cfg.spam.muteMinutes,
+        };
       }
     }
 
@@ -177,7 +198,12 @@ export function createAutomodModule(bot: Bot, moderation: ModerationService): Bo
       const n = history.filter((h) => h.at >= windowStart && h.content === normalized).length;
       if (n >= cfg.duplicates.maxDuplicates) {
         history.length = 0;
-        return { filter: 'Repeated messages', reason: 'Sent the same message several times', action: cfg.duplicates.action, muteMinutes: cfg.duplicates.muteMinutes };
+        return {
+          filter: 'Repeated messages',
+          reason: 'Sent the same message several times',
+          action: cfg.duplicates.action,
+          muteMinutes: cfg.duplicates.muteMinutes,
+        };
       }
     }
 

@@ -1,11 +1,43 @@
 import type { BotStatus, GuildSummary } from '@forseti/shared';
-import { AlarmClock, AlertTriangle, BookOpen, Camera, Copy, Gavel, Globe, Hand, Hourglass, Layers, LayoutDashboard, LogOut, type LucideIcon, Menu, MessageSquareText, PartyPopper, Pencil, Plug, Puzzle, ScanEye, ScrollText, Server, Settings, Shield, ShieldCheck, Star, Ticket, Trophy, Vote, X } from 'lucide-react';
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  AlarmClock,
+  AlertTriangle,
+  BookOpen,
+  Camera,
+  Copy,
+  Gavel,
+  Globe,
+  Hand,
+  Hourglass,
+  Layers,
+  LayoutDashboard,
+  LogOut,
+  type LucideIcon,
+  Menu,
+  MessageSquareText,
+  PartyPopper,
+  Pencil,
+  Plug,
+  Puzzle,
+  ScanEye,
+  ScrollText,
+  Server,
+  Settings,
+  Shield,
+  ShieldCheck,
+  Star,
+  Ticket,
+  Trophy,
+  Vote,
+  X,
+} from 'lucide-react';
+import { type ComponentType, lazy, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { api, onUnauthorized } from './api';
 import { RoomScopeProvider } from './components/pickers';
 import { useToast } from './components/Toast';
 import { Button, Empty, Field, Loading, Modal, TextInput } from './components/ui';
 import { GuildProvider, useGuild } from './context';
+import { t, tServer } from './i18n';
 import { AccountPage } from './pages/Account';
 import { LoginPage, SetupPage } from './pages/Auth';
 import { AutomodPage } from './pages/Automod';
@@ -24,7 +56,6 @@ import { RoomsPage } from './pages/Rooms';
 import { StarboardPage } from './pages/Starboard';
 import { TicketsPage } from './pages/Tickets';
 import { WelcomePage } from './pages/Welcome';
-import { t, tServer } from './i18n';
 
 // Große, selten genutzte Seiten erst beim Öffnen laden (hält das Haupt-Bundle klein)
 const MessagesPage = lazy(() => import('./pages/Messages').then((m) => ({ default: m.MessagesPage })));
@@ -91,15 +122,18 @@ const SPACE_NAV: NavGroup[] = [
   },
 ];
 
-const ACCOUNT_NAV: NavItem[] = [{ id: 'account', label: t('Konto & Sicherheit'), icon: ShieldCheck, page: AccountPage, scope: 'standalone' }];
+const ACCOUNT_NAV: NavItem[] = [
+  { id: 'account', label: t('Konto & Sicherheit'), icon: ShieldCheck, page: AccountPage, scope: 'standalone' },
+];
 
 const ALL_ITEMS = [...GLOBAL_NAV, ...SPACE_NAV.flatMap((n) => n.items), ...ACCOUNT_NAV];
 
+const readHash = () => window.location.hash.replace(/^#\/?/, '') || 'home';
+
 function usePageRoute(): [string, (id: string) => void] {
-  const read = () => window.location.hash.replace(/^#\/?/, '') || 'home';
-  const [page, setPage] = useState(read);
+  const [page, setPage] = useState(readHash);
   useEffect(() => {
-    const onHash = () => setPage(read());
+    const onHash = () => setPage(readHash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -131,7 +165,9 @@ export function App() {
       <LoginPage
         onLogin={(info) => {
           if (info.usedBackupCode) {
-            toast.info(t('Backup-Code verwendet. Noch {n} übrig, erzeuge bei Bedarf neue unter „Konto & Sicherheit“.', { n: info.backupCodesLeft }));
+            toast.info(
+              t('Backup-Code verwendet. Noch {n} übrig, erzeuge bei Bedarf neue unter „Konto & Sicherheit“.', { n: info.backupCodesLeft }),
+            );
           }
           setAuth('in');
         }}
@@ -214,9 +250,11 @@ function Shell({ onLogout }: { onLogout(): void }) {
           <img src="/logo-64.png" alt="" width={40} height={40} />
           <div>
             <strong>{t('Forseti')}</strong>
-            <span className={`status-dot ${status?.connected ? 'online' : 'offline'}`}>{status?.connected ? t('Online') : t('Offline')}</span>
+            <span className={`status-dot ${status?.connected ? 'online' : 'offline'}`}>
+              {status?.connected ? t('Online') : t('Offline')}
+            </span>
           </div>
-          <button className="icon-btn sidebar-close" onClick={() => setMenuOpen(false)} aria-label={t('Menü schließen')}>
+          <button type="button" className="icon-btn sidebar-close" onClick={() => setMenuOpen(false)} aria-label={t('Menü schließen')}>
             <X size={18} />
           </button>
         </div>
@@ -265,7 +303,7 @@ function Shell({ onLogout }: { onLogout(): void }) {
 
         <div className="sidebar-foot">
           {status?.user && (
-            <button className="bot-user" onClick={() => setProfileOpen(true)} title={t('Profil des Bots bearbeiten')}>
+            <button type="button" className="bot-user" onClick={() => setProfileOpen(true)} title={t('Profil des Bots bearbeiten')}>
               {status.user.avatarUrl ? <img src={status.user.avatarUrl} alt="" /> : <img src="/logo-64.png" alt="" />}
               <div>
                 <strong title={status.user.id}>{status.user.username}</strong>
@@ -274,7 +312,7 @@ function Shell({ onLogout }: { onLogout(): void }) {
               <Pencil size={14} className="bot-user-edit" aria-hidden="true" />
             </button>
           )}
-          <button className="icon-btn" onClick={logout} title={t('Abmelden')} aria-label={t('Abmelden')}>
+          <button type="button" className="icon-btn" onClick={logout} title={t('Abmelden')} aria-label={t('Abmelden')}>
             <LogOut size={18} />
           </button>
         </div>
@@ -283,7 +321,7 @@ function Shell({ onLogout }: { onLogout(): void }) {
 
       <main className="content">
         <div className="topbar">
-          <button className="icon-btn menu-toggle" onClick={() => setMenuOpen(true)} aria-label={t('Menü öffnen')}>
+          <button type="button" className="icon-btn menu-toggle" onClick={() => setMenuOpen(true)} aria-label={t('Menü öffnen')}>
             <Menu size={20} />
           </button>
           <div className="topbar-title">
@@ -328,7 +366,9 @@ function Shell({ onLogout }: { onLogout(): void }) {
           )}
         </div>
       </main>
-      {profileOpen && status?.user && <BotProfileDialog user={status.user} onClose={() => setProfileOpen(false)} onSaved={() => void load().catch(() => undefined)} />}
+      {profileOpen && status?.user && (
+        <BotProfileDialog user={status.user} onClose={() => setProfileOpen(false)} onSaved={() => void load().catch(() => undefined)} />
+      )}
     </div>
   );
 }
@@ -396,7 +436,10 @@ function BotProfileDialog({ user, onClose, onSaved }: { user: NonNullable<BotSta
         </button>
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => pick(e.target.files?.[0])} />
         <div className="profile-fields">
-          <Field label={t('Anzeigename')} hint={t('So heißt der Bot in allen Räumen. Matrix-Clients zeigen die Änderung nach wenigen Sekunden.')}>
+          <Field
+            label={t('Anzeigename')}
+            hint={t('So heißt der Bot in allen Räumen. Matrix-Clients zeigen die Änderung nach wenigen Sekunden.')}
+          >
             <TextInput value={name} onChange={setName} maxLength={100} placeholder={user.id} />
           </Field>
           <div className="muted small mono">{user.id}</div>
@@ -420,7 +463,12 @@ function BotProfileDialog({ user, onClose, onSaved }: { user: NonNullable<BotSta
 function GuildGate({ children }: { children: ReactNode }) {
   const { loading, error, settings, meta } = useGuild();
   if (loading) return <Loading />;
-  if (error || !settings || !meta) return <Empty icon={AlertTriangle} title={t('Space konnte nicht geladen werden')}>{error}</Empty>;
+  if (error || !settings || !meta)
+    return (
+      <Empty icon={AlertTriangle} title={t('Space konnte nicht geladen werden')}>
+        {error}
+      </Empty>
+    );
   return <>{children}</>;
 }
 
@@ -441,15 +489,25 @@ function NoGuilds({ status }: { status: BotStatus | null }) {
       <p className="muted small">{t('Am besten lädst du ihn in deinen Space ein. Ein einzelner Raum ohne Space funktioniert auch.')}</p>
       <ol className="steps">
         <li>{t('Öffne deinen Space in Element (oder einem anderen Matrix-Client) und lade den Bot mit seiner Matrix-ID ein.')}</li>
-        <li>{t('Gib ihm im Space und in allen Räumen Power-Level 100 („Administrator“), damit er moderieren, Räume anlegen und stummschalten kann.')}</li>
+        <li>
+          {t(
+            'Gib ihm im Space und in allen Räumen Power-Level 100 („Administrator“), damit er moderieren, Räume anlegen und stummschalten kann.',
+          )}
+        </li>
         <li>{t('Komm hierher zurück. Der Space erscheint spätestens nach 30 Sekunden automatisch.')}</li>
       </ol>
       {botId && (
-        <button className="btn btn-primary" onClick={() => void navigator.clipboard?.writeText(botId).then(() => toast.success(t('Matrix-ID kopiert')))}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => void navigator.clipboard?.writeText(botId).then(() => toast.success(t('Matrix-ID kopiert')))}
+        >
           <Copy size={18} /> {botId}
         </button>
       )}
-      <p className="muted small">{t('Der Bot nimmt nur Einladungen an, die MATRIX_INVITES in der .env erlaubt (Standard: alle Konten deines Homeservers).')}</p>
+      <p className="muted small">
+        {t('Der Bot nimmt nur Einladungen an, die MATRIX_INVITES in der .env erlaubt (Standard: alle Konten deines Homeservers).')}
+      </p>
     </div>
   );
 }

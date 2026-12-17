@@ -1,5 +1,4 @@
-import type { AllowedMentions, MessageBox, CreateMessageBody, MatrixId } from './types.js';
-
+import type { AllowedMentions, CreateMessageBody, MatrixId, MessageBox } from './types.js';
 
 export interface NameResolver {
   user(id: MatrixId): string;
@@ -71,20 +70,31 @@ function inline(text: string, names: NameResolver): string {
   const slots: string[] = [];
   const park = (html: string): string => `\u0001${slots.push(html) - 1}\u0002`;
 
+  // \u0001 und \u0002 markieren geparkte HTML-Stücke, deshalb dürfen sie im Eingabetext nicht vorkommen
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: Platzhalter-Zeichen, siehe park()
   let s = text.replace(/[\u0001\u0002]/g, '');
   s = s.replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1/g, (_, _t: string, code: string) => park(`<code>${escapeHtml(code)}</code>`));
   s = s.replace(TIME_TOKEN, (_, sec: string, style?: string) => formatTimestamp(Number(sec) * 1000, style));
   s = s.replace(USER_TOKEN, (_, id: string) => park(`<a href="${matrixTo(id)}">${escapeHtml(names.user(id))}</a>`));
-  s = s.replace(/<#([!#][^\s<>]+)>/g, (_, id: string) => park(`<a href="${matrixTo(id)}">${escapeHtml(`#${names.room(id).replace(/^#/, '')}`)}</a>`));
+  s = s.replace(/<#([!#][^\s<>]+)>/g, (_, id: string) =>
+    park(`<a href="${matrixTo(id)}">${escapeHtml(`#${names.room(id).replace(/^#/, '')}`)}</a>`),
+  );
   s = s.replace(/\[([^\]\n]+)\]\(<?([^\s()<>]+(?:\([^\s()]*\)[^\s()<>]*)?)>?\)/g, (whole, label: string, url: string) =>
     SAFE_LINK.test(url) ? park(`<a href="${escapeHtml(url)}">${emphasis(escapeHtml(label))}</a>`) : whole,
   );
-  s = s.replace(/<(https?:\/\/[^\s<>]+)>|(https?:\/\/[^\s<>\u0001\u0002]*[^\s<>\u0001\u0002.,;:!?'")\]*_~|])/g, (_, a?: string, b?: string) => {
-    const url = a ?? b!;
-    return park(`<a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`);
-  });
+  s = s.replace(
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: geparkte Stücke nicht in Links ziehen
+    /<(https?:\/\/[^\s<>]+)>|(https?:\/\/[^\s<>\u0001\u0002]*[^\s<>\u0001\u0002.,;:!?'")\]*_~|])/g,
+    (_, a?: string, b?: string) => {
+      const url = a ?? b!;
+      return park(`<a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`);
+    },
+  );
   s = emphasis(escapeHtml(s));
-  for (let i = 0; i < 3 && s.includes('\u0001'); i++) s = s.replace(/\u0001(\d+)\u0002/g, (_, n: string) => slots[Number(n)] ?? '');
+  for (let i = 0; i < 3 && s.includes('\u0001'); i++) {
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: Platzhalter-Zeichen, siehe park()
+    s = s.replace(/\u0001(\d+)\u0002/g, (_, n: string) => slots[Number(n)] ?? '');
+  }
   return s;
 }
 
@@ -172,9 +182,11 @@ export function boxToHtml(e: MessageBox, names: NameResolver, images: Map<string
     const mxc = url && images.get(url);
     return mxc ? `<img src="${escapeHtml(mxc)}" alt="" ${attrs}>` : '';
   };
-  const link = (label: string, url: string | undefined) => (url && SAFE_LINK.test(url) ? `<a href="${escapeHtml(url)}">${label}</a>` : label);
+  const link = (label: string, url: string | undefined) =>
+    url && SAFE_LINK.test(url) ? `<a href="${escapeHtml(url)}">${label}</a>` : label;
   const parts: string[] = [];
-  if (e.author?.name) parts.push(`<p>${img(e.author.icon_url, 'height="20"')} <strong>${link(escapeHtml(e.author.name), e.author.url)}</strong></p>`);
+  if (e.author?.name)
+    parts.push(`<p>${img(e.author.icon_url, 'height="20"')} <strong>${link(escapeHtml(e.author.name), e.author.url)}</strong></p>`);
   if (e.title) {
     const title = link(inline(e.title, names), e.url);
     parts.push(`<h4>${readable(e.color) ? `<font data-mx-color="${hex(e.color!)}" color="${hex(e.color!)}">${title}</font>` : title}</h4>`);
@@ -186,7 +198,9 @@ export function boxToHtml(e: MessageBox, names: NameResolver, images: Map<string
     parts.push(`<p>${name}${toHtml(f.value, names)}</p>`);
   }
   if (e.image) parts.push(`<p>${img(e.image.url, 'height="300"')}</p>`);
-  const foot = [e.footer?.text ? escapeHtml(e.footer.text) : '', e.timestamp ? formatTimestamp(Date.parse(e.timestamp), 'f') : ''].filter(Boolean).join(' · ');
+  const foot = [e.footer?.text ? escapeHtml(e.footer.text) : '', e.timestamp ? formatTimestamp(Date.parse(e.timestamp), 'f') : '']
+    .filter(Boolean)
+    .join(' · ');
   if (foot) parts.push(`<p><sub>${img(e.footer?.icon_url, 'height="16"')}${foot}</sub></p>`);
   return `<blockquote>${parts.filter(Boolean).join('')}</blockquote>`;
 }
@@ -198,7 +212,14 @@ export function boxToPlain(e: MessageBox, names: NameResolver): string {
   if (e.description) lines.push(toPlain(e.description, names));
   for (const f of e.fields ?? []) lines.push(`${toPlain(f.name, names).replace(/​/g, '')}: ${toPlain(f.value, names)}`.replace(/^: /, ''));
   if (e.footer?.text) lines.push(e.footer.text);
-  return lines.map((l) => l.split('\n').map((x) => `> ${x}`).join('\n')).join('\n');
+  return lines
+    .map((l) =>
+      l
+        .split('\n')
+        .map((x) => `> ${x}`)
+        .join('\n'),
+    )
+    .join('\n');
 }
 
 // Nachrichten-Inhalt
@@ -220,13 +241,20 @@ export interface TextContent {
 
 // Baut den Inhalt einer Textnachricht. Normale Bot-Antworten sind `m.notice` (so reagieren andere Bots nicht
 // darauf). Soll jemand angepingt werden, muss es `m.text` sein: Clients unterdrücken Pings in Notices.
-export function buildTextContent(body: CreateMessageBody, names: NameResolver, images: Map<string, string>, forceText = false): TextContent | null {
+export function buildTextContent(
+  body: CreateMessageBody,
+  names: NameResolver,
+  images: Map<string, string>,
+  forceText = false,
+): TextContent | null {
   const content = body.content?.trim() ?? '';
   const boxes = body.boxes ?? [];
   if (!content && !boxes.length) return null;
   const mentions = resolveMentions(content, body.allowed_mentions);
   const plain = [content ? toPlain(content, names) : '', ...boxes.map((e) => boxToPlain(e, names))].filter(Boolean).join('\n');
-  const html = [content ? toHtml(content, names) : '', ...boxes.map((e) => boxToHtml(e, names, images))].filter(Boolean).join(content && boxes.length ? '<br>' : '');
+  const html = [content ? toHtml(content, names) : '', ...boxes.map((e) => boxToHtml(e, names, images))]
+    .filter(Boolean)
+    .join(content && boxes.length ? '<br>' : '');
   const pings = mentions.user_ids.length > 0 || mentions.room;
   return {
     msgtype: body.msgtype ?? (pings || forceText ? 'm.text' : 'm.notice'),

@@ -3,17 +3,24 @@ import { join } from 'node:path';
 import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest, type FastifyServerOptions } from 'fastify';
-import { z, ZodError } from 'zod';
+import { ZodError, z } from 'zod';
 import type { Bot } from '../core/bot.js';
-import { MatrixApiError } from '../matrix/rest.js';
 import { createLogger } from '../logger.js';
+import { MatrixApiError } from '../matrix/rest.js';
 import { AuthService, PASSWORD_MAX, PENDING_COOKIE, SESSION_COOKIE } from './auth.js';
 import { HttpError } from './errors.js';
-import { registerApiRoutes, type Services } from './routes.js';
+import { registerApiRoutes, type Services } from './routes/index.js';
 
 const log = createLogger('web');
 
-const PUBLIC_API = new Set(['/api/health', '/api/auth/state', '/api/auth/setup/start', '/api/auth/setup/finish', '/api/auth/login', '/api/auth/2fa']);
+const PUBLIC_API = new Set([
+  '/api/health',
+  '/api/auth/state',
+  '/api/auth/setup/start',
+  '/api/auth/setup/finish',
+  '/api/auth/login',
+  '/api/auth/2fa',
+]);
 
 const credentialsSchema = z.object({
   username: z.string().min(1).max(64),
@@ -47,8 +54,10 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
   await app.register(fastifyCookie);
 
   // Bilder (Hintergrund der Willkommenskarte) kommen als rohe Bytes
-  app.addContentTypeParser(['image/png', 'image/jpeg', 'image/webp'], { parseAs: 'buffer', bodyLimit: 8 * 1024 * 1024 }, (_req, body, done) =>
-    done(null, body),
+  app.addContentTypeParser(
+    ['image/png', 'image/jpeg', 'image/webp'],
+    { parseAs: 'buffer', bodyLimit: 8 * 1024 * 1024 },
+    (_req, body, done) => done(null, body),
   );
 
   app.addHook('onSend', async (req, reply) => {
@@ -81,7 +90,12 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof ZodError) {
       return reply.code(400).send({
-        error: 'Invalid input: ' + err.issues.map((i) => `${i.path.join('.') || 'Value'} – ${i.message}`).slice(0, 5).join('; '),
+        error:
+          'Invalid input: ' +
+          err.issues
+            .map((i) => `${i.path.join('.') || 'Value'} – ${i.message}`)
+            .slice(0, 5)
+            .join('; '),
       });
     }
     if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message });
@@ -155,7 +169,11 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
 
   app.post('/api/account/password', async (req, reply) => {
     const body = z
-      .object({ currentPassword: z.string().min(1).max(PASSWORD_MAX), newPassword: z.string().min(1).max(PASSWORD_MAX), code: z.string().min(6).max(24) })
+      .object({
+        currentPassword: z.string().min(1).max(PASSWORD_MAX),
+        newPassword: z.string().min(1).max(PASSWORD_MAX),
+        code: z.string().min(6).max(24),
+      })
       .parse(req.body);
     await auth.changePassword(req.ip, body.currentPassword, body.newPassword, body.code);
     startSession(req, reply); // alle anderen Sitzungen wurden beendet

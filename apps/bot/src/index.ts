@@ -6,18 +6,19 @@ import { createLogger, setLogLevel } from './logger.js';
 import { createAutomodModule } from './modules/automod.js';
 import { createCustomCommandsModule } from './modules/customcommands.js';
 import { createGeneralModule } from './modules/general.js';
-import { GiveawayService, createGiveawaysModule } from './modules/giveaways.js';
-import { GuardService, createGuardModule } from './modules/guard/index.js';
-import { createLevelingModule } from './modules/leveling.js';
+import { createGiveawaysModule, GiveawayService } from './modules/giveaways.js';
+import { createGuardModule, GuardService } from './modules/guard/index.js';
 import { createInactivityModule, InactivityService } from './modules/inactivity.js';
+import { createLevelingModule } from './modules/leveling.js';
 import { createMessagesModule } from './modules/messages.js';
-import { ModerationService, createModerationModule } from './modules/moderation.js';
-import { PolicyService, createPolicyModule } from './modules/policy/index.js';
-import { PollService, createPollsModule } from './modules/polls.js';
+import { createModerationModule, ModerationService } from './modules/moderation.js';
+import { createPolicyModule, PolicyService } from './modules/policy/index.js';
+import { createPollsModule, PollService } from './modules/polls.js';
 import { createRemindersModule } from './modules/reminders.js';
 import { createRoomsModule } from './modules/rooms.js';
 import { createStarboardModule } from './modules/starboard.js';
-import { TicketService, createTicketsModule } from './modules/tickets.js';
+import { createTicketsModule, TicketService } from './modules/tickets.js';
+import { createUpdatesModule } from './modules/updates.js';
 import { createWelcomeModule } from './modules/welcome.js';
 import { UploadStore } from './modules/welcomecard.js';
 import { startWebServer } from './web/server.js';
@@ -62,7 +63,8 @@ async function main(): Promise<void> {
     .use(createCustomCommandsModule(bot))
     .use(createMessagesModule(bot))
     .use(createInactivityModule(bot, services.inactivity))
-    .use(createGuardModule(services.guard));
+    .use(createGuardModule(services.guard))
+    .use(createUpdatesModule(bot));
 
   // Dashboard zuerst starten, damit es auch erreichbar ist, wenn der Homeserver gerade nicht antwortet.
   const web = await startWebServer(bot, services);

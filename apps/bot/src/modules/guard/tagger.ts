@@ -1,6 +1,6 @@
-import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, readFile, readdir, rename, rm } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
+import { createWriteStream, existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rename, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
@@ -20,6 +20,7 @@ const MODEL_FILES = ['model.onnx', 'selected_tags.csv'] as const;
 // Inferenz im Worker-Thread: `session.run` von onnxruntime-node arbeitet synchron und würde sonst
 // Gateway und Dashboard für die Dauer jeder Analyse blockieren. Der Code liegt als Text vor,
 // damit der Bot weiterhin als eine einzige Datei gebündelt werden kann.
+// biome-ignore lint/complexity/noUselessStringRaw: Backslashes im Worker-Code sollen auch später unverändert ankommen
 const WORKER_SOURCE = String.raw`
 const { parentPort, workerData } = require('node:worker_threads');
 const ort = require(workerData.ortPath);
@@ -293,7 +294,9 @@ export class Tagger {
         if (file === 'model.onnx') this.progress.downloaded += n;
       });
       try {
-        await pipeline(Readable.fromWeb(res.body as import('node:stream/web').ReadableStream), counter, createWriteStream(part), { signal: this.abort.signal });
+        await pipeline(Readable.fromWeb(res.body as import('node:stream/web').ReadableStream), counter, createWriteStream(part), {
+          signal: this.abort.signal,
+        });
       } catch (err) {
         await rm(part, { force: true });
         throw err;

@@ -1,11 +1,27 @@
-import { defaultCustomCommand, type CustomCommand, type CustomCommandInput } from '@forseti/shared';
+import { type CustomCommand, type CustomCommandInput, defaultCustomCommand } from '@forseti/shared';
 import { Puzzle } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { MessageEditor, MessagePreview, PlaceholderHelp, usePreviewVars } from '../components/message';
 import { ChannelMultiSelect, EmojiInput, PowerSelect } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Confirm, Empty, Field, Grid, Loading, NumberInput, PageHeader, SaveBar, Select, TagInput, TextInput, Toggle } from '../components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Confirm,
+  Empty,
+  Field,
+  Grid,
+  Loading,
+  NumberInput,
+  PageHeader,
+  SaveBar,
+  Select,
+  TagInput,
+  TextInput,
+  Toggle,
+} from '../components/ui';
 import { useGuild, useSection } from '../context';
 import { t } from '../i18n';
 
@@ -24,7 +40,9 @@ export function CustomCommandsPage() {
   }, [load, toast]);
 
   const toggle = async (c: CustomCommand) => {
-    await api.put(`/guilds/${enc(guildId)}/commands/${c.id}`, { ...strip(c), enabled: !c.enabled }).catch((e: Error) => toast.error(e.message));
+    await api
+      .put(`/guilds/${enc(guildId)}/commands/${c.id}`, { ...strip(c), enabled: !c.enabled })
+      .catch((e: Error) => toast.error(e.message));
     await load();
   };
 
@@ -55,7 +73,13 @@ export function CustomCommandsPage() {
         icon={Puzzle}
         actions={
           <>
-            {module.draft && <Toggle checked={module.draft.enabled} onChange={(enabled) => module.update({ enabled })} label={module.draft.enabled ? t('Aktiv') : t('Inaktiv')} />}
+            {module.draft && (
+              <Toggle
+                checked={module.draft.enabled}
+                onChange={(enabled) => module.update({ enabled })}
+                label={module.draft.enabled ? t('Aktiv') : t('Inaktiv')}
+              />
+            )}
             <Button onClick={() => setEditing({ id: null, data: defaultCustomCommand() })}>{t('+ Neuer Befehl')}</Button>
           </>
         }
@@ -65,7 +89,17 @@ export function CustomCommandsPage() {
           <Loading />
         ) : list.length === 0 ? (
           <Empty icon={Puzzle} title={t('Noch keine eigenen Befehle')}>
-            {t('Zum Beispiel')} <code>{p}{t('regeln')}</code> {t('oder')} <code>{p}{t('socials')}</code>.
+            {t('Zum Beispiel')}{' '}
+            <code>
+              {p}
+              {t('regeln')}
+            </code>{' '}
+            {t('oder')}{' '}
+            <code>
+              {p}
+              {t('socials')}
+            </code>
+            .
           </Empty>
         ) : (
           <div className="list">
@@ -97,7 +131,14 @@ export function CustomCommandsPage() {
           </div>
         )}
       </Card>
-      {confirm && <Confirm text={t('Befehl {cmd} löschen?', { cmd: `${p}${confirm.name}` })} onConfirm={() => remove(confirm)} onCancel={() => setConfirm(null)} confirmLabel={t('Löschen')} />}
+      {confirm && (
+        <Confirm
+          text={t('Befehl {cmd} löschen?', { cmd: `${p}${confirm.name}` })}
+          onConfirm={() => remove(confirm)}
+          onCancel={() => setConfirm(null)}
+          confirmLabel={t('Löschen')}
+        />
+      )}
       <SaveBar dirty={module.dirty} saving={module.saving} onSave={module.save} onReset={module.reset} />
     </>
   );
@@ -155,7 +196,12 @@ function CommandEditor({ id, initial, onClose }: { id: number | null; initial: C
                 <TextInput value={data.name} onChange={(name) => set({ name: cleanName(name) })} maxLength={32} placeholder={t('regeln')} />
               </Field>
               <Field label={t('Aliase')}>
-                <TagInput values={data.aliases} onChange={(aliases) => set({ aliases: [...new Set(aliases.map(cleanName).filter(Boolean))] })} placeholder={t('z. B. rules')} max={10} />
+                <TagInput
+                  values={data.aliases}
+                  onChange={(aliases) => set({ aliases: [...new Set(aliases.map(cleanName).filter(Boolean))] })}
+                  placeholder={t('z. B. rules')}
+                  max={10}
+                />
               </Field>
             </Grid>
             <Field label={t('Beschreibung (für die Hilfe)')}>
@@ -165,7 +211,9 @@ function CommandEditor({ id, initial, onClose }: { id: number | null; initial: C
               checked={data.everywhere}
               onChange={(everywhere) => set({ everywhere })}
               label={t('In allen Räumen des Bots')}
-              description={t('Ein: Der Befehl funktioniert auch in Räumen außerhalb dieses Space und in Direktnachrichten. Aus: nur in diesem Space.')}
+              description={t(
+                'Ein: Der Befehl funktioniert auch in Räumen außerhalb dieses Space und in Direktnachrichten. Aus: nur in diesem Space.',
+              )}
             />
           </Card>
 
@@ -182,7 +230,12 @@ function CommandEditor({ id, initial, onClose }: { id: number | null; initial: C
             </Field>
             {data.responseType !== 'none' && (
               <>
-                <MessageEditor text={data.content} onText={(content) => set({ content })} imageUrl={data.imageUrl} onImageUrl={(imageUrl) => set({ imageUrl })} />
+                <MessageEditor
+                  text={data.content}
+                  onText={(content) => set({ content })}
+                  imageUrl={data.imageUrl}
+                  onImageUrl={(imageUrl) => set({ imageUrl })}
+                />
                 <PlaceholderHelp
                   extra={[
                     ['{args}', t('Alles nach dem Befehl')],
@@ -197,7 +250,13 @@ function CommandEditor({ id, initial, onClose }: { id: number | null; initial: C
                 <Toggle checked={data.replyToUser} onChange={(replyToUser) => set({ replyToUser })} label={t('Als Antwort senden')} />
                 <Toggle checked={data.sendAsDm} onChange={(sendAsDm) => set({ sendAsDm })} label={t('Per Direktnachricht senden')} />
                 <Field label={t('Antwort automatisch löschen nach')} hint={t('0 = nie')}>
-                  <NumberInput value={data.deleteResponseAfterSeconds} min={0} max={3600} onChange={(deleteResponseAfterSeconds) => set({ deleteResponseAfterSeconds })} suffix={t('Sek.')} />
+                  <NumberInput
+                    value={data.deleteResponseAfterSeconds}
+                    min={0}
+                    max={3600}
+                    onChange={(deleteResponseAfterSeconds) => set({ deleteResponseAfterSeconds })}
+                    suffix={t('Sek.')}
+                  />
                 </Field>
               </>
             )}
@@ -212,7 +271,11 @@ function CommandEditor({ id, initial, onClose }: { id: number | null; initial: C
                 <ReactionsEditor values={data.reactions} onChange={(reactions) => set({ reactions })} />
               </Field>
             </Grid>
-            <Toggle checked={data.deleteTrigger} onChange={(deleteTrigger) => set({ deleteTrigger })} label={t('Befehlsnachricht löschen')} />
+            <Toggle
+              checked={data.deleteTrigger}
+              onChange={(deleteTrigger) => set({ deleteTrigger })}
+              label={t('Befehlsnachricht löschen')}
+            />
           </Card>
 
           <Card title={t('Einschränkungen')}>
@@ -224,7 +287,13 @@ function CommandEditor({ id, initial, onClose }: { id: number | null; initial: C
                 <ChannelMultiSelect values={data.allowedChannelIds} onChange={(allowedChannelIds) => set({ allowedChannelIds })} max={25} />
               </Field>
               <Field label={t('Abklingzeit pro Mitglied')}>
-                <NumberInput value={data.cooldownSeconds} min={0} max={86400} onChange={(cooldownSeconds) => set({ cooldownSeconds })} suffix={t('Sek.')} />
+                <NumberInput
+                  value={data.cooldownSeconds}
+                  min={0}
+                  max={86400}
+                  onChange={(cooldownSeconds) => set({ cooldownSeconds })}
+                  suffix={t('Sek.')}
+                />
               </Field>
             </Grid>
             <Toggle checked={data.modOnly} onChange={(modOnly) => set({ modOnly })} label={t('Nur für Moderatoren')} />

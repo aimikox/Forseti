@@ -1,4 +1,4 @@
-import { levelFromXp, totalXpForLevel, type LevelEntry } from '@forseti/shared';
+import { type LevelEntry, levelFromXp, totalXpForLevel } from '@forseti/shared';
 import type { Bot } from '../core/bot.js';
 import { COLORS, mention, parseUserId, progressBar, renderText } from '../core/format.js';
 import type { BotModule, Command } from '../core/types.js';
@@ -85,7 +85,8 @@ export function createLevelingModule(bot: Bot): BotModule {
               ctx.channelId,
               {
                 message_reference: { message_id: ctx.message.id, thread_id: ctx.message.message_reference?.thread_id },
-                allowed_mentions: { parse: [], replied_user: false } },
+                allowed_mentions: { parse: [], replied_user: false },
+              },
               [{ name: 'rank.png', data: png, contentType: 'image/png' }],
             );
             return;
@@ -180,7 +181,9 @@ export function createLevelingModule(bot: Bot): BotModule {
         const { level } = levelFromXp(xp);
         bot.repos.levels.setXp(ctx.guildId, userId, xp, level);
         await applyRewards(ctx.guildId, userId, current?.level ?? 0, level);
-        await ctx.reply({ boxes: [{ description: `✅ ${mention.user(userId)} now has **${xp} XP** (level ${level}).`, color: COLORS.success }] });
+        await ctx.reply({
+          boxes: [{ description: `✅ ${mention.user(userId)} now has **${xp} XP** (level ${level}).`, color: COLORS.success }],
+        });
       },
     },
   ];

@@ -19,7 +19,7 @@ export const en: Record<string, string> = {
   'Verbinde …': 'Connecting …',
   'Backup-Code verwendet. Noch {n} übrig, erzeuge bei Bedarf neue unter „Konto & Sicherheit“.':
     'Backup code used. {n} left, create new ones under “Account & security” if needed.',
-  'Forseti': 'Forseti',
+  Forseti: 'Forseti',
   Online: 'Online',
   Offline: 'Offline',
   'Menü schließen': 'Close menu',
@@ -162,7 +162,8 @@ export const en: Record<string, string> = {
   Stark: 'Strong',
   'Sehr stark': 'Very strong',
   '2FA aktivieren': 'Enable 2FA',
-  '2FA ist Pflicht und schützt das Dashboard, selbst wenn dein Passwort bekannt wird.': 'Two-factor authentication is required and protects the dashboard even if your password leaks.',
+  '2FA ist Pflicht und schützt das Dashboard, selbst wenn dein Passwort bekannt wird.':
+    'Two-factor authentication is required and protects the dashboard even if your password leaks.',
   'Backup-Codes sichern': 'Save backup codes',
   'Zum Dashboard': 'Go to dashboard',
   'Admin-Dashboard': 'Admin dashboard',
@@ -214,7 +215,8 @@ export const en: Record<string, string> = {
   Erzeugen: 'Create',
   'Die alten Codes sind ab sofort ungültig. Speichere die neuen sicher ab.': 'The old codes are now invalid. Store the new ones safely.',
   'Neues 2FA-Gerät': 'New 2FA device',
-  'Zur Sicherheit: Passwort und ein Code vom bisherigen Gerät (oder ein Backup-Code).': 'For security: your password and a code from your current device (or a backup code).',
+  'Zur Sicherheit: Passwort und ein Code vom bisherigen Gerät (oder ein Backup-Code).':
+    'For security: your password and a code from your current device (or a backup code).',
   'Code aus der neuen App': 'Code from the new app',
   'Neues 2FA-Gerät eingerichtet. Das alte funktioniert nicht mehr.': 'New 2FA device set up. The old one no longer works.',
   Sprache: 'Language',
@@ -227,12 +229,15 @@ export const en: Record<string, string> = {
   'Letzte {n} Tage': 'Last {n} days',
   Mitgliederwachstum: 'Member growth',
   'Mitgliederzahl pro Tag · {joins} Beitritte, {leaves} Austritte': 'Members per day · {joins} joins, {leaves} leaves',
-  'Mitgliederzahl der letzten {n} Tage. Pfeiltasten zeigen einzelne Tage.': 'Member count over the last {n} days. Arrow keys show single days.',
+  'Mitgliederzahl der letzten {n} Tage. Pfeiltasten zeigen einzelne Tage.':
+    'Member count over the last {n} days. Arrow keys show single days.',
   'Noch zu wenig Daten': 'Not enough data yet',
-  'Der Bot erfasst die Mitgliederzahl ab jetzt täglich. Schau in ein paar Tagen wieder vorbei.': 'The bot now records the member count daily. Check back in a few days.',
+  'Der Bot erfasst die Mitgliederzahl ab jetzt täglich. Schau in ein paar Tagen wieder vorbei.':
+    'The bot now records the member count daily. Check back in a few days.',
   Nachrichtenaktivität: 'Message activity',
   'Nachrichten pro Tag · {n} im Zeitraum': 'Messages per day · {n} in this period',
-  'Nachrichten pro Tag, letzte {n} Tage. Pfeiltasten zeigen einzelne Tage.': 'Messages per day, last {n} days. Arrow keys show single days.',
+  'Nachrichten pro Tag, letzte {n} Tage. Pfeiltasten zeigen einzelne Tage.':
+    'Messages per day, last {n} days. Arrow keys show single days.',
   'Noch keine Nachrichten erfasst': 'No messages recorded yet',
   'Letzte Moderations-Einträge': 'Latest moderation entries',
   'Alle anzeigen': 'Show all',
@@ -264,7 +269,8 @@ export const en: Record<string, string> = {
   // Allgemein
   'Befehls-Präfix': 'Command prefix',
   Moderatoren: 'Moderators',
-  'Befehle starten mit diesem Zeichen, z. B. {example}. Erwähnen des Bots funktioniert immer.': 'Commands start with this character, e.g. {example}. Mentioning the bot always works.',
+  'Befehle starten mit diesem Zeichen, z. B. {example}. Erwähnen des Bots funktioniert immer.':
+    'Commands start with this character, e.g. {example}. Mentioning the bot always works.',
   Protokoll: 'Logging',
   'Log-Raum': 'Log room',
 
@@ -272,7 +278,8 @@ export const en: Record<string, string> = {
   'Modul aus': 'Module off',
 
   // Auto-Moderation
-  'Filtert Spam, Beleidigungen und Links automatisch. Moderatoren werden nie gefiltert.': 'Filters spam, insults and links automatically. Moderators are never filtered.',
+  'Filtert Spam, Beleidigungen und Links automatisch. Moderatoren werden nie gefiltert.':
+    'Filters spam, insults and links automatically. Moderators are never filtered.',
   'Nur löschen': 'Delete only',
   'Löschen + Verwarnen': 'Delete + warn',
   'Löschen + Stummschalten': 'Delete + mute',
@@ -282,7 +289,8 @@ export const en: Record<string, string> = {
   Ausnahmen: 'Exceptions',
   'Ignorierte Räume': 'Ignored rooms',
   'Hinweis im Raum': 'Notice in room',
-  'Zeigt kurz an, warum eine Nachricht entfernt wurde (verschwindet nach 6 Sekunden).': 'Briefly shows why a message was removed (disappears after 6 seconds).',
+  'Zeigt kurz an, warum eine Nachricht entfernt wurde (verschwindet nach 6 Sekunden).':
+    'Briefly shows why a message was removed (disappears after 6 seconds).',
   Spam: 'Spam',
   'Zu viele Nachrichten in kurzer Zeit.': 'Too many messages in a short time.',
   'Max. Nachrichten': 'Max. messages',
@@ -296,7 +304,8 @@ export const en: Record<string, string> = {
   Wortfilter: 'Word filter',
   'Verbotene Wörter. * als Platzhalter, z. B. idiot*.': 'Banned words. * as wildcard, e.g. idiot*.',
   Wörter: 'Words',
-  'Mit Enter oder Komma trennen. Leetspeak (z. B. 1d10t) wird erkannt.': 'Separate with Enter or comma. Leetspeak (e.g. 1d10t) is detected.',
+  'Mit Enter oder Komma trennen. Leetspeak (z. B. 1d10t) wird erkannt.':
+    'Separate with Enter or comma. Leetspeak (e.g. 1d10t) is detected.',
   'Wort eingeben …': 'Enter word …',
   'Nur ganze Wörter': 'Whole words only',
   'Verhindert Treffer in längeren Wörtern.': 'Prevents matches inside longer words.',
@@ -309,7 +318,8 @@ export const en: Record<string, string> = {
   'Zu viele @-Erwähnungen in einer Nachricht.': 'Too many @mentions in one message.',
   'Max. Erwähnungen pro Nachricht': 'Max. mentions per message',
   Eskalation: 'Escalation',
-  'Automatische Strafen, wenn ein Mitglied eine bestimmte Anzahl aktiver Verwarnungen erreicht.': 'Automatic punishments when a member reaches a certain number of active warnings.',
+  'Automatische Strafen, wenn ein Mitglied eine bestimmte Anzahl aktiver Verwarnungen erreicht.':
+    'Automatic punishments when a member reaches a certain number of active warnings.',
   Bei: 'At',
   Verwarnungen: 'warnings',
   Stummschalten: 'Mute',
@@ -335,7 +345,13 @@ export const en: Record<string, string> = {
   Aufheben: 'Revoke',
   'Eintrag #{id} endgültig löschen?': 'Permanently delete entry #{id}?',
   'Mitglieder per DM benachrichtigen': 'Notify members by DM',
-  'Bei Verwarnung, Stummschaltung, Kick oder Bann bekommt das Mitglied eine Direktnachricht mit dem Grund.': 'On a warning, mute, kick or ban the member gets a direct message with the reason.',
+  'Bei Verwarnung, Stummschaltung, Kick oder Bann bekommt das Mitglied eine Direktnachricht mit dem Grund.':
+    'On a warning, mute, kick or ban the member gets a direct message with the reason.',
+  'Update-Benachrichtigung': 'Update notification',
+  'Der Bot schaut jede Stunde auf GitHub nach einer neuen Version und meldet sie mit @room im Log-Raum, jede Version nur einmal.':
+    'Every hour the bot checks GitHub for a new version and announces it with @room in the log room, each version only once.',
+  'Der Bot schaut jede Stunde auf GitHub nach einer neuen Version und meldet sie mit @room im Log-Raum. Dafür muss oben ein Log-Raum gewählt sein.':
+    'Every hour the bot checks GitHub for a new version and announces it with @room in the log room. This needs a log room chosen above.',
 
   // Willkommen
   'Willkommen & Abschied': 'Welcome & goodbye',
@@ -350,8 +366,10 @@ export const en: Record<string, string> = {
   Abschiedsnachricht: 'Goodbye message',
   'Willkommen!': 'Welcome!',
   Willkommensbild: 'Welcome image',
-  'Ein Banner mit dem Profilbild des neuen Mitglieds in der Mitte, wird an die Willkommensnachricht angehängt.': "A banner with the new member's profile picture in the middle, attached to the welcome message.",
-  'Beispiel mit dem Bot als neuem Mitglied. „Test senden“ schickt die echte Nachricht samt Bild.': 'Example with the bot as the new member. “Send test” sends the real message including the image.',
+  'Ein Banner mit dem Profilbild des neuen Mitglieds in der Mitte, wird an die Willkommensnachricht angehängt.':
+    "A banner with the new member's profile picture in the middle, attached to the welcome message.",
+  'Beispiel mit dem Bot als neuem Mitglied. „Test senden“ schickt die echte Nachricht samt Bild.':
+    'Example with the bot as the new member. “Send test” sends the real message including the image.',
   'Vorschau der Willkommenskarte (mit dem Bot als Beispiel)': 'Preview of the welcome card (with the bot as example)',
   'Vorschau wird erstellt …': 'Creating preview …',
   Verlauf: 'Gradient',
@@ -377,7 +395,8 @@ export const en: Record<string, string> = {
   'XP Minimum': 'XP minimum',
   'XP Maximum': 'XP maximum',
   Abklingzeit: 'Cooldown',
-  'Pro Nachricht gibt es zufällig XP zwischen Minimum und Maximum, höchstens einmal pro Abklingzeit.': 'Each message gives random XP between minimum and maximum, at most once per cooldown.',
+  'Pro Nachricht gibt es zufällig XP zwischen Minimum und Maximum, höchstens einmal pro Abklingzeit.':
+    'Each message gives random XP between minimum and maximum, at most once per cooldown.',
   'Level-Up-Nachricht': 'Level-up message',
   'Wo ankündigen?': 'Where to announce?',
   'Im aktuellen Raum': 'In the current room',
@@ -405,7 +424,8 @@ export const en: Record<string, string> = {
   Fortschritt: 'Progress',
   '{pct} % bis Level {level}': '{pct} % to level {level}',
   'Alle XP zurückgesetzt': 'All XP reset',
-  'Wirklich die XP aller Mitglieder löschen? Das kann nicht rückgängig gemacht werden.': 'Really delete the XP of all members? This cannot be undone.',
+  'Wirklich die XP aller Mitglieder löschen? Das kann nicht rückgängig gemacht werden.':
+    'Really delete the XP of all members? This cannot be undone.',
   'XP gespeichert': 'XP saved',
   'XP zurückgesetzt': 'XP reset',
   'Rang #{rank}': 'Rank #{rank}',
@@ -435,7 +455,8 @@ export const en: Record<string, string> = {
   '{number} = fortlaufende Nummer, {user} = Nutzername': '{number} = sequential number, {user} = username',
   'Max. offene Tickets pro Mitglied': 'Max. open tickets per member',
   'Transkript-Raum': 'Transcript room',
-  'Beim Schließen wird der Verlauf als Textdatei gesendet. Leer = Log-Raum.': 'On close, the history is sent as a text file. Empty = log room.',
+  'Beim Schließen wird der Verlauf als Textdatei gesendet. Leer = Log-Raum.':
+    'On close, the history is sent as a text file. Empty = log room.',
   'Emoji zum Schließen': 'Emoji to close',
   'Begrüßung im Ticket': 'Greeting in the ticket',
   'Ticket-Nummer': 'Ticket number',
@@ -455,7 +476,8 @@ export const en: Record<string, string> = {
   'Beliebte Nachrichten landen automatisch in einem Highlight-Raum.': 'Popular messages automatically end up in a highlight room.',
   'Benötigte Reaktionen': 'Required reactions',
   'Eigene Nachrichten zählen': 'Count own messages',
-  'Wenn aus, zählt die Reaktion des Autors auf seine eigene Nachricht nicht.': "If off, the author's reaction to their own message does not count.",
+  'Wenn aus, zählt die Reaktion des Autors auf seine eigene Nachricht nicht.':
+    "If off, the author's reaction to their own message does not count.",
 
   // Umfragen
   'Schnelle Abstimmungen per Reaktion. Im Chat: {example}': 'Quick votes via reactions. In chat: {example}',
@@ -481,7 +503,8 @@ export const en: Record<string, string> = {
   Läuft: 'Running',
 
   // Gewinnspiele
-  'Mitglieder nehmen per Reaktion teil, Gewinner werden automatisch ausgelost. Im Chat: {example}': 'Members join via reaction, winners are drawn automatically. In chat: {example}',
+  'Mitglieder nehmen per Reaktion teil, Gewinner werden automatisch ausgelost. Im Chat: {example}':
+    'Members join via reaction, winners are drawn automatically. In chat: {example}',
   Preis: 'Prize',
   'Teilnahme-Emoji': 'Entry emoji',
   'Neues Gewinnspiel': 'New giveaway',
@@ -550,18 +573,22 @@ export const en: Record<string, string> = {
   'Vorlage „{name}“ gespeichert': 'Template “{name}” saved',
   'Die Nachricht ist leer.': 'The message is empty.',
   'Nachricht gesendet': 'Message sent',
-  'Bei einer reinen Nachrichten-ID bitte zuerst rechts den Raum wählen.': 'For a plain message ID, please select the room on the right first.',
+  'Bei einer reinen Nachrichten-ID bitte zuerst rechts den Raum wählen.':
+    'For a plain message ID, please select the room on the right first.',
   'Nachricht geladen. Änderungen aktualisieren das Original.': 'Message loaded. Changes will update the original.',
-  'Nachricht als Kopie geladen. Sie stammt nicht vom Bot und kann nur neu gesendet werden.': "Message loaded as a copy. It wasn't sent by the bot and can only be sent as a new message.",
+  'Nachricht als Kopie geladen. Sie stammt nicht vom Bot und kann nur neu gesendet werden.':
+    "Message loaded as a copy. It wasn't sent by the bot and can only be sent as a new message.",
   'Vorlage gelöscht': 'Template deleted',
   'Nachricht gelöscht': 'Message deleted',
   Vorlagen: 'Templates',
   'Geladen: {name}': 'Loaded: {name}',
   Geändert: 'Modified',
-  'Speichere Nachrichten als Vorlage und lade sie später mit einem Klick wieder.': 'Save messages as templates and load them again later with one click.',
+  'Speichere Nachrichten als Vorlage und lade sie später mit einem Klick wieder.':
+    'Save messages as templates and load them again later with one click.',
   'Speichern unter …': 'Save as …',
   'Als Vorlage speichern': 'Save as template',
-  'Noch keine Vorlagen. Gestalte unten eine Nachricht und speichere sie als Vorlage.': 'No templates yet. Design a message below and save it as a template.',
+  'Noch keine Vorlagen. Gestalte unten eine Nachricht und speichere sie als Vorlage.':
+    'No templates yet. Design a message below and save it as a template.',
   'Vorlage laden': 'Load template',
   'geändert {when}': 'changed {when}',
   'Vorlage „{name}“ löschen': 'Delete template “{name}”',
@@ -588,7 +615,8 @@ export const en: Record<string, string> = {
   'Vorlage „{name}“ löschen?': 'Delete template “{name}”?',
   Überschreiben: 'Overwrite',
   'Name der Vorlage': 'Template name',
-  'Eine Vorlage mit diesem Namen gibt es schon, sie wird überschrieben.': 'A template with this name already exists, it will be overwritten.',
+  'Eine Vorlage mit diesem Namen gibt es schon, sie wird überschrieben.':
+    'A template with this name already exists, it will be overwritten.',
   'z. B. Regeln, Ankündigung, Event': 'e.g. rules, announcement, event',
 
   // Bild-Scanner
@@ -607,7 +635,8 @@ export const en: Record<string, string> = {
     "The WD tagger was trained on anime and illustrations. It doesn't reliably detect this in real photos, that needs hash matching against known databases (e.g. Cloudflare's CSAM scanning tool).",
   'Die Tags schlagen auch bei harmlosen Bildern an, etwa bei Chibi- oder jung wirkenden Figuren. Jede Meldung sollte ein Mensch prüfen; das Rating in der Meldung hilft bei der Einordnung.':
     'The tags also trigger on harmless images, e.g. chibi or young-looking characters. A human should review every alert; the rating in the alert helps to judge it.',
-  'Videos werden nicht gescannt, nur Bilder und animierte Bildformate (GIF, WebP, APNG).': 'Videos are not scanned, only images and animated image formats (GIF, WebP, APNG).',
+  'Videos werden nicht gescannt, nur Bilder und animierte Bildformate (GIF, WebP, APNG).':
+    'Videos are not scanned, only images and animated image formats (GIF, WebP, APNG).',
   'Bilder werden nur im Arbeitsspeicher verarbeitet und nie gespeichert oder weitergeleitet. Nur ihr SHA-256 landet bei Treffern auf der Blockliste.':
     'Images are processed in memory only and never stored or forwarded. On a hit, only their SHA-256 is added to the blocklist.',
   'Bei echtem Verdacht:': 'If you have a real suspicion:',
@@ -627,9 +656,11 @@ export const en: Record<string, string> = {
   'Neu laden': 'Reload',
   'Neu herunterladen': 'Download again',
   'Modell (Hugging Face)': 'Model (Hugging Face)',
-  'z. B. SmilingWolf/wd-eva02-large-tagger-v3 (genauer, aber langsamer und größer).': 'e.g. SmilingWolf/wd-eva02-large-tagger-v3 (more accurate, but slower and larger).',
+  'z. B. SmilingWolf/wd-eva02-large-tagger-v3 (genauer, aber langsamer und größer).':
+    'e.g. SmilingWolf/wd-eva02-large-tagger-v3 (more accurate, but slower and larger).',
   'Analyse-Threads': 'Analysis threads',
-  'Parallele Analysen. Jeder weitere Thread lädt das Modell erneut (≈ 0,5–1 GB RAM).': 'Parallel analyses. Each additional thread loads the model again (≈ 0.5–1 GB RAM).',
+  'Parallele Analysen. Jeder weitere Thread lädt das Modell erneut (≈ 0,5–1 GB RAM).':
+    'Parallel analyses. Each additional thread loads the model again (≈ 0.5–1 GB RAM).',
   'Maximale Bildgröße': 'Maximum image size',
   'Größere Dateien werden übersprungen.': 'Larger files are skipped.',
   'Frames pro Animation': 'Frames per animation',
@@ -657,34 +688,45 @@ export const en: Record<string, string> = {
     'Remove this hash from the blocklist? The file will then be checked by the model again as usual.',
 
   // Matrix
-  'Prüfe MATRIX_HOMESERVER_URL, MATRIX_USER und MATRIX_PASSWORD in der .env und sieh in die Logs (docker compose logs -f bot).': 'Check MATRIX_HOMESERVER_URL, MATRIX_USER and MATRIX_PASSWORD in the .env and look at the logs (docker compose logs -f bot).',
-  'Öffne deinen Space in Element (oder einem anderen Matrix-Client) und lade den Bot mit seiner Matrix-ID ein.': 'Open your space in Element (or another Matrix client) and invite the bot using its Matrix ID.',
+  'Prüfe MATRIX_HOMESERVER_URL, MATRIX_USER und MATRIX_PASSWORD in der .env und sieh in die Logs (docker compose logs -f bot).':
+    'Check MATRIX_HOMESERVER_URL, MATRIX_USER and MATRIX_PASSWORD in the .env and look at the logs (docker compose logs -f bot).',
+  'Öffne deinen Space in Element (oder einem anderen Matrix-Client) und lade den Bot mit seiner Matrix-ID ein.':
+    'Open your space in Element (or another Matrix client) and invite the bot using its Matrix ID.',
   'Matrix-ID kopiert': 'Matrix ID copied',
-  'Der Bot nimmt nur Einladungen an, die MATRIX_INVITES in der .env erlaubt (Standard: alle Konten deines Homeservers).': 'The bot only accepts invites allowed by MATRIX_INVITES in the .env (default: all accounts on your homeserver).',
+  'Der Bot nimmt nur Einladungen an, die MATRIX_INVITES in der .env erlaubt (Standard: alle Konten deines Homeservers).':
+    'The bot only accepts invites allowed by MATRIX_INVITES in the .env (default: all accounts on your homeserver).',
   '— kein Unter-Space —': '— no subspace —',
-  'Bitte einen gültigen Nachrichtenlink (matrix.to) oder eine Nachrichten-ID ($…) eingeben.': 'Please enter a valid message link (matrix.to) or a message ID ($…).',
+  'Bitte einen gültigen Nachrichtenlink (matrix.to) oder eine Nachrichten-ID ($…) eingeben.':
+    'Please enter a valid message link (matrix.to) or a message ID ($…).',
   'Bitte eine gültige Matrix-ID eingeben (@name:server.tld).': 'Please enter a valid Matrix ID (@name:server.tld).',
   'Matrix-ID': 'Matrix ID',
   'Nach Matrix-ID filtern': 'Filter by Matrix ID',
   'Verschlüsselte Räume': 'Encrypted rooms',
   'Unter-Space für neue Tickets': 'Subspace for new tickets',
   'Leer = direkt im Space.': 'Empty = directly in the space.',
-  'raum': 'room',
+  raum: 'room',
 
   // Verschiedenes
   '{n} Mitglieder': '{n} members',
   'Power-Level': 'Power levels',
 
   // Bild-Scanner: Alarm-Raum
-  'Prüft jedes Bild mit dem WD-Tagger. Bei einem Treffer pingt der Bot die Server-Admins im festen Alarm-Raum und löscht die Nachricht.': 'Checks every image with the WD tagger. On a hit, the bot pings the server admins in the fixed alert room and deletes the message.',
-  'Der Alarm-Raum ist nicht bereit und es gibt auch keinen Mod- oder Log-Raum. Treffer werden dann zwar gelöscht, aber niemand wird informiert.': 'The alert room is not ready and there is no mod or log room either. Hits will still be deleted, but nobody will be notified.',
+  'Prüft jedes Bild mit dem WD-Tagger. Bei einem Treffer pingt der Bot die Server-Admins im festen Alarm-Raum und löscht die Nachricht.':
+    'Checks every image with the WD tagger. On a hit, the bot pings the server admins in the fixed alert room and deletes the message.',
+  'Der Alarm-Raum ist nicht bereit und es gibt auch keinen Mod- oder Log-Raum. Treffer werden dann zwar gelöscht, aber niemand wird informiert.':
+    'The alert room is not ready and there is no mod or log room either. Hits will still be deleted, but nobody will be notified.',
   'Zusätzlicher Mod-Raum (optional)': 'Additional mod room (optional)',
-  'Bekommt jede Meldung zusätzlich zum Alarm-Raum. Ist der Alarm-Raum nicht erreichbar, springt dieser Raum ein, sonst der Log-Raum.': 'Receives every alert in addition to the alert room. If the alert room is unreachable, this room is used instead, otherwise the log room.',
-  'Passiert sofort, noch vor dem Alarm. Der Bot braucht dafür das Recht, Nachrichten anderer zu entfernen.': 'Happens immediately, even before the alert. The bot needs permission to remove messages sent by others.',
+  'Bekommt jede Meldung zusätzlich zum Alarm-Raum. Ist der Alarm-Raum nicht erreichbar, springt dieser Raum ein, sonst der Log-Raum.':
+    'Receives every alert in addition to the alert room. If the alert room is unreachable, this room is used instead, otherwise the log room.',
+  'Passiert sofort, noch vor dem Alarm. Der Bot braucht dafür das Recht, Nachrichten anderer zu entfernen.':
+    'Happens immediately, even before the alert. The bot needs permission to remove messages sent by others.',
   'Datei auf dem Homeserver sperren (Quarantäne)': 'Block the file on the homeserver (quarantine)',
-  'Danach kann niemand mehr die Datei laden, auch nicht über einen direkten Link. Das Bot-Konto muss dafür Synapse-Admin sein (SYNAPSE_ADMIN=true).': 'Nobody can load the file afterwards, not even via a direct link. The bot account must be a Synapse admin for this (SYNAPSE_ADMIN=true).',
-  'Nutzt die URL-Vorschau deines Homeservers (url_preview_enabled). In verschlüsselten Räumen werden Links nie geprüft, weil der Homeserver sie sonst erfahren würde.': "Uses your homeserver's URL preview (url_preview_enabled). Links in encrypted rooms are never checked, because the homeserver would learn about them otherwise.",
-  'Die Datei nicht herunterladen, nicht weiterleiten und nicht selbst aufbewahren. Notiere Nachrichten-ID, User-ID, Zeitpunkt und Hash (alles steht in der Meldung) und melde den Fall z. B. bei jugendschutz.net, der eco-Beschwerdestelle oder der Onlinewache der Polizei.': "Don't download, forward or keep the file. Note the message ID, user ID, time and hash (all included in the alert) and report the case to the authorities, e.g. jugendschutz.net, the eco complaints office, the police or your country's hotline (INHOPE/NCMEC).",
+  'Danach kann niemand mehr die Datei laden, auch nicht über einen direkten Link. Das Bot-Konto muss dafür Synapse-Admin sein (SYNAPSE_ADMIN=true).':
+    'Nobody can load the file afterwards, not even via a direct link. The bot account must be a Synapse admin for this (SYNAPSE_ADMIN=true).',
+  'Nutzt die URL-Vorschau deines Homeservers (url_preview_enabled). In verschlüsselten Räumen werden Links nie geprüft, weil der Homeserver sie sonst erfahren würde.':
+    "Uses your homeserver's URL preview (url_preview_enabled). Links in encrypted rooms are never checked, because the homeserver would learn about them otherwise.",
+  'Die Datei nicht herunterladen, nicht weiterleiten und nicht selbst aufbewahren. Notiere Nachrichten-ID, User-ID, Zeitpunkt und Hash (alles steht in der Meldung) und melde den Fall z. B. bei jugendschutz.net, der eco-Beschwerdestelle oder der Onlinewache der Polizei.':
+    "Don't download, forward or keep the file. Note the message ID, user ID, time and hash (all included in the alert) and report the case to the authorities, e.g. jugendschutz.net, the eco complaints office, the police or your country's hotline (INHOPE/NCMEC).",
   'Nicht erreichbar': 'Unreachable',
   'Nicht eingestellt': 'Not set',
   'Alarm-Raum': 'Alert room',
@@ -696,41 +738,53 @@ export const en: Record<string, string> = {
   'aus der .env (GUARD_ALERT_ROOM)': 'from the .env (GUARD_ALERT_ROOM)',
   'Gepingt werden': 'Pinged',
   'niemand, bitte mindestens einen Admin eintragen': 'nobody, please add at least one admin',
-  'Raum-ID oder Alias. Lade den Bot vorher in diesen Raum ein. Leer = Wert aus der .env.': 'Room ID or alias. Invite the bot to this room first. Empty = value from the .env.',
+  'Raum-ID oder Alias. Lade den Bot vorher in diesen Raum ein. Leer = Wert aus der .env.':
+    'Room ID or alias. Invite the bot to this room first. Empty = value from the .env.',
   '!abc…:server.tld oder #alarm:server.tld': '!abc…:server.tld or #alert:server.tld',
   'Server-Admins': 'Server admins',
-  'Matrix-IDs, die bei jedem Treffer gepingt werden. Leer = GUARD_ADMIN_IDS bzw. BOT_OWNER_IDS aus der .env.': 'Matrix IDs pinged on every hit. Empty = GUARD_ADMIN_IDS or BOT_OWNER_IDS from the .env.',
+  'Matrix-IDs, die bei jedem Treffer gepingt werden. Leer = GUARD_ADMIN_IDS bzw. BOT_OWNER_IDS aus der .env.':
+    'Matrix IDs pinged on every hit. Empty = GUARD_ADMIN_IDS or BOT_OWNER_IDS from the .env.',
 
   // Inaktivität
   Inaktivität: 'Inactivity',
-  'Kickt Mitglieder, die lange nichts geschrieben, nichts geschickt und auf nichts reagiert haben.': 'Kicks members who have not written, sent or reacted to anything for a long time.',
+  'Kickt Mitglieder, die lange nichts geschrieben, nichts geschickt und auf nichts reagiert haben.':
+    'Kicks members who have not written, sent or reacted to anything for a long time.',
   Ausgenommen: 'Exempt',
-  'Der Bot ist in {n} Räumen dieses Space nicht dabei. Wer nur dort aktiv ist, gilt als inaktiv. Lade den Bot dort ein, bevor du den Tracker einschaltest.': 'The bot is missing from {n} rooms of this space. Anyone active only there counts as inactive. Invite the bot to them before turning the tracker on.',
+  'Der Bot ist in {n} Räumen dieses Space nicht dabei. Wer nur dort aktiv ist, gilt als inaktiv. Lade den Bot dort ein, bevor du den Tracker einschaltest.':
+    'The bot is missing from {n} rooms of this space. Anyone active only there counts as inactive. Invite the bot to them before turning the tracker on.',
   'Kicken nach': 'Kick after',
   Tagen: 'days',
-  'Ohne bekannte Aktivität zählt der Beitritt. Gekickt wird aus dem Space und allen Räumen; wer wieder beitritt, beginnt von vorn.': 'Without known activity, the join date counts. Members are kicked from the space and all rooms; anyone who rejoins starts over.',
+  'Ohne bekannte Aktivität zählt der Beitritt. Gekickt wird aus dem Space und allen Räumen; wer wieder beitritt, beginnt von vorn.':
+    'Without known activity, the join date counts. Members are kicked from the space and all rooms; anyone who rejoins starts over.',
   Vorwarnung: 'Advance warning',
-  'So viel Zeit bleibt nach der Warnung mindestens, um sich zu melden.': 'Members have at least this much time after the warning to show up.',
+  'So viel Zeit bleibt nach der Warnung mindestens, um sich zu melden.':
+    'Members have at least this much time after the warning to show up.',
   'Tage vorher': 'days before',
   'Vorher per Direktnachricht warnen': 'Warn by direct message first',
-  'Empfohlen. Auch wer beim Einschalten schon lange inaktiv ist, wird dann erst gewarnt und nicht sofort gekickt.': 'Recommended. Members who are already inactive when you turn this on are then warned first instead of being kicked right away.',
+  'Empfohlen. Auch wer beim Einschalten schon lange inaktiv ist, wird dann erst gewarnt und nicht sofort gekickt.':
+    'Recommended. Members who are already inactive when you turn this on are then warned first instead of being kicked right away.',
   'Text der Warnung': 'Warning text',
   'Platzhalter:': 'Placeholders:',
   '(Tage inaktiv)': '(days inactive)',
   '(erlaubte Tage)': '(days allowed)',
   '(verbleibende Zeit)': '(time left)',
   '(Datum des Kicks)': '(date of the kick)',
-  'Ohne Warnung wird nach dem Einschalten jeder sofort gekickt, der die Frist schon überschritten hat. Sieh dir vorher die Liste unten an.': 'Without a warning, everyone already past the limit is kicked right after you turn this on. Check the list below first.',
-  'Moderatoren, Admins, der Besitzer des Space und die Bot-Besitzer sind immer ausgenommen.': 'Moderators, admins, the space owner and the bot owners are always exempt.',
+  'Ohne Warnung wird nach dem Einschalten jeder sofort gekickt, der die Frist schon überschritten hat. Sieh dir vorher die Liste unten an.':
+    'Without a warning, everyone already past the limit is kicked right after you turn this on. Check the list below first.',
+  'Moderatoren, Admins, der Besitzer des Space und die Bot-Besitzer sind immer ausgenommen.':
+    'Moderators, admins, the space owner and the bot owners are always exempt.',
   'Einzelne Konten': 'Individual accounts',
-  'Trage hier auch andere Bots ein. Mit Sternchen gilt der Eintrag für ganze Gruppen, z. B. @telegram_*:server.tld für eine Bridge.': 'Add other bots here too. With an asterisk, an entry covers whole groups, e.g. @telegram_*:server.tld for a bridge.',
+  'Trage hier auch andere Bots ein. Mit Sternchen gilt der Eintrag für ganze Gruppen, z. B. @telegram_*:server.tld für eine Bridge.':
+    'Add other bots here too. With an asterisk, an entry covers whole groups, e.g. @telegram_*:server.tld for a bridge.',
   'Inaktive Mitglieder': 'Inactive members',
-  '„Jetzt prüfen“ durchsucht den Verlauf aller Räume und aktualisiert die Liste. Dabei wird niemand gewarnt oder gekickt. Es gelten die gespeicherten Einstellungen.': '“Check now” searches the history of all rooms and updates the list. Nobody is warned or kicked by it. The saved settings apply.',
+  '„Jetzt prüfen“ durchsucht den Verlauf aller Räume und aktualisiert die Liste. Dabei wird niemand gewarnt oder gekickt. Es gelten die gespeicherten Einstellungen.':
+    '“Check now” searches the history of all rooms and updates the list. Nobody is warned or kicked by it. The saved settings apply.',
   'Erst speichern': 'Save first',
   'Jetzt prüfen': 'Check now',
   'Liste konnte nicht geladen werden': 'The list could not be loaded',
   'Niemand ist inaktiv': 'Nobody is inactive',
-  'Alle waren in letzter Zeit aktiv oder sind noch nicht lange genug dabei.': 'Everyone has been active recently or has not been here long enough.',
+  'Alle waren in letzter Zeit aktiv oder sind noch nicht lange genug dabei.':
+    'Everyone has been active recently or has not been here long enough.',
   'Letzte Aktivität': 'Last activity',
   'vor {n} Tagen': '{n} days ago',
   'nie, dabei seit {date}': 'never, member since {date}',
@@ -739,7 +793,8 @@ export const en: Record<string, string> = {
   '{name} jetzt aus dem Space und allen Räumen kicken?': 'Kick {name} from the space and all rooms now?',
   '{name} wurde gekickt': '{name} was kicked',
   'Prüfe Verlauf: {checked} von {total} Mitgliedern': 'Searching history: {checked} of {total} members',
-  'Der Bot prüft stündlich und warnt oder kickt höchstens 30 Mitglieder pro Durchgang.': 'The bot checks every hour and warns or kicks at most 30 members per run.',
+  'Der Bot prüft stündlich und warnt oder kickt höchstens 30 Mitglieder pro Durchgang.':
+    'The bot checks every hour and warns or kicks at most 30 members per run.',
   'Der Tracker ist aus. Es wird niemand gewarnt oder gekickt.': 'The tracker is off. Nobody is warned or kicked.',
   'Letzte Prüfung: {date}': 'Last check: {date}',
   '{warned} gewarnt, {kicked} gekickt': '{warned} warned, {kicked} kicked',
@@ -757,10 +812,13 @@ export const en: Record<string, string> = {
   Highlights: 'Highlights',
   'Space wählen': 'Choose space',
   'Space konnte nicht geladen werden': 'The space could not be loaded',
-  'Der Bot ist noch in keinem Raum': 'The bot isn\'t in any room yet',
-  'Am besten lädst du ihn in deinen Space ein. Ein einzelner Raum ohne Space funktioniert auch.': 'Ideally, invite it to your space. A single room without a space works too.',
-  'Gib ihm im Space und in allen Räumen Power-Level 100 („Administrator“), damit er moderieren, Räume anlegen und stummschalten kann.': 'Give it power level 100 (“Admin”) in the space and in all rooms, so it can moderate, create rooms and mute members.',
-  'Komm hierher zurück. Der Space erscheint spätestens nach 30 Sekunden automatisch.': 'Come back here. The space shows up automatically within 30 seconds.',
+  'Der Bot ist noch in keinem Raum': "The bot isn't in any room yet",
+  'Am besten lädst du ihn in deinen Space ein. Ein einzelner Raum ohne Space funktioniert auch.':
+    'Ideally, invite it to your space. A single room without a space works too.',
+  'Gib ihm im Space und in allen Räumen Power-Level 100 („Administrator“), damit er moderieren, Räume anlegen und stummschalten kann.':
+    'Give it power level 100 (“Admin”) in the space and in all rooms, so it can moderate, create rooms and mute members.',
+  'Komm hierher zurück. Der Space erscheint spätestens nach 30 Sekunden automatisch.':
+    'Come back here. The space shows up automatically within 30 seconds.',
   'Mein Space': 'My space',
   allgemein: 'general',
   Fett: 'Bold',
@@ -777,7 +835,8 @@ export const en: Record<string, string> = {
   Formatierung: 'Formatting',
   'Raum verlinken …': 'Link a room …',
   'Bild-Link (optional)': 'Image link (optional)',
-  'https://… oder mxc://…, wird als eigenes Bild unter dem Text gesendet.': 'https://… or mxc://…, sent as a separate image below the text.',
+  'https://… oder mxc://…, wird als eigenes Bild unter dem Text gesendet.':
+    'https://… or mxc://…, sent as a separate image below the text.',
   'Name des Space': 'Name of the space',
   'Ohne Space': 'Without a space',
   Ersteller: 'Creator',
@@ -787,17 +846,20 @@ export const en: Record<string, string> = {
   'Moderator ({level})': 'Moderator ({level})',
   'Eigener Wert': 'Custom value',
   'Häufig benutzt': 'Frequently used',
-  'Nicht filtern ab Power-Level': 'Don\'t filter from power level',
-  'Moderatoren sind immer ausgenommen. Gemeint ist das Level im Space oder im jeweiligen Raum.': 'Moderators are always exempt. This refers to the level in the space or in the room itself.',
+  'Nicht filtern ab Power-Level': "Don't filter from power level",
+  'Moderatoren sind immer ausgenommen. Gemeint ist das Level im Space oder im jeweiligen Raum.':
+    'Moderators are always exempt. This refers to the level in the space or in the room itself.',
   'Nur Moderatoren ausnehmen': 'Exempt moderators only',
   'Ignorierte Konten': 'Ignored accounts',
   'Nur Einladungslinks blockieren': 'Only block invite links',
   'Bot-Admins': 'Bot admins',
-  'Eigene Chat-Befehle mit Text, Bild, Platzhaltern, Raum-Einladungen, Abklingzeit und mehr.': 'Your own chat commands with text, an image, placeholders, room invites, cooldowns and more.',
+  'Eigene Chat-Befehle mit Text, Bild, Platzhaltern, Raum-Einladungen, Abklingzeit und mehr.':
+    'Your own chat commands with text, an image, placeholders, room invites, cooldowns and more.',
   Einladung: 'Invite',
   'Nur dieser Space': 'This space only',
-  'In allen Räumen des Bots': 'In all of the bot\'s rooms',
-  'Ein: Der Befehl funktioniert auch in Räumen außerhalb dieses Space und in Direktnachrichten. Aus: nur in diesem Space.': 'On: the command also works in rooms outside this space and in direct messages. Off: only in this space.',
+  'In allen Räumen des Bots': "In all of the bot's rooms",
+  'Ein: Der Befehl funktioniert auch in Räumen außerhalb dieses Space und in Direktnachrichten. Aus: nur in diesem Space.':
+    'On: the command also works in rooms outside this space and in direct messages. Off: only in this space.',
   'In diese Räume einladen': 'Invite to these rooms',
   'Wer den Befehl nutzt, bekommt eine Einladung.': 'Whoever uses the command gets an invite.',
   'Nötiges Power-Level im Space': 'Required power level in the space',
@@ -813,34 +875,47 @@ export const en: Record<string, string> = {
   'Im Mod-Raum anpingen': 'Ping in the mod room',
   'Matrix-IDs, die im zusätzlichen Mod-Raum erwähnt werden.': 'Matrix IDs to mention in the additional mod room.',
   'Im Mod-Raum alle benachrichtigen (@room)': 'Notify everyone in the mod room (@room)',
-  'Klappt nur, wenn der Bot dort @room benutzen darf (normalerweise ab Power-Level 50).': 'Only works if the bot may use @room there (usually from power level 50).',
-  'Gilt für alle Spaces. Hierhin gehen alle Treffer, und hier werden die Server-Admins gepingt.': 'Applies to all spaces. All hits go here, and this is where the server admins are pinged.',
-  'Gilt für alle Spaces. Das Modell (~470 MB) wird beim ersten Aktivieren einmalig von Hugging Face geladen und braucht im Betrieb etwa 1 GB RAM.': 'Applies to all spaces. The model (~470 MB) is downloaded once from Hugging Face when first enabled and needs about 1 GB of RAM while running.',
-  'Gilt für alle Spaces. SHA-256 erkannter Dateien. Wird dieselbe Datei erneut hochgeladen, schlägt der Scanner sofort an. Fehlalarme kannst du hier wieder entfernen.': 'Applies to all spaces. SHA-256 of detected files. If the same file is uploaded again, the scanner reacts immediately. You can remove false positives here.',
-  'Als aktiv zählt jede Nachricht, jedes Bild oder andere Medium, jede Reaktion und jede Umfrage-Stimme in einem Raum dieses Space. Nur Mitlesen zählt nicht.': 'Every message, image or other media, reaction and poll vote in a room of this space counts as activity. Just reading along does not.',
-  'Mitglieder sammeln XP durchs Schreiben, steigen im Level auf und bekommen dafür Zutritt zu Räumen oder mehr Rechte.': 'Members earn XP by writing, level up and are rewarded with access to rooms or more permissions.',
+  'Klappt nur, wenn der Bot dort @room benutzen darf (normalerweise ab Power-Level 50).':
+    'Only works if the bot may use @room there (usually from power level 50).',
+  'Gilt für alle Spaces. Hierhin gehen alle Treffer, und hier werden die Server-Admins gepingt.':
+    'Applies to all spaces. All hits go here, and this is where the server admins are pinged.',
+  'Gilt für alle Spaces. Das Modell (~470 MB) wird beim ersten Aktivieren einmalig von Hugging Face geladen und braucht im Betrieb etwa 1 GB RAM.':
+    'Applies to all spaces. The model (~470 MB) is downloaded once from Hugging Face when first enabled and needs about 1 GB of RAM while running.',
+  'Gilt für alle Spaces. SHA-256 erkannter Dateien. Wird dieselbe Datei erneut hochgeladen, schlägt der Scanner sofort an. Fehlalarme kannst du hier wieder entfernen.':
+    'Applies to all spaces. SHA-256 of detected files. If the same file is uploaded again, the scanner reacts immediately. You can remove false positives here.',
+  'Als aktiv zählt jede Nachricht, jedes Bild oder andere Medium, jede Reaktion und jede Umfrage-Stimme in einem Raum dieses Space. Nur Mitlesen zählt nicht.':
+    'Every message, image or other media, reaction and poll vote in a room of this space counts as activity. Just reading along does not.',
+  'Mitglieder sammeln XP durchs Schreiben, steigen im Level auf und bekommen dafür Zutritt zu Räumen oder mehr Rechte.':
+    'Members earn XP by writing, level up and are rewarded with access to rooms or more permissions.',
   'Keine XP für diese Konten': 'No XP for these accounts',
-  'Was es ab einem Level gibt: eine Einladung in einen Raum, ein höheres Power-Level oder beides. Belohnungen bleiben, auch wenn XP später sinken.': 'What members get from a level on: an invite to a room, a higher power level, or both. Rewards are kept even if XP drops later.',
+  'Was es ab einem Level gibt: eine Einladung in einen Raum, ein höheres Power-Level oder beides. Belohnungen bleiben, auch wenn XP später sinken.':
+    'What members get from a level on: an invite to a room, a higher power level, or both. Rewards are kept even if XP drops later.',
   'Noch keine Belohnungen.': 'No rewards yet.',
   'Ab Level': 'From level',
   '{xp} XP': '{xp} XP',
   'Einladen in': 'Invite to',
   'Power-Level (0 = unverändert)': 'Power level (0 = unchanged)',
   '+ Belohnung': '+ Reward',
-  'Mit dem Power-Level schaltest du in Matrix Dinge frei, z. B. „Alle mit @room benachrichtigen“ ab 10. Was ab welchem Level geht, legst du unter „Räume & Rechte“ fest. Es gilt in allen Räumen des Space und geht nur bis 49, damit niemand durch Schreiben Moderator wird.': 'In Matrix, power levels unlock things, e.g. “Notify everyone with @room” from 10. You decide what each level allows under “Rooms & permissions”. It applies to all rooms of the space and only goes up to 49, so nobody becomes a moderator just by writing.',
+  'Mit dem Power-Level schaltest du in Matrix Dinge frei, z. B. „Alle mit @room benachrichtigen“ ab 10. Was ab welchem Level geht, legst du unter „Räume & Rechte“ fest. Es gilt in allen Räumen des Space und geht nur bis 49, damit niemand durch Schreiben Moderator wird.':
+    'In Matrix, power levels unlock things, e.g. “Notify everyone with @room” from 10. You decide what each level allows under “Rooms & permissions”. It applies to all rooms of the space and only goes up to 49, so nobody becomes a moderator just by writing.',
   'Power-Level {power}': 'Power level {power}',
   'Keine Belohnungen eingerichtet.': 'No rewards configured.',
   'Nächste: {reward} ab Level {level}': 'Next: {reward} from level {level}',
   Bild: 'Image',
-  'Schreibe formatierte Nachrichten im Namen des Bots, speichere sie als Vorlage und bearbeite sie später direkt im Raum.': 'Write formatted messages as the bot, save them as templates and edit them in the room later.',
-  'Markdown: **fett**, *kursiv*, ### Überschrift, - Liste, > Zitat, [Link](https://…)': 'Markdown: **bold**, *italic*, ### heading, - list, > quote, [link](https://…)',
+  'Schreibe formatierte Nachrichten im Namen des Bots, speichere sie als Vorlage und bearbeite sie später direkt im Raum.':
+    'Write formatted messages as the bot, save them as templates and edit them in the room later.',
+  'Markdown: **fett**, *kursiv*, ### Überschrift, - Liste, > Zitat, [Link](https://…)':
+    'Markdown: **bold**, *italic*, ### heading, - list, > quote, [link](https://…)',
   'Bild des Space (für das Bild-Feld)': 'Picture of the space (for the image field)',
   'Erwähnte benachrichtigen': 'Notify mentioned people',
-  'Ein: genannte Nutzer (@name:server.tld) und @room bekommen eine Benachrichtigung. Aus: Sie stehen nur im Text.': 'On: mentioned users (@name:server.tld) and @room get a notification. Off: they only appear in the text.',
+  'Ein: genannte Nutzer (@name:server.tld) und @room bekommen eine Benachrichtigung. Aus: Sie stehen nur im Text.':
+    'On: mentioned users (@name:server.tld) and @room get a notification. Off: they only appear in the text.',
   'Als stillen Hinweis senden': 'Send as a silent notice',
-  'Nachrichtentyp m.notice: erscheint unauffälliger und löst keine Benachrichtigung aus.': 'Message type m.notice: less prominent and doesn\'t trigger a notification.',
+  'Nachrichtentyp m.notice: erscheint unauffälliger und löst keine Benachrichtigung aus.':
+    "Message type m.notice: less prominent and doesn't trigger a notification.",
   'Diese Nachricht in {channel} löschen?': 'Delete this message in {channel}?',
-  'Gilt im Space und in allen seinen Räumen. Die Matrix-ID siehst du in Element, wenn du das Profil des Mitglieds öffnest.': 'Applies to the space and all its rooms. In Element, you\'ll find the Matrix ID by opening the member\'s profile.',
+  'Gilt im Space und in allen seinen Räumen. Die Matrix-ID siehst du in Element, wenn du das Profil des Mitglieds öffnest.':
+    "Applies to the space and all its rooms. In Element, you'll find the Matrix ID by opening the member's profile.",
   'Alles Wichtige zu deinem Space auf einen Blick.': 'Everything important about your space at a glance.',
   'Sobald in den Räumen geschrieben wird, erscheint hier die Aktivität.': 'Activity shows up here as soon as people write in the rooms.',
   Öffentlich: 'Public',
@@ -854,14 +929,15 @@ export const en: Record<string, string> = {
   schreiben: 'write',
   'Mitglieder einladen': 'Invite members',
   einladen: 'invite',
-  'Nachrichten anderer löschen': 'Delete other people\'s messages',
+  'Nachrichten anderer löschen': "Delete other people's messages",
   'Nachrichten löschen': 'delete messages',
   'Mitglieder kicken': 'Kick members',
   kicken: 'kick',
   'Mitglieder bannen': 'Ban members',
   bannen: 'ban',
   'Raum-Einstellungen ändern': 'Change room settings',
-  'Name, Thema, Bild und Ähnliches, wenn dafür nichts Eigenes festgelegt ist.': 'Name, topic, picture and the like, unless something specific is set for them.',
+  'Name, Thema, Bild und Ähnliches, wenn dafür nichts Eigenes festgelegt ist.':
+    'Name, topic, picture and the like, unless something specific is set for them.',
   'Einstellungen ändern': 'change settings',
   'Alle mit @room benachrichtigen': 'Notify everyone with @room',
   'Bot ist dem Raum beigetreten': 'The bot joined the room',
@@ -883,13 +959,15 @@ export const en: Record<string, string> = {
   'Der Bot darf hier nicht: {list}': 'The bot is not allowed to: {list}',
   'Klappt „Beitreten“ nicht, lade den Bot im Raum ein.': 'If “Join” doesn’t work, invite the bot in the room.',
   'Räume auf dem Homeserver': 'Rooms on the homeserver',
-  'Nur für Synapse-Admins: Räume, in denen der Bot noch nicht ist. „Als Admin beitreten“ gibt ihm gleich volle Rechte, wenn dort jemand von deinem Homeserver Admin ist.': 'Synapse admins only: rooms the bot is not in yet. “Join as admin” gives it full rights right away, provided someone from your homeserver is an admin there.',
+  'Nur für Synapse-Admins: Räume, in denen der Bot noch nicht ist. „Als Admin beitreten“ gibt ihm gleich volle Rechte, wenn dort jemand von deinem Homeserver Admin ist.':
+    'Synapse admins only: rooms the bot is not in yet. “Join as admin” gives it full rights right away, provided someone from your homeserver is an admin there.',
   'Name oder Adresse, leer = alle': 'Name or address, empty = all',
   'Raum suchen': 'Search for a room',
   Suchen: 'Search',
   'Keine Räume gefunden, in denen der Bot nicht schon ist.': 'No rooms found that the bot isn’t already in.',
   'Raum-Adresse oder -ID': 'Room address or ID',
-  'Private Räume kann der Bot nur betreten, wenn ihn dort jemand eingeladen hat.': 'The bot can only join private rooms if someone has invited it there.',
+  'Private Räume kann der Bot nur betreten, wenn ihn dort jemand eingeladen hat.':
+    'The bot can only join private rooms if someone has invited it there.',
   'Space angelegt': 'Space created',
   'Raum angelegt': 'Room created',
   'Space anlegen': 'Create space',
@@ -900,42 +978,53 @@ export const en: Record<string, string> = {
   '— kein Space —': '— no space —',
   'Wer darf beitreten?': 'Who can join?',
   Administratoren: 'Admins',
-  'Werden eingeladen und bekommen Power-Level 100. Trag dich hier selbst ein, sonst ist nur der Bot Admin.': 'They are invited and get power level 100. Add yourself here, otherwise only the bot is an admin.',
+  'Werden eingeladen und bekommen Power-Level 100. Trag dich hier selbst ein, sonst ist nur der Bot Admin.':
+    'They are invited and get power level 100. Add yourself here, otherwise only the bot is an admin.',
   Verschlüsseln: 'Encrypt',
   'Lässt sich später nicht wieder abschalten.': 'This can’t be turned off later.',
   'Der Bot hat den Raum verlassen': 'The bot has left the room',
   'Alle Räume': 'All rooms',
   'Raum konnte nicht geladen werden': 'The room could not be loaded',
-  'Der Bot hat hier {power} und darf nicht: {list}. Gib ihm in Element Power-Level 100.': 'The bot is “{power}” here and is not allowed to: {list}. Give it power level 100 in Element.',
+  'Der Bot hat hier {power} und darf nicht: {list}. Gib ihm in Element Power-Level 100.':
+    'The bot is “{power}” here and is not allowed to: {list}. Give it power level 100 in Element.',
   Rechte: 'Permissions',
   '{name} wurde eingeladen': '{name} was invited',
-  'Wer ab Power-Level {level} im Space steht, gilt für den Bot als Moderator. Den Wert stellst du unter „Allgemein“ ein.': 'The bot treats everyone with power level {level} or higher in the space as a moderator. You can change that value under “General”.',
+  'Wer ab Power-Level {level} im Space steht, gilt für den Bot als Moderator. Den Wert stellst du unter „Allgemein“ ein.':
+    'The bot treats everyone with power level {level} or higher in the space as a moderator. You can change that value under “General”.',
   Einladen: 'Invite',
   'Mitglied suchen …': 'Search members …',
-  'Der Raum hat mehr Mitglieder, als hier stehen. Gezeigt werden die mit den meisten Rechten zuerst.': 'The room has more members than listed here. Those with the most rights are shown first.',
+  'Der Raum hat mehr Mitglieder, als hier stehen. Gezeigt werden die mit den meisten Rechten zuerst.':
+    'The room has more members than listed here. Those with the most rights are shown first.',
   'Der Bot': 'The bot',
   Eingeladen: 'Invited',
   'Möchte beitreten': 'Wants to join',
   Gebannt: 'Banned',
   'Ersteller haben unbegrenzte Rechte': 'Creators have unlimited rights',
-  'Der Bot kann nur Mitglieder ändern, die weniger Rechte haben als er.': 'The bot can only change members who have fewer rights than itself.',
+  'Der Bot kann nur Mitglieder ändern, die weniger Rechte haben als er.':
+    'The bot can only change members who have fewer rights than itself.',
   'Rechte ändern': 'Change permissions',
   Annehmen: 'Accept',
   Ablehnen: 'Decline',
   Zurückziehen: 'Withdraw',
   '{name} wurde entbannt': '{name} was unbanned',
   'Mehr anzeigen ({n})': 'Show more ({n})',
-  '{name} aus „{room}“ bannen? Das gilt nur für diesen Raum. Für alle Räume nimm die Seite „Moderation“.': 'Ban {name} from “{room}”? This only applies to this room. Use the “Moderation” page for all rooms.',
-  '{name} aus „{room}“ entfernen? Das gilt nur für diesen Raum. Für alle Räume nimm die Seite „Moderation“.': 'Remove {name} from “{room}”? This only applies to this room. Use the “Moderation” page for all rooms.',
+  '{name} aus „{room}“ bannen? Das gilt nur für diesen Raum. Für alle Räume nimm die Seite „Moderation“.':
+    'Ban {name} from “{room}”? This only applies to this room. Use the “Moderation” page for all rooms.',
+  '{name} aus „{room}“ entfernen? Das gilt nur für diesen Raum. Für alle Räume nimm die Seite „Moderation“.':
+    'Remove {name} from “{room}”? This only applies to this room. Use the “Moderation” page for all rooms.',
   '{name} wurde gebannt': '{name} was banned',
   'Rechte von {name}': 'Permissions of {name}',
   'Rechte geändert': 'Permissions changed',
   'Auf Standard zurücksetzen': 'Reset to default',
-  'Gilt für den Space selbst. In den einzelnen Räumen hat jeder eigene Rechte.': 'Applies to the space itself. Permissions in the individual rooms are separate.',
-  'Gilt nur in diesem Raum. Was ab welchem Level erlaubt ist, steht im Reiter „Rechte“.': 'Applies to this room only. The “Permissions” tab shows what each level allows.',
-  'Danach kann der Bot dieses Mitglied nicht mehr ändern, weil es gleich viele Rechte hat wie er.': 'After that, the bot can no longer change this member, because they have the same rights as the bot.',
+  'Gilt für den Space selbst. In den einzelnen Räumen hat jeder eigene Rechte.':
+    'Applies to the space itself. Permissions in the individual rooms are separate.',
+  'Gilt nur in diesem Raum. Was ab welchem Level erlaubt ist, steht im Reiter „Rechte“.':
+    'Applies to this room only. The “Permissions” tab shows what each level allows.',
+  'Danach kann der Bot dieses Mitglied nicht mehr ändern, weil es gleich viele Rechte hat wie er.':
+    'After that, the bot can no longer change this member, because they have the same rights as the bot.',
   'Wer darf was?': 'Who can do what?',
-  'Nötiges Power-Level je Aktion. 0 = alle, 50 = Moderatoren, 100 = Administratoren.': 'Required power level per action. 0 = everyone, 50 = moderators, 100 = admins.',
+  'Nötiges Power-Level je Aktion. 0 = alle, 50 = Moderatoren, 100 = Administratoren.':
+    'Required power level per action. 0 = everyone, 50 = moderators, 100 = admins.',
   'Zum Ändern braucht der Bot hier mehr Rechte.': 'The bot needs more rights here to change this.',
   'Rechte speichern': 'Save permissions',
   Thema: 'Topic',
@@ -945,22 +1034,26 @@ export const en: Record<string, string> = {
   'Mitglieder, ab ihrer Einladung': 'Members, since they were invited',
   'Mitglieder, ab ihrem Beitritt': 'Members, since they joined',
   Verschlüsselung: 'Encryption',
-  'Dieser Raum ist Ende-zu-Ende-verschlüsselt. Matrix kann das nicht rückgängig machen.': 'This room is end-to-end encrypted. Matrix can’t undo that.',
+  'Dieser Raum ist Ende-zu-Ende-verschlüsselt. Matrix kann das nicht rückgängig machen.':
+    'This room is end-to-end encrypted. Matrix can’t undo that.',
   'Dieser Raum ist nicht verschlüsselt.': 'This room is not encrypted.',
   'Verschlüsselung einschalten': 'Turn on encryption',
   Spaces: 'Spaces',
   'In welchen Spaces der Raum eingetragen ist.': 'The spaces this room belongs to.',
   'Einstellungen kommen von': 'Settings come from',
-  'Der Raum liegt in mehreren Spaces. Hier legst du fest, welche Einstellungen gelten (Auto-Moderation, Level, Scanner …). Eigene Befehle aller Spaces funktionieren trotzdem.': 'The room belongs to several spaces. Choose whose settings apply here (auto moderation, levels, scanner …). Custom commands of all spaces still work.',
+  'Der Raum liegt in mehreren Spaces. Hier legst du fest, welche Einstellungen gelten (Auto-Moderation, Level, Scanner …). Eigene Befehle aller Spaces funktionieren trotzdem.':
+    'The room belongs to several spaces. Choose whose settings apply here (auto moderation, levels, scanner …). Custom commands of all spaces still work.',
   'Der Raum liegt in keinem Space.': 'The room doesn’t belong to a space.',
   'Aus dem Space entfernt': 'Removed from the space',
   Herausnehmen: 'Remove',
   'In den Space eingetragen': 'Added to the space',
   Eintragen: 'Add',
   'Raum verlassen': 'Leave room',
-  'Der Bot tritt aus und moderiert hier nicht mehr. Zurück kommt er nur mit einer Einladung oder über „Raum beitreten“.': 'The bot leaves and no longer moderates here. It only comes back with an invite or via “Join room”.',
+  'Der Bot tritt aus und moderiert hier nicht mehr. Zurück kommt er nur mit einer Einladung oder über „Raum beitreten“.':
+    'The bot leaves and no longer moderates here. It only comes back with an invite or via “Join room”.',
   'Bot austreten lassen': 'Make the bot leave',
-  'Verschlüsselung in „{name}“ einschalten? Das lässt sich nicht rückgängig machen. Neue Mitglieder sehen ältere Nachrichten dann meist nicht.': 'Turn on encryption in “{name}”? This can’t be undone. New members usually won’t see older messages after that.',
+  'Verschlüsselung in „{name}“ einschalten? Das lässt sich nicht rückgängig machen. Neue Mitglieder sehen ältere Nachrichten dann meist nicht.':
+    'Turn on encryption in “{name}”? This can’t be undone. New members usually won’t see older messages after that.',
   Einschalten: 'Turn on',
   'Verschlüsselung eingeschaltet': 'Encryption turned on',
   'Soll der Bot „{name}“ wirklich verlassen?': 'Should the bot really leave “{name}”?',
@@ -968,19 +1061,25 @@ export const en: Record<string, string> = {
   'Highlight-Raum': 'Highlights room',
   'Ab dieser Anzahl erscheint die Nachricht im Highlight-Raum.': 'The message appears in the highlights room once it reaches this number.',
   'Support-Team': 'Support team',
-  'Matrix-IDs, die in jedes neue Ticket eingeladen und dort erwähnt werden.': 'Matrix IDs that are invited to and mentioned in every new ticket.',
+  'Matrix-IDs, die in jedes neue Ticket eingeladen und dort erwähnt werden.':
+    'Matrix IDs that are invited to and mentioned in every new ticket.',
   'Moderatoren einladen': 'Invite moderators',
-  'Holt alle Moderatoren dieses Space in jedes Ticket. Wer dazuzählt, steht unter „Allgemein“.': 'Brings all moderators of this space into every ticket. See “General” for who counts as one.',
-  'Begrüße neue Mitglieder mit einer eigenen Nachricht, einem Bild und Einladungen in weitere Räume.': 'Greet new members with your own message, an image and invites to more rooms.',
+  'Holt alle Moderatoren dieses Space in jedes Ticket. Wer dazuzählt, steht unter „Allgemein“.':
+    'Brings all moderators of this space into every ticket. See “General” for who counts as one.',
+  'Begrüße neue Mitglieder mit einer eigenen Nachricht, einem Bild und Einladungen in weitere Räume.':
+    'Greet new members with your own message, an image and invites to more rooms.',
   'In weitere Räume einladen': 'Invite to more rooms',
-  'Wer dem Space beitritt, bekommt automatisch Einladungen in diese Räume. Für öffentliche Räume oder solche mit Zutritt für Space-Mitglieder ist das nicht nötig.': 'Anyone who joins the space is automatically invited to these rooms. Not needed for public rooms or rooms open to space members.',
+  'Wer dem Space beitritt, bekommt automatisch Einladungen in diese Räume. Für öffentliche Räume oder solche mit Zutritt für Space-Mitglieder ist das nicht nötig.':
+    'Anyone who joins the space is automatically invited to these rooms. Not needed for public rooms or rooms open to space members.',
 
   // Moderation: Nachrichten löschen
   '{n} Nachrichten in {rooms} Räumen gelöscht': 'Deleted {n} messages in {rooms} rooms',
-  'In {n} Räumen fehlt dem Bot das Recht zum Löschen oder der Verlauf ist nicht lesbar.': 'In {n} rooms the bot lacks the permission to delete or cannot read the history.',
+  'In {n} Räumen fehlt dem Bot das Recht zum Löschen oder der Verlauf ist nicht lesbar.':
+    'In {n} rooms the bot lacks the permission to delete or cannot read the history.',
   'Alle Nachrichten löschen': 'Delete all messages',
   'Höchstens pro Raum (0 = alle)': 'At most per room (0 = all)',
-  'Alle Nachrichten von {user} in allen Räumen dieses Space löschen? Das lässt sich nicht rückgängig machen.': 'Delete all messages of {user} in every room of this space? This cannot be undone.',
+  'Alle Nachrichten von {user} in allen Räumen dieses Space löschen? Das lässt sich nicht rückgängig machen.':
+    'Delete all messages of {user} in every room of this space? This cannot be undone.',
 
   // Policy-Listen
   'Policy-Listen': 'Policy lists',
@@ -992,7 +1091,8 @@ export const en: Record<string, string> = {
   'Jetzt abgleichen': 'Sync now',
   'Gesperrte Nutzer bannen': 'Ban listed users',
   'Nachrichten der letzten Stunde löschen': 'Delete messages of the last hour',
-  'Räumt Spam gleich mit auf, wenn jemand wegen einer Regel gebannt wird.': 'Cleans up spam right away when someone is banned because of a rule.',
+  'Räumt Spam gleich mit auf, wenn jemand wegen einer Regel gebannt wird.':
+    'Cleans up spam right away when someone is banned because of a rule.',
   'Gesperrte Server per Server-ACL aussperren': 'Lock out listed servers via server ACL',
   'Gesperrte Server': 'Locked-out servers',
   keine: 'none',
@@ -1022,17 +1122,21 @@ export const en: Record<string, string> = {
     'A public room (type m.policy) that holds your rules. Other bots such as Draupnir or Mjölnir can subscribe to it and adopt your bans.',
   'z. B. Mochi Bannliste': 'e.g. Mochi ban list',
   'Alias (optional)': 'Alias (optional)',
-  'Nur der Teil vor dem Doppelpunkt, z. B. banlist → #banlist:dein-server': 'Only the part before the colon, e.g. banlist → #banlist:your-server',
+  'Nur der Teil vor dem Doppelpunkt, z. B. banlist → #banlist:dein-server':
+    'Only the part before the colon, e.g. banlist → #banlist:your-server',
   'Kurzname (optional)': 'Shortcode (optional)',
   'Draupnir zeigt die Liste unter diesem Namen an.': 'Draupnir shows the list under this name.',
   'Liste anlegen': 'Create list',
-  'Hier landen Bänne und Takedowns, die du mit !policy, !takedown oder in diesem Dashboard einträgst.': 'Bans and takedowns you add with !policy, !takedown or in this dashboard end up here.',
+  'Hier landen Bänne und Takedowns, die du mit !policy, !takedown oder in diesem Dashboard einträgst.':
+    'Bans and takedowns you add with !policy, !takedown or in this dashboard end up here.',
   Vergessen: 'Forget',
   Regeln: 'Rules',
   'Bot ist nicht im Raum': 'Bot is not in the room',
   'Bot darf nicht schreiben': 'Bot may not write',
-  'Zum Abonnieren: !draupnir watch {room} (Draupnir) oder !mjolnir watch {room} (Mjölnir)': 'To subscribe: !draupnir watch {room} (Draupnir) or !mjolnir watch {room} (Mjölnir)',
-  '* und ? sind als Platzhalter erlaubt, z. B. @*:spam.example oder *.spam.example': '* and ? are allowed as wildcards, e.g. @*:spam.example or *.spam.example',
+  'Zum Abonnieren: !draupnir watch {room} (Draupnir) oder !mjolnir watch {room} (Mjölnir)':
+    'To subscribe: !draupnir watch {room} (Draupnir) or !mjolnir watch {room} (Mjölnir)',
+  '* und ? sind als Platzhalter erlaubt, z. B. @*:spam.example oder *.spam.example':
+    '* and ? are allowed as wildcards, e.g. @*:spam.example or *.spam.example',
   'Optional, ist öffentlich lesbar': 'Optional, publicly readable',
   'Regel hinzufügen': 'Add rule',
   'Die Liste vergessen? Der Raum bleibt bestehen und andere Bots können ihm weiter folgen, der Bot nutzt ihn nur nicht mehr. Danach kannst du eine neue Liste anlegen.':
@@ -1048,7 +1152,8 @@ export const en: Record<string, string> = {
   'Regeln ausblenden': 'Hide rules',
   'Regeln zeigen': 'Show rules',
   'Abo beenden': 'Unsubscribe',
-  'Das Abo von „{name}“ beenden? Der Bot verlässt den Raum. Bereits verhängte Bänne bleiben bestehen.': 'Unsubscribe from “{name}”? The bot leaves the room. Bans already made stay in place.',
+  'Das Abo von „{name}“ beenden? Der Bot verlässt den Raum. Bereits verhängte Bänne bleiben bestehen.':
+    'Unsubscribe from “{name}”? The bot leaves the room. Bans already made stay in place.',
   Gesperrt: 'Blocked',
   Fehlgeschlagen: 'Failed',
   'Nur Policy': 'Policy only',
@@ -1057,7 +1162,8 @@ export const en: Record<string, string> = {
   Whitelist: 'Whitelist',
   'Was hier steht, wird nie gesperrt, gebannt oder per Server-ACL ausgesperrt, egal was eine Policy-Liste oder ein Takedown sagt. Die Whitelist gilt nur für deinen Homeserver und wird nicht veröffentlicht. Beim Eintragen hebt der Bot auf, was er deswegen schon gesperrt hat.':
     'Whatever is listed here is never blocked, banned or locked out via server ACL, no matter what a policy list or takedown says. The whitelist only applies to your homeserver and is not published. When you add an entry, the bot lifts what it already blocked because of it.',
-  'Bei Nutzern und Servern sind Platzhalter erlaubt, z. B. *.example.org': 'Wildcards are allowed for users and servers, e.g. *.example.org',
+  'Bei Nutzern und Servern sind Platzhalter erlaubt, z. B. *.example.org':
+    'Wildcards are allowed for users and servers, e.g. *.example.org',
   Notiz: 'Note',
   'Zur Whitelist hinzufügen': 'Add to whitelist',
   'Zur Whitelist hinzugefügt': 'Added to the whitelist',
@@ -1074,7 +1180,8 @@ export const en: Record<string, string> = {
     'The room “{name}” is blocked on your homeserver: all local members ({n}) are removed, the content is purged and nobody from your server can join again.',
   'Achtung: Dieser Raum gehört zu einem deiner Spaces!': 'Warning: this room belongs to one of your spaces!',
   '{id} wird in jedem Space mit aktiven Policy-Listen gebannt.': '{id} is banned in every space with policy lists turned on.',
-  '{id} wird in jedem Space mit aktiven Policy-Listen per Server-ACL ausgesperrt.': '{id} is locked out via server ACL in every space with policy lists turned on.',
+  '{id} wird in jedem Space mit aktiven Policy-Listen per Server-ACL ausgesperrt.':
+    '{id} is locked out via server ACL in every space with policy lists turned on.',
   'Außerdem sperrt der Bot auf deinem Homeserver alle Räume dieses Servers (aus seinem öffentlichen Raumverzeichnis und alle dort erstellten Räume): Niemand von deinem Server kann ihnen beitreten, lokale Mitglieder werden entfernt und die Räume gelöscht. Neue Räume prüft der Bot alle 30 Sekunden.':
     'On your homeserver, the bot also blocks all rooms of this server (from its public room directory and all rooms created there): nobody from your server can join them, local members are removed and the rooms are purged. New rooms are checked every 30 seconds.',
   '{n} Räume auf deinem Homeserver gesperrt': '{n} rooms blocked on your homeserver',
@@ -1085,7 +1192,8 @@ export const en: Record<string, string> = {
   'Das Bot-Konto ist kein Synapse-Admin (SYNAPSE_ADMIN=true). Räume können dann nicht gesperrt werden, es wird nur die Regel veröffentlicht.':
     'The bot account is not a Synapse admin (SYNAPSE_ADMIN=true). Rooms cannot be blocked then, only the rule is published.',
   'Raum, Nutzer oder Server': 'Room, user or server',
-  '!raum:server.tld, #alias:server.tld, @nutzer:server.tld oder server.tld': '!room:server.tld, #alias:server.tld, @user:server.tld or server.tld',
+  '!raum:server.tld, #alias:server.tld, @nutzer:server.tld oder server.tld':
+    '!room:server.tld, #alias:server.tld, @user:server.tld or server.tld',
   'Optional, nur für dich sichtbar': 'Optional, only visible to you',
   'Takedown …': 'Takedown …',
   Ziel: 'Target',
@@ -1114,39 +1222,55 @@ export const en: Record<string, string> = {
   'Profil gespeichert': 'Profile saved',
   'Profil des Bots': 'Bot profile',
   'Profilbild ändern': 'Change profile picture',
-  'So heißt der Bot in allen Räumen. Matrix-Clients zeigen die Änderung nach wenigen Sekunden.': 'The bot’s name in every room. Matrix clients show the change after a few seconds.',
+  'So heißt der Bot in allen Räumen. Matrix-Clients zeigen die Änderung nach wenigen Sekunden.':
+    'The bot’s name in every room. Matrix clients show the change after a few seconds.',
   'Bild wählen': 'Choose image',
   'Auswahl verwerfen': 'Discard selection',
-  'PNG, JPEG oder WebP, höchstens 8 MB. Quadratische Bilder sehen am besten aus.': 'PNG, JPEG or WebP, up to 8 MB. Square images look best.',
+  'PNG, JPEG oder WebP, höchstens 8 MB. Quadratische Bilder sehen am besten aus.':
+    'PNG, JPEG or WebP, up to 8 MB. Square images look best.',
   '{room} (aus {space})': '{room} (from {space})',
-  'Alle eingebauten Befehle, in allen Spaces gleich. Präfix: {p} oder den Bot erwähnen.': 'All built-in commands, the same in every space. Prefix: {p} or mention the bot.',
+  'Alle eingebauten Befehle, in allen Spaces gleich. Präfix: {p} oder den Bot erwähnen.':
+    'All built-in commands, the same in every space. Prefix: {p} or mention the bot.',
   'in {n} von {total} Spaces': 'in {n} of {total} spaces',
   'Grundeinstellungen des Bots. Sie gelten für alle Spaces.': 'Basic bot settings. They apply to all spaces.',
-  'Dürfen in allen Spaces Moderations-Befehle nutzen (z. B. !warn, !mute) und werden von der Auto-Moderation ignoriert. Maßgeblich ist das Power-Level im jeweiligen Space; Bot-Besitzer sind immer dabei.': 'May use moderation commands (e.g. !warn, !mute) in every space and are ignored by auto moderation. The power level in the respective space counts; bot owners are always included.',
+  'Dürfen in allen Spaces Moderations-Befehle nutzen (z. B. !warn, !mute) und werden von der Auto-Moderation ignoriert. Maßgeblich ist das Power-Level im jeweiligen Space; Bot-Besitzer sind immer dabei.':
+    'May use moderation commands (e.g. !warn, !mute) in every space and are ignored by auto moderation. The power level in the respective space counts; bot owners are always included.',
   'Zurzeit Moderatoren in „{space}“': 'Current moderators in “{space}”',
-  'Für den in der Seitenleiste gewählten Space, nach den gespeicherten Einstellungen. Das Power-Level änderst du unter „Räume & Rechte“.': 'For the space selected in the sidebar, based on the saved settings. Change power levels under “Rooms & permissions”.',
-  'Ein Raum für alle Spaces: Hier landen Moderations-Aktionen, Auto-Mod-Treffer und Ticket-Infos aus jedem Space.': 'One room for all spaces: moderation actions, auto mod hits and ticket info from every space go here.',
+  'Für den in der Seitenleiste gewählten Space, nach den gespeicherten Einstellungen. Das Power-Level änderst du unter „Räume & Rechte“.':
+    'For the space selected in the sidebar, based on the saved settings. Change power levels under “Rooms & permissions”.',
+  'Ein Raum für alle Spaces: Hier landen Moderations-Aktionen, Auto-Mod-Treffer und Ticket-Infos aus jedem Space.':
+    'One room for all spaces: moderation actions, auto mod hits and ticket info from every space go here.',
   'Treffer & Reaktion': 'Hits & response',
-  'Gilt für alle Spaces. Wann ein Bild als Treffer zählt und was dann passiert.': 'Applies to all spaces. When an image counts as a hit and what happens then.',
+  'Gilt für alle Spaces. Wann ein Bild als Treffer zählt und was dann passiert.':
+    'Applies to all spaces. When an image counts as a hit and what happens then.',
   'Wird geladen, sobald der Scanner aktiv ist.': 'Loads as soon as the scanner is active.',
-  'Bilder in DMs werden mit denselben Einstellungen geprüft. Die Meldung geht in den Alarm-Raum.': 'Images in DMs are checked with the same settings. The report goes to the alert room.',
-  'Bann-Listen nach Matrix-Standard (MSC2313), kompatibel mit Draupnir und Mjölnir. Regeln aus der eigenen und aus abonnierten Listen gelten in allen Spaces.': 'Ban lists following the Matrix standard (MSC2313), compatible with Draupnir and Mjölnir. Rules from your own and subscribed lists apply in all spaces.',
+  'Bilder in DMs werden mit denselben Einstellungen geprüft. Die Meldung geht in den Alarm-Raum.':
+    'Images in DMs are checked with the same settings. The report goes to the alert room.',
+  'Bann-Listen nach Matrix-Standard (MSC2313), kompatibel mit Draupnir und Mjölnir. Regeln aus der eigenen und aus abonnierten Listen gelten in allen Spaces.':
+    'Ban lists following the Matrix standard (MSC2313), compatible with Draupnir and Mjölnir. Rules from your own and subscribed lists apply in all spaces.',
   'Wirkung der Regeln': 'Effect of the rules',
-  'Gilt für alle Spaces. Was passiert, wenn eine Regel auf ein Mitglied oder einen Server zutrifft.': 'Applies to all spaces. What happens when a rule matches a member or a server.',
-  'Mitglieder mit einer Bann- oder Takedown-Regel werden in allen Räumen deiner Spaces gebannt, auch wenn sie später beitreten. Bot-Admins sind ausgenommen.': 'Members with a ban or takedown rule are banned in all rooms of your spaces, even if they join later. Bot admins are exempt.',
-  'Schreibt m.room.server_acl in alle Räume deiner Spaces. Gesperrte Server können dann nichts mehr senden oder beitreten. Dein eigener Homeserver wird nie gesperrt. Beim Abschalten setzt der Bot die ACL wieder zurück.': 'Writes m.room.server_acl to all rooms of your spaces. Blocked servers can then no longer send or join. Your own homeserver is never blocked. When turned off, the bot resets the ACL.',
+  'Gilt für alle Spaces. Was passiert, wenn eine Regel auf ein Mitglied oder einen Server zutrifft.':
+    'Applies to all spaces. What happens when a rule matches a member or a server.',
+  'Mitglieder mit einer Bann- oder Takedown-Regel werden in allen Räumen deiner Spaces gebannt, auch wenn sie später beitreten. Bot-Admins sind ausgenommen.':
+    'Members with a ban or takedown rule are banned in all rooms of your spaces, even if they join later. Bot admins are exempt.',
+  'Schreibt m.room.server_acl in alle Räume deiner Spaces. Gesperrte Server können dann nichts mehr senden oder beitreten. Dein eigener Homeserver wird nie gesperrt. Beim Abschalten setzt der Bot die ACL wieder zurück.':
+    'Writes m.room.server_acl to all rooms of your spaces. Blocked servers can then no longer send or join. Your own homeserver is never blocked. When turned off, the bot resets the ACL.',
   'Weitere Einstellungen': 'More settings',
-  'Alle Räume und Spaces, in denen der Bot ist, nach Space sortiert. Rechte vergibst du hier als Power-Level, genau wie in Element.': 'All rooms and spaces the bot is in, sorted by space. You assign permissions here as power levels, just like in Element.',
+  'Alle Räume und Spaces, in denen der Bot ist, nach Space sortiert. Rechte vergibst du hier als Power-Level, genau wie in Element.':
+    'All rooms and spaces the bot is in, sorted by space. You assign permissions here as power levels, just like in Element.',
   '{n} Räume': '{n} rooms',
   'Einzelner Raum ohne Space': 'Single room without a space',
-  'Diese Räume stehen in einem deiner Spaces, aber der Bot ist nicht Mitglied. Dort antwortet er nicht und moderiert nicht.': 'These rooms are in one of your spaces, but the bot is not a member. It does not reply or moderate there.',
+  'Diese Räume stehen in einem deiner Spaces, aber der Bot ist nicht Mitglied. Dort antwortet er nicht und moderiert nicht.':
+    'These rooms are in one of your spaces, but the bot is not a member. It does not reply or moderate there.',
   'Ohne Space. Sie stehen in den Auswahlfeldern der globalen Seiten.': 'Without a space. They appear in the pickers of the global pages.',
-  'Liegt in mehreren Spaces. Es gelten die Space-Einstellungen von „{space}“; unter „Verwalten“ kannst du das ändern.': 'Is in several spaces. The space settings of “{space}” apply; you can change this under “Manage”.',
+  'Liegt in mehreren Spaces. Es gelten die Space-Einstellungen von „{space}“; unter „Verwalten“ kannst du das ändern.':
+    'Is in several spaces. The space settings of “{space}” apply; you can change this under “Manage”.',
   '{d} Tg. {h} Std.': '{d} d {h} h',
   '{h} Std. {m} Min.': '{h} h {m} min',
   '{m} Min.': '{m} min',
   'Übersicht konnte nicht geladen werden': 'Could not load the overview',
-  'Alle Spaces des Bots zusammen. Einzelheiten zu einem Space findest du in seiner eigenen Übersicht.': 'All of the bot’s spaces together. Details about a space are in its own overview.',
+  'Alle Spaces des Bots zusammen. Einzelheiten zu einem Space findest du in seiner eigenen Übersicht.':
+    'All of the bot’s spaces together. Details about a space are in its own overview.',
   'Mitglieder (alle Spaces)': 'Members (all spaces)',
   'Klicke auf einen Space, um ihn in der Seitenleiste auszuwählen.': 'Click a space to select it in the sidebar.',
   'Der Bot ist noch in keinem Space': 'The bot is not in any space yet',

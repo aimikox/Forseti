@@ -1,11 +1,20 @@
-import { EVENT_ID_RE, ROOM_ID_RE, emptyRoomMessage, messageHasContent, type FetchedMessage, type MessagePreset, type RoomMessage, type SentMessage } from '@forseti/shared';
+import {
+  EVENT_ID_RE,
+  emptyRoomMessage,
+  type FetchedMessage,
+  type MessagePreset,
+  messageHasContent,
+  ROOM_ID_RE,
+  type RoomMessage,
+  type SentMessage,
+} from '@forseti/shared';
 import { Copy, MessageSquareText, Pencil, Plus, Save, Send, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api, enc } from '../api';
 import { MessageEditor, MessagePreview, PlaceholderHelp } from '../components/message';
 import { ChannelSelect, useRoomName } from '../components/pickers';
 import { useToast } from '../components/Toast';
-import { Badge, Button, Card, Confirm, Field, Loading, Modal, PageHeader, TextInput, Toggle, relative } from '../components/ui';
+import { Badge, Button, Card, Confirm, Field, Loading, Modal, PageHeader, relative, TextInput, Toggle } from '../components/ui';
 import { useGuild } from '../context';
 import { t } from '../i18n';
 
@@ -120,7 +129,9 @@ function MessageSender() {
     setBusy('save');
     try {
       const body = { name, message: msg };
-      const saved = id ? await api.put<MessagePreset>(`${base}/presets/${id}`, body) : await api.post<MessagePreset>(`${base}/presets`, body);
+      const saved = id
+        ? await api.put<MessagePreset>(`${base}/presets/${id}`, body)
+        : await api.post<MessagePreset>(`${base}/presets`, body);
       setPreset(saved);
       setBaseline(JSON.stringify(msg));
       setSaveAs(false);
@@ -165,7 +176,11 @@ function MessageSender() {
         setPreset(null);
         setRef('');
         scrollToEditor();
-        toast.info(res.editable ? t('Nachricht geladen. Änderungen aktualisieren das Original.') : t('Nachricht als Kopie geladen. Sie stammt nicht vom Bot und kann nur neu gesendet werden.'));
+        toast.info(
+          res.editable
+            ? t('Nachricht geladen. Änderungen aktualisieren das Original.')
+            : t('Nachricht als Kopie geladen. Sie stammt nicht vom Bot und kann nur neu gesendet werden.'),
+        );
       });
     } catch (err) {
       toast.error((err as Error).message);
@@ -201,7 +216,9 @@ function MessageSender() {
     <>
       <PageHeader
         title={t('Nachrichten')}
-        description={t('Schreibe formatierte Nachrichten im Namen des Bots, speichere sie als Vorlage und bearbeite sie später direkt im Raum.')}
+        description={t(
+          'Schreibe formatierte Nachrichten im Namen des Bots, speichere sie als Vorlage und bearbeite sie später direkt im Raum.',
+        )}
         icon={MessageSquareText}
         actions={
           <Button variant="secondary" onClick={newMessage}>
@@ -224,7 +241,13 @@ function MessageSender() {
         actions={
           <>
             {preset && (
-              <Button small variant="secondary" onClick={() => void savePreset(preset.name, preset.id)} loading={busy === 'save'} disabled={!dirty}>
+              <Button
+                small
+                variant="secondary"
+                onClick={() => void savePreset(preset.name, preset.id)}
+                loading={busy === 'save'}
+                disabled={!dirty}
+              >
                 <Save size={15} /> {t('Speichern')}
               </Button>
             )}
@@ -249,7 +272,13 @@ function MessageSender() {
                     <span className="muted small">{t('geändert {when}', { when: relative(p.updatedAt) })}</span>
                   </span>
                 </button>
-                <button type="button" className="icon-btn" aria-label={t('Vorlage „{name}“ löschen', { name: p.name })} title={t('Löschen')} onClick={() => setToDelete({ kind: 'preset', item: p })}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={t('Vorlage „{name}“ löschen', { name: p.name })}
+                  title={t('Löschen')}
+                  onClick={() => setToDelete({ kind: 'preset', item: p })}
+                >
                   <Trash2 size={16} />
                 </button>
               </div>
@@ -282,7 +311,9 @@ function MessageSender() {
             checked={msg.mentions}
             onChange={(mentions) => set({ mentions })}
             label={t('Erwähnte benachrichtigen')}
-            description={t('Ein: genannte Nutzer (@name:server.tld) und @room bekommen eine Benachrichtigung. Aus: Sie stehen nur im Text.')}
+            description={t(
+              'Ein: genannte Nutzer (@name:server.tld) und @room bekommen eine Benachrichtigung. Aus: Sie stehen nur im Text.',
+            )}
           />
           <Toggle
             checked={msg.notice}
@@ -297,7 +328,9 @@ function MessageSender() {
           <div className="send-box">
             {target ? (
               <>
-                <div className="alert alert-info">{t('Du bearbeitest eine gesendete Nachricht in {channel}.', { channel: roomName(target.channelId) })}</div>
+                <div className="alert alert-info">
+                  {t('Du bearbeitest eine gesendete Nachricht in {channel}.', { channel: roomName(target.channelId) })}
+                </div>
                 <Button onClick={send} loading={busy === 'send'} disabled={!hasContent}>
                   <Pencil size={16} /> {t('Nachricht aktualisieren')}
                 </Button>
@@ -317,18 +350,35 @@ function MessageSender() {
             )}
           </div>
           <div className="preview-label">{t('Vorschau')}</div>
-          {hasContent ? <MessagePreview content={msg.text} imageUrl={msg.imageUrl} notice={msg.notice} vars={vars} /> : <p className="muted small">{t('Die Nachricht ist noch leer.')}</p>}
+          {hasContent ? (
+            <MessagePreview content={msg.text} imageUrl={msg.imageUrl} notice={msg.notice} vars={vars} />
+          ) : (
+            <p className="muted small">{t('Die Nachricht ist noch leer.')}</p>
+          )}
         </div>
       </div>
 
-      <Card title={t('Zuletzt gesendet')} description={t('Nachrichten, die über das Dashboard gesendet wurden. Mit „Bearbeiten“ änderst du sie nachträglich im Raum.')}>
+      <Card
+        title={t('Zuletzt gesendet')}
+        description={t('Nachrichten, die über das Dashboard gesendet wurden. Mit „Bearbeiten“ änderst du sie nachträglich im Raum.')}
+      >
         <form className="load-row" onSubmit={fetchMessage}>
-          <input className="input" value={ref} onChange={(e) => setRef(e.target.value)} placeholder={t('Nachrichtenlink oder -ID')} aria-label={t('Nachrichtenlink oder -ID')} />
+          <input
+            className="input"
+            value={ref}
+            onChange={(e) => setRef(e.target.value)}
+            placeholder={t('Nachrichtenlink oder -ID')}
+            aria-label={t('Nachrichtenlink oder -ID')}
+          />
           <Button type="submit" small variant="secondary" loading={busy === 'fetch'} disabled={!ref.trim()}>
             {t('Nachricht laden')}
           </Button>
         </form>
-        <p className="field-hint">{t('Lädt eine vorhandene Nachricht in den Editor. Nachrichten des Bots lassen sich danach direkt bearbeiten, andere werden als Kopie geladen.')}</p>
+        <p className="field-hint">
+          {t(
+            'Lädt eine vorhandene Nachricht in den Editor. Nachrichten des Bots lassen sich danach direkt bearbeiten, andere werden als Kopie geladen.',
+          )}
+        </p>
         {sent === null ? (
           <Loading />
         ) : sent.length === 0 ? (
@@ -339,14 +389,24 @@ function MessageSender() {
               <div key={s.id} className="list-item">
                 <div className="list-main">
                   <strong>{roomName(s.channelId)}</strong> <span className="muted">· {summary(s.message)}</span>
-                  <div className="muted small">{s.updatedAt > s.createdAt + 1000 ? t('bearbeitet {when}', { when: relative(s.updatedAt) }) : t('gesendet {when}', { when: relative(s.createdAt) })}</div>
+                  <div className="muted small">
+                    {s.updatedAt > s.createdAt + 1000
+                      ? t('bearbeitet {when}', { when: relative(s.updatedAt) })
+                      : t('gesendet {when}', { when: relative(s.createdAt) })}
+                  </div>
                 </div>
                 <div className="row-actions">
                   {target?.messageId === s.messageId && <Badge tone="accent">{t('Im Editor')}</Badge>}
                   <Button small variant="secondary" onClick={() => editSent(s)}>
                     <Pencil size={14} /> {t('Bearbeiten')}
                   </Button>
-                  <button type="button" className="icon-btn" aria-label={t('Nachricht im Raum löschen')} title={t('Nachricht im Raum löschen')} onClick={() => setToDelete({ kind: 'sent', item: s })}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={t('Nachricht im Raum löschen')}
+                    title={t('Nachricht im Raum löschen')}
+                    onClick={() => setToDelete({ kind: 'sent', item: s })}
+                  >
                     <Trash2 size={16} />
                   </button>
                 </div>
@@ -356,7 +416,15 @@ function MessageSender() {
         )}
       </Card>
 
-      {saveAs && <SaveAsDialog initialName={preset?.name ?? ''} presets={presets ?? []} saving={busy === 'save'} onSave={savePreset} onClose={() => setSaveAs(false)} />}
+      {saveAs && (
+        <SaveAsDialog
+          initialName={preset?.name ?? ''}
+          presets={presets ?? []}
+          saving={busy === 'save'}
+          onSave={savePreset}
+          onClose={() => setSaveAs(false)}
+        />
+      )}
       {pending && (
         <Confirm
           text={t('Du hast ungespeicherte Änderungen. Trotzdem verwerfen?')}
@@ -371,7 +439,11 @@ function MessageSender() {
       )}
       {toDelete && (
         <Confirm
-          text={toDelete.kind === 'preset' ? t('Vorlage „{name}“ löschen?', { name: toDelete.item.name }) : t('Diese Nachricht in {channel} löschen?', { channel: roomName(toDelete.item.channelId) })}
+          text={
+            toDelete.kind === 'preset'
+              ? t('Vorlage „{name}“ löschen?', { name: toDelete.item.name })
+              : t('Diese Nachricht in {channel} löschen?', { channel: roomName(toDelete.item.channelId) })
+          }
           confirmLabel={t('Löschen')}
           onConfirm={confirmDelete}
           onCancel={() => setToDelete(null)}
@@ -417,7 +489,10 @@ function SaveAsDialog({
       }
     >
       <form onSubmit={submit}>
-        <Field label={t('Name der Vorlage')} hint={existing ? t('Eine Vorlage mit diesem Namen gibt es schon, sie wird überschrieben.') : undefined}>
+        <Field
+          label={t('Name der Vorlage')}
+          hint={existing ? t('Eine Vorlage mit diesem Namen gibt es schon, sie wird überschrieben.') : undefined}
+        >
           <TextInput value={name} onChange={setName} maxLength={100} autoFocus placeholder={t('z. B. Regeln, Ankündigung, Event')} />
         </Field>
       </form>
