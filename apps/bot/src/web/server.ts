@@ -163,8 +163,6 @@ export async function startWebServer(bot: Bot, services: Services): Promise<Fast
     return { ok: true };
   });
 
-  app.get('/api/auth/me', async () => ({ authenticated: true, ...auth.account() }));
-
   app.get('/api/account', async () => auth.account());
 
   app.post('/api/account/password', async (req, reply) => {

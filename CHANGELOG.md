@@ -2,6 +2,18 @@
 
 All notable changes to Forseti. Versions follow [semantic versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-17
+
+This release is also the first chance to see the update notification from 1.4.0 at work: a bot running 1.4.0 announces it in its log room.
+
+### Fixed
+
+- A poll that ends without votes now says so ("Nobody voted"). Before, the bot stayed silent, so `!endpoll` looked as if it had done nothing.
+
+### Removed
+
+- Two API routes the dashboard never used: `GET /api/guilds/:id/rooms` (use `GET /api/rooms`) and `GET /api/auth/me` (use `GET /api/auth/state` or `GET /api/account`).
+
 ## [1.4.0] - 2026-12-17
 
 ### Added
@@ -92,6 +104,7 @@ First public release.
 - **Inactivity:** warns and removes members who have been inactive for a set time
 - **Dashboard:** English and German, two-factor sign-in, all settings per space
 
+[1.4.1]: https://github.com/aimikox/Forseti/releases/tag/v1.4.1
 [1.4.0]: https://github.com/aimikox/Forseti/releases/tag/v1.4.0
 [1.3.0]: https://github.com/aimikox/Forseti/releases/tag/v1.3.0
 [1.2.0]: https://github.com/aimikox/Forseti/releases/tag/v1.2.0

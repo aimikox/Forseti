@@ -62,15 +62,13 @@ export class PollService {
     }
     this.bot.repos.polls.finish(poll.id, results);
     const max = Math.max(...results);
-    if (poll.messageId && max > 0) {
+    if (poll.messageId) {
+      // Auch ohne Stimmen melden, sonst sieht es bei !endpoll so aus, als hätte der Befehl nichts getan
       const winners = poll.options.filter((_, i) => results[i] === max);
+      const outcome =
+        max > 0 ? `${winners.length > 1 ? 'Tie' : 'Winner'}: **${winners.join(', ')}** with ${plural(max, 'vote')}.` : 'Nobody voted.';
       await this.bot.send(poll.channelId, {
-        boxes: [
-          {
-            description: `📊 The poll **${poll.question}** has ended!\n${winners.length > 1 ? 'Tie' : 'Winner'}: **${winners.join(', ')}** with ${plural(max, 'vote')}.`,
-            color: COLORS.success,
-          },
-        ],
+        boxes: [{ description: `📊 The poll **${poll.question}** has ended!\n${outcome}`, color: max > 0 ? COLORS.success : COLORS.info }],
         message_reference: { message_id: poll.messageId, channel_id: poll.channelId },
       });
     }

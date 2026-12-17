@@ -4,7 +4,7 @@
 
 Moderations- und Community-Bot für Matrix mit Web-Dashboard. Selbst gehostet, gebaut für Synapse, läuft in Docker.
 
-Version 1.4.0 · [Changelog](CHANGELOG.md) · [English](README.md)
+Version 1.4.1 · [Changelog](CHANGELOG.md) · [English](README.md)
 
 **Support-Space: [#forsetis-support-space:mochiart.moe](https://matrix.to/#/#forsetis-support-space:mochiart.moe)**<br>
 **Owner: [@aimiko:mochiart.moe](https://matrix.to/#/@aimiko:mochiart.moe)**

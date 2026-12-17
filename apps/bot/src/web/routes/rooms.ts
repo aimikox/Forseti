@@ -14,11 +14,7 @@ import { HttpError } from '../errors.js';
 import type { RouteContext } from './context.js';
 
 // Räume und Rechte
-export function registerRoomsRoutes({ app, bot, guildOf, userIdOf, roomOf, room }: RouteContext): void {
-  // Räume & Rechte
-
-  app.get('/api/guilds/:guildId/rooms', async (req): Promise<RoomInfo[]> => room(() => bot.roomAdmin.list([guildOf(req)])));
-
+export function registerRoomsRoutes({ app, bot, userIdOf, roomOf, room }: RouteContext): void {
   // Alle Räume des Bots über alle Spaces
   app.get('/api/rooms', async (): Promise<RoomInfo[]> => room(() => bot.roomAdmin.list([...bot.cache.guilds.keys()])));
 
